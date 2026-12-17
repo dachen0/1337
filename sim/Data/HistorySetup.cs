@@ -72,6 +72,7 @@ public sealed class TruceSetup
 /// for the land, without counting as an acquisition of the holder.</summary>
 public sealed class ClaimSetup
 {
+    /// <summary>Holder left out (empty): a claim on unheld country, which must name its provinces (frontiers, Founding.cs).</summary>
     public string Claimant = "", Holder = "";
     /// <summary>Provinces claimed; empty: the holder's capital.</summary>
     public List<int> Provinces = new();
@@ -215,8 +216,10 @@ public static class HistorySetupData
         }
         foreach (var c in d.Claims)
         {
-            string who = $"{W}: claim of {c.Claimant} on {c.Holder}";
-            Tag(who, c.Claimant); Tag(who, c.Holder);
+            string who = $"{W}: claim of {c.Claimant} on {(string.IsNullOrEmpty(c.Holder) ? "unheld country" : c.Holder)}";
+            Tag(who, c.Claimant);
+            if (!string.IsNullOrEmpty(c.Holder)) Tag(who, c.Holder);
+            else if (c.Provinces.Count == 0) errors.Add($"{who}: a claim on unheld country (no holder) names its provinces");
             foreach (var p in c.Provinces) Prov(who, p);
         }
         var ids = new HashSet<string>();

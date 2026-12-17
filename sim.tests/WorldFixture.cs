@@ -87,6 +87,7 @@ public sealed class WorldFixture
         ("money", "\"money_enabled\": false"),
         ("settlement", "\"settlement_enabled\": false"),
         ("disease_round_two", "\"disease_round_two_enabled\": false"),
+        ("frontiers", "\"frontiers_enabled\": false"),
     };
 
     /// <summary>All of them off: every test that pins an older hash appends this to its own switches.</summary>

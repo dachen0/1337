@@ -56,6 +56,8 @@ public sealed class GameState
     /// <summary>Armies by source: lords' contingents, free companies, muster terms (docs/design/armies.md). Null with
     /// armies by source off (armies_enabled), so those saves are unchanged.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public MusterState? Musters;
+    /// <summary>Foundings in unheld country and their posts (Founding.cs); null, and not saved, until the first founding.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public FrontierState? Frontiers;
     /// <summary>Claims, contests, risings' demands and wars for the throne (docs/design/succession_wars.md).</summary>
     public SuccessionState Succession = new();
 

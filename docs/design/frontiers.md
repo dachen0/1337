@@ -1,6 +1,7 @@
 # Where a realm ends: lines, marches and open country (PLAN.md §5.13)
 
-Status: proposal (FR1). Stage 0, the shadow, is built (see "As built: stage 0"); no rule here is implemented. Research: `docs/research/frontiers_and_borders.md`, cited as
+Status: proposal (FR1). Stage 0, the shadow, and stage 1, claims and ownerless land, are built (see "As built: stage 0"
+and "As built: stage 1"); the rest is not. Research: `docs/research/frontiers_and_borders.md`, cited as
 F1–F16 (its §6 list of findings) and R§n for its sections. Builds on the realm (grip, seats, holders), the state's
 local ledger (`state.md`: possession, revenue, justice, force, religion, market), titles (`InterRealmTie` clauses),
 orders (ties, unbound men, captives), hordes and households (raids, the payer's sums, `abatis` and `line_fort`),
@@ -660,6 +661,49 @@ rule reads it.
   three map modes), and the Earth pipeline's placeholder realms that fill every unowned component; the list with files
   and lines is in the review. `LandClaim` should extend the court's `ProvinceClaim` (a basis beside its origin,
   `RecognisedBy`, `LastPressed`, a shared id across a claim's provinces) rather than add a second record.
+
+## As built: stage 1 (claims and ownerless land)
+
+Files: `sim/Systems/Founding.cs`, `sim/State/Frontiers.cs`, `sim/Data/FrontierDefines.cs`,
+`data/common/defines/05_frontiers.json`; the CLI's `frontiers --unheld [--years n] [--accounts n|all]`; map mode Realm →
+Unheld land and an Unheld section in the province panel's Overview (`game/src/UI/FrontierUi.cs`);
+`sim.tests/FoundingTests.cs`; the `frontiers_off` mod. Review: `docs/reviews/frontiers_claims.md`. Switch
+`frontiers_enabled`, on; off, the state is as before (tested). Events 2700 (`FoundingDone`) and 2701 (`PostPay`).
+
+- **Possession** is `Owner`, and may be −1 ("unheld"). It is never taken by a declaration, and does not lapse. Every
+  reader of `Owner` was audited: none fails on −1; the inert and misread ones are listed in the review with the stage
+  that owns each (satisfaction, the world ledger, disease deaths, neighbours across unheld land, the battle defender,
+  galleys' water, three map modes). Unchanged, except that the pops list no longer gives unheld land a ruler's culture.
+- **Claims** are the court's `ProvinceClaim` records. Stage 1 adds `ClaimOrigin.Possession` (holder −1: a post founded in
+  unheld country, provenance "possession: a post founded in 1338 in unheld country"), and a history claim with no
+  holder: it must name its provinces and is recorded against whoever holds each on the start date. A claim on unheld
+  land is a record only: no war aim, no justification, no opinion. The gazetteer's fields for such a claim (`basis`,
+  `recognised_by`, places as ids, the holder derived on the day) are in the review; no gazetteer records one yet.
+- **Founding** (§3's first post, before stage 2's account): 40 men from manpower (`founding_men`), paid ahead at the
+  realm's rate for arrayed foot for the march from the realm's province next door and a season's work
+  (`founding_days`, 120), plus works at 5% of a fortress (`founding_works_share`): about 5 gold, paid by the ledger's
+  `Pay` (ArmyPay, Construction) at the market where they gather. Only into unheld, passable land next to the realm's,
+  known to it (`KnowsOf`, the known-world seam, true for now). When the work is done the province passes from nobody
+  to the realm (no cession), with a claim of possession and a post whose men are paid monthly (Garrisons, about 0.28
+  gold). If someone holds it first, the men come home.
+- **The court's reason** is a `FoundingAccount`, shown to the player beside the button and printed by the CLI:
+  receipts from the people there by the conquest prospect's rule for new domain (output × shares × grip), settlers from
+  the realm's landless peasants next door into the unused ploughable land, minus the post's pay and the founding, over
+  30 years (`founding_horizon_years`) at the realm's borrowing rate. AI courts look once a year at peace and found in
+  the best positive account they can pay for. Route, raids and ties are not counted (stage 3); a rival's claim is shown.
+- **Results (the globe, seed 1, 25 years).** 360 unheld peopled provinces at the start (1.33M people), 120 positive
+  accounts of 353. 77 posts founded, 69 of them in 1337–1339, after which the positive accounts are spent: 283
+  provinces (819k people) still unheld in 1362, 70 posts standing (7 lost with their provinces in wars). Africa and
+  Madagascar 56, Borneo 10, New Guinea 6, Hokkaido 3, Assam 1, Korea's north 1; Siberia none (57 accounts there, all
+  negative: few people, grip near nothing beyond 20 days). The receipts line is what makes thin herding land pay: it
+  is the settled domain's rent and tax at grip, where people who answer to no one would give only what a tie brings
+  (orders.md). Before the account is trusted for herders and hunters, receipts should come through ties. Nothing was
+  tuned.
+- **For stage 2:** the post's fields and account (§5), supply by carriage, health, desertion, decay and withdrawal,
+  `GarrisonCost` as the sum of posts (these posts' pay is outside it today), posts as force sources in the shadow.
+  **From the court's record:** a basis beside the origin, `RecognisedBy`, `LastPressed`, a shared id across a claim's
+  provinces, and no fixed lapse for unpressed possession claims (`PruneRecordedClaims` drops them after
+  `lost_claim_years` today).
 
 ## 14. Open questions (with recommendations)
 
