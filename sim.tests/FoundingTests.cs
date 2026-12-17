@@ -294,4 +294,24 @@ public class FoundingTests : IClassFixture<WorldFixture>
         var u = acc.Unexplained(sim);
         for (int k = 0; k < u.Length; k++) Assert.True(Math.Abs(u[k]) < 1e-9 * scale, $"unexplained {u[k]} in {(HolderKind)k}");
     }
+
+    [Fact]
+    public void WithTheLedgerOnAFoundingPaysFromCoinThatExists()
+    {
+        var (data, p, owner) = UnheldWorld(NobodyFounds + ", \"ledger_enabled\": true");
+        var sim = Simulation.NewGame(data, 1);
+        sim.State.PlayerCountry = owner;
+        while (!sim.LedgerOn) sim.Tick(); // the ledger opens with the first month's pass
+        var c = sim.State.Countries[owner];
+        var a = sim.FoundingAccountFor(owner, p);
+        Assert.True(a.Cannot == null, a.Cannot);
+        double treasury = c.Treasury;
+        Assert.True(sim.Execute(new FoundPostCmd(owner, p)).Ok);
+        Assert.Equal(treasury - a.OneOff, c.Treasury, 6); // the view falls by the whole sum
+        var f = Assert.Single(sim.Foundings);
+        while (sim.State.Day < f.Done + 61) sim.Tick();
+        Assert.Equal(owner, sim.State.Provinces[p].Owner);
+        Assert.Single(sim.Posts);
+        Assert.Empty(sim.CheckInvariants()); // among them: no write outside the ledger, no transfer to no one
+    }
 }
