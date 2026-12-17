@@ -1,0 +1,25 @@
+// Earth's coin at the opening by region (docs/design/money.md L3): gold's price in silver and gold's share of the coin
+// by value, the first box (latitude, longitude) holding a market's town. Each number is marked verified or not; where
+// the research has nothing it says unverified, and outside the boxes the default (a design value) applies.
+{
+  "metal_regions": [
+    { "id": "india", "name": "India", "lat": [5, 36], "lon": [66, 92],
+      "ratio": 8, "ratio_status": "unverified", "gold_share": 0.3, "gold_share_status": "unverified",
+      "source": "14th-century ratio disputed; secondary summaries only, unreliable [unverified]" },
+    { "id": "china", "name": "China", "lat": [18, 45], "lon": [97, 125],
+      "ratio": 6, "ratio_status": "unverified", "gold_share": 0.1, "gold_share_status": "unverified",
+      "source": "Flynn and Giraldez 1995 (via a 2018 Open Economies Review summary): about 5.5-6 in the 1500s [S]; the 14th-century value is unverified" },
+    { "id": "west_africa", "name": "West African gold lands", "lat": [0, 20], "lon": [-20, 15],
+      "ratio": 6, "ratio_status": "unverified", "gold_share": 0.6, "gold_share_status": "unverified",
+      "source": "none found [unverified]" },
+    { "id": "byzantium_levant_egypt", "name": "Byzantium, the Levant, Egypt", "lat": [20, 43], "lon": [19, 44],
+      "ratio": 11, "ratio_status": "unverified", "gold_share": 0.4, "gold_share_status": "unverified",
+      "source": "Europe's value carried [unverified]" },
+    { "id": "iran_central_asia", "name": "Iran, Central Asia, the steppe", "lat": [25, 55], "lon": [44, 97],
+      "ratio": 10, "ratio_status": "unverified", "gold_share": 0.2, "gold_share_status": "unverified",
+      "source": "none found [unverified]" },
+    { "id": "latin_europe", "name": "Latin Europe", "lat": [34, 72], "lon": [-12, 30],
+      "ratio": 11.5, "ratio_status": "verified", "gold_share": 0.3, "gold_share_status": "unverified",
+      "source": "Munro, medieval European mint ratios: 1:10-12 in the 1300s (range 9.5-14 in the period); wealth research W§9; gold share [estimate]" }
+  ]
+}

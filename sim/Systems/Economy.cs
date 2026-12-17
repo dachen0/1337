@@ -420,7 +420,7 @@ public sealed partial class Simulation
             double income = CountryIncome(c.Id);
             double expenses = CountryExpenses(c.Id);
             if (MoneyAcct != null) BookEconomy(c.Id, income, expenses); // money account (MoneyAccount.cs): counting only
-            c.Treasury += income - expenses;
+            CrownMonth(c, income, expenses); // the ledger (MoneyLedgerBooks.cs): off, the treasury takes income less expenses as before
             c.LastIncome = income;
             c.LastExpenses = expenses;
             c.MaxManpower = CountryMaxManpower(c.Id);

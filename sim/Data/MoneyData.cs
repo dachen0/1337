@@ -62,6 +62,32 @@ public sealed partial class Defines
     public double ProspectEffort = 0.5;
     /// <summary>Fields rolled on a world that lists none of its own (the generated world).</summary>
     public OreGeneration OreGeneration = new();
+
+    // --- The ledger (docs/design/money.md "The ledger") ---
+    /// <summary>Every holder's coin by metal, moved only by transfers between named holders (needs money_enabled).</summary>
+    public bool LedgerEnabled;
+    /// <summary>A banking house holds as coin its lending capital (Finance's), at most this share of its market's coin.</summary>
+    public double LenderCoinCap = 0.5;
+    /// <summary>Gold's price in silver (the ratio) is kept within these bounds.</summary>
+    public double GoldRatioMin = 4, GoldRatioMax = 20;
+    /// <summary>The opening ratio and gold's share of coin by value where no region of <see cref="MetalRegions"/> applies.</summary>
+    public MetalRegion MetalDefault = new() { Id = "default", Ratio = 11, GoldShare = 0.3 };
+    /// <summary>Opening ratios and gold shares by region (worlds with coordinates): the first whose box holds the market town.</summary>
+    public List<MetalRegion> MetalRegions = new();
+}
+
+/// <summary>A region's coin at the opening: gold's price in silver and gold's share of the coin by value, each marked verified or not.</summary>
+public sealed class MetalRegion
+{
+    public string Id = "";
+    public string Name = "";
+    /// <summary>Latitude and longitude bounds [min, max] of the box (degrees).</summary>
+    public List<double> Lat = new() { -90, 90 }, Lon = new() { -180, 180 };
+    public double Ratio = 11;
+    public string RatioStatus = "unverified";
+    public double GoldShare = 0.3;
+    public string GoldShareStatus = "unverified";
+    public string Source = "";
 }
 
 /// <summary>How ore fields are rolled for a world without a list of its own.</summary>
@@ -170,6 +196,17 @@ public static class MoneyData
         Need(d.GreshamShare is >= 0 and <= 1, "gresham_share must be in [0, 1]");
         Need(d.MoneyHistoryYears >= 1, "money_history_years must be at least 1");
         Need(d.MoneyChronicleStep > 1, "money_chronicle_step must be above 1");
+        Need(d.LenderCoinCap is >= 0 and <= 1, "lender_coin_cap must be in [0, 1]");
+        Need(d.GoldRatioMin > 0 && d.GoldRatioMax > d.GoldRatioMin, "need 0 < gold_ratio_min < gold_ratio_max");
+        foreach (var r in d.MetalRegions.Append(d.MetalDefault))
+        {
+            string who = $"metal region '{r.Id}'";
+            Need(r.Ratio >= d.GoldRatioMin && r.Ratio <= d.GoldRatioMax, $"{who}: ratio must be within gold_ratio_min and gold_ratio_max");
+            Need(r.GoldShare is >= 0 and < 1, $"{who}: gold_share must be in [0, 1)");
+            Need(r.Lat.Count == 2 && r.Lon.Count == 2 && r.Lat[0] <= r.Lat[1] && r.Lon[0] <= r.Lon[1], $"{who}: lat and lon must be [min, max]");
+            Need(r.RatioStatus is "verified" or "unverified" or "design" && r.GoldShareStatus is "verified" or "unverified" or "design",
+                $"{who}: ratio_status and gold_share_status must be \"verified\", \"unverified\" or \"design\"");
+        }
         var og = d.OreGeneration;
         foreach (var (name, l) in new[] { ("hidden_output_share", og.HiddenOutputShare), ("shallow_years", og.ShallowYears), ("deep_years", og.DeepYears),
                      ("copper_years", og.CopperYears), ("low_grade_years", og.LowGradeYears), ("extracted_years", og.ExtractedYears) })

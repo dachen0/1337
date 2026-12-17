@@ -171,10 +171,8 @@ public sealed partial class Simulation
         if (CannotSecure(s.Country) is { } why) return CommandResult.Fail(why);
         var heir = HeirToSecure(s.Country)!;
         double cost = SecureCost(s.Country);
-        State.Countries[s.Country].Treasury -= cost;
         var lords = LordsOf(s.Country);
-        foreach (int id in lords) State.Realm.Lords[id].Treasury += cost / Math.Max(1, lords.Count);
-        if (MoneyAcct != null) BookShared(MoneyCause.SuccessionGifts, s.Country, lords, cost); // money account (MoneyAccount.cs): counting only
+        PayShared(MoneyCause.SuccessionGifts, s.Country, lords, cost); // the ledger (MoneyLedger*.cs): off, as before
         AddClaim(heir.Id, s.Country, ClaimBasis.SwornHeir, pressed: false);
         SuccessionOf(s.Country).Secured = State.Day;
         Ledger.Track("succession_gifts", cost, s.Country);

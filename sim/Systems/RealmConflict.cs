@@ -225,15 +225,14 @@ public sealed partial class Simulation
             armies.Add((l.Seat, m));
             gold += Math.Max(0, l.Treasury);
             l.Retinue = 0;
-            Book(MoneyCause.RebelChest, LordKind(l), HolderKind.Crown, Math.Max(0, l.Treasury)); // money account (MoneyAccount.cs): counting only
-            l.Treasury = Math.Min(l.Treasury, 0);
+            Pay(Holder.Lord(lid), Holder.Crown(id), MoneyCause.RebelChest, Math.Max(0, l.Treasury)); // the ledger (MoneyLedger*.cs): moved, not copied; off, as before
             foreach (int p in HoldingsOf(lid).ToList())
             {
                 var ps = State.Provinces[p];
                 if (ps.Owner == crown && ps.Controller == crown && p != old.Capital) { SetOwner(p, id); landsBefore++; }
             }
         }
-        country.Treasury = gold;
+        RebelChestSet(country, gold); // the ledger (MoneyLedgerBooks.cs): off, as before
         cr.RebelLands = landsBefore;
         cr.CustomDomain = HoldingsOf(leader.Id).Count > 0 ? (double)HoldingsOf(leader.Id).Count / Math.Max(1, landsBefore) : 0;
         foreach (int lid in rebels)
@@ -442,6 +441,7 @@ public sealed partial class Simulation
         foreach (int id in LordsOf(rebelId).ToList())
             ChangeLiege(State.Realm.Lords[id], crown, $"Won terms from {CountryName(crown)} with {rebel.Name}", RR.RevoltTerms);
         foreach (int p in lands) SetOwner(p, crown);
+        double rebelChest = Math.Max(0, rebel.Treasury); // the ledger: what the rebel crown held before its chest passes to the crown
         Annex(rebelId, crown, announce: false);
         Depose(rebel);
         if (house >= 0 && seat >= 0)
@@ -453,8 +453,7 @@ public sealed partial class Simulation
             var won = Data.Privileges.All.FirstOrDefault(pr => !l.Privileges.Contains(pr.Id));
             if (won != null) l.Privileges.Add(won.Id);
             Remember(l, $"Won terms from {CountryName(crown)}" + (won != null ? $" ({won.Name})" : ""), RR.RevoltTerms);
-            Book(MoneyCause.RebelTerms, HolderKind.None, LordKind(l), Math.Max(0, rebel.Treasury) - l.Treasury); // money account (MoneyAccount.cs): counting only
-            l.Treasury = Math.Max(0, rebel.Treasury);
+            RebelTermsChest(l, crown, rebelChest, rebel); // the ledger (MoneyLedgerBooks.cs): paid back by the crown that took it; off, as before
             RealmChanged();
             l.Loyalty = Loyalty(l);
             ScheduleLord(l.Id);

@@ -822,21 +822,18 @@ public sealed partial class Simulation
         if (a.Source == ArmySource.Lord && ContingentOf(a) is { } k && LordById(k.Lord) is { } l)
         {
             double crown = k.Incentive == Incentive.Plunder ? 0 : gold * AMR.CrownPlunderShare;
-            State.Countries[a.Owner].Treasury += crown;
-            l.Treasury += gold - crown;
+            Pay(MarketAt(a.Location), Holder.Crown(a.Owner), MoneyCause.Plunder, crown); // the ledger (MoneyLedger*.cs): off, as before
+            Pay(MarketAt(a.Location), Holder.Lord(l.Id), MoneyCause.Plunder, gold - crown); // the ledger (MoneyLedger*.cs): off, as before
             k.Plunder += gold - crown;
-            Book(MoneyCause.Plunder, HolderKind.None, CrownKind(a.Owner), crown); Book(MoneyCause.Plunder, HolderKind.None, LordKind(l), gold - crown); // money account (MoneyAccount.cs): counting only
             return;
         }
         if (a.Source == ArmySource.Company && CompanyOf(a) is { } co)
         {
-            co.Purse += gold;
-            Book(MoneyCause.Plunder, HolderKind.None, HolderKind.Company, gold); // money account (MoneyAccount.cs): counting only
+            Pay(MarketAt(a.Location), Holder.Company(co.Id), MoneyCause.Plunder, gold); // the ledger (MoneyLedger*.cs): off, as before
             Mu.Stats.CompanyPlunder += gold;
             return;
         }
-        State.Countries[a.Owner].Treasury += gold;
-        Book(MoneyCause.Plunder, HolderKind.None, CrownKind(a.Owner), gold); // money account (MoneyAccount.cs): counting only
+        Pay(MarketAt(a.Location), Holder.Crown(a.Owner), MoneyCause.Plunder, gold); // the ledger (MoneyLedger*.cs): off, as before
     }
 
     /// <summary>Disbanding by source: a lord's contingent is let go home, a company released; null for the crown's own men.</summary>
@@ -1353,9 +1350,7 @@ public sealed partial class Simulation
     /// <summary>A lord pays scutage instead of sending men: the lord's treasury to the crown's (coin).</summary>
     void PayScutage(Lord l, int crown, double gold)
     {
-        l.Treasury -= gold;
-        State.Countries[crown].Treasury += gold;
-        Book(MoneyCause.Scutage, LordKind(l), CrownKind(crown), gold); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Lord(l.Id), Holder.Crown(crown), MoneyCause.Scutage, gold); // the ledger (MoneyLedger*.cs): off, as before
         Ledger.Track("scutage", gold, crown);
     }
 
@@ -1365,9 +1360,7 @@ public sealed partial class Simulation
     /// </summary>
     void PayCompany(int country, Company co, double gold, string ledgerKey)
     {
-        State.Countries[country].Treasury -= gold;
-        co.Purse += gold;
-        Book(MoneyCause.CompanyContract, CrownKind(country), HolderKind.Company, gold); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(country), Holder.Company(co.Id), MoneyCause.CompanyContract, gold); // the ledger (MoneyLedger*.cs): off, as before
         if (ledgerKey.Length > 0) Ledger.Track(ledgerKey, gold, country);
     }
 
@@ -1377,8 +1370,7 @@ public sealed partial class Simulation
     /// </summary>
     void ReceiveCompanyPay(Company co, double gold)
     {
-        co.Purse += gold;
-        Book(MoneyCause.CompanyPay, HolderKind.None, HolderKind.Company, gold); // money account (MoneyAccount.cs): counting only
+        CompanyPayArrives(co, gold); // the ledger (MoneyLedgerBooks.cs): on, the crown's month paid it; off, as before
     }
 
     /// <summary>
@@ -1387,9 +1379,7 @@ public sealed partial class Simulation
     /// </summary>
     void PayHouseholdBounty(int country, int province, double gold)
     {
-        State.Countries[country].Treasury -= gold;
-        Book(MoneyCause.HouseholdBounty, CrownKind(country), HolderKind.Pops, gold); // money account (MoneyAccount.cs): counting only
-        _ = province;
+        Pay(Holder.Crown(country), Holder.Pops(province), MoneyCause.HouseholdBounty, gold); // the ledger (MoneyLedger*.cs): to the men's market; off, as before
     }
 
     static readonly bool armiesLedgerKeys = RegisterArmiesLedger();

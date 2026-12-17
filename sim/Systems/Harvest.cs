@@ -583,6 +583,7 @@ public sealed partial class Simulation
         if (ps.Owner != c || ps.Controller != c) return "Must be a province we own and hold";
         if (!double.IsFinite(rations) || rations <= 0) return "Nothing to buy";
         double cost = rations * GrainImportCost(p);
+        if (NoGrainSeller(p, c) is { } noSeller) return noSeller; // the ledger (MoneyLedgerBooks.cs): someone on the map must sell it
         if (State.Countries[c].Treasury < cost)
             return $"Not enough gold (need {Breakdown.Num(cost, cost >= 10 ? 0 : cost >= 1 ? 1 : 2)}, have {Breakdown.Num(State.Countries[c].Treasury, 0)})";
         return null;
@@ -610,8 +611,7 @@ public sealed partial class Simulation
         var why = CannotBuyGrain(g.Country, g.Province, g.Rations);
         if (why != null) return CommandResult.Fail(why);
         double cost = g.Rations * GrainImportCost(g.Province);
-        State.Countries[g.Country].Treasury -= cost;
-        Book(MoneyCause.GrainAbroad, CrownKind(g.Country), HolderKind.None, cost); // money account (MoneyAccount.cs): counting only
+        PayGrainAbroad(g.Country, g.Province, cost); // the ledger (MoneyLedgerBooks.cs): paid to the foreign market that sells it; off, as before
         var ps = State.Provinces[g.Province];
         ps.Food += g.Rations;
         ps.FoodTrade += g.Rations;

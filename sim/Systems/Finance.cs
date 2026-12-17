@@ -408,6 +408,7 @@ public sealed partial class Simulation
             {
                 double y = YearsUntilCredit(c, def.ClosedAbove);
                 avail = Math.Max(0, Math.Min(left, room));
+                avail = Math.Min(avail, LenderCoinFor(c, src.Kind, src.Home)); // the ledger (MoneyLedgerBooks.cs): a lender lends only coin he holds; off, unchanged
                 why = y > 0 ? $"Will not lend after the crown's default (for about {Breakdown.Num(Math.Ceiling(y), 0)} more years)"
                     : limit ?? (left <= D.MinLoan ? $"{src.Name} have lent all their capital ({Breakdown.Num(src.Capital, 0)})" : null);
                 b?.Note($"Capital: {Breakdown.Num(src.Capital, 0)} gold; lent to all crowns {Breakdown.Num(src.LentOut, 0)}, to us {Breakdown.Num(src.Owed, 0)}");
@@ -417,6 +418,7 @@ public sealed partial class Simulation
             {
                 string who = string.Join(", ", D.ForcedClasses.Select(id => Data.PopClasses.TryGet(id, out var pc) ? pc.Name.ToLowerInvariant() : id));
                 avail = Math.Max(0, left);
+                avail = Math.Min(avail, LenderCoinFor(c, src.Kind, src.Home)); // the ledger (MoneyLedgerBooks.cs): forced loans only from coin that exists; off, unchanged
                 why = avail <= D.MinLoan ? $"The {who} have nothing more to lend ({Breakdown.Num(src.Owed, 0)} of {Breakdown.Num(src.Capital, 0)} taken)" : null;
                 b?.Note($"The {who} can be pressed for about {Breakdown.Num(src.Capital, 0)} gold ({Breakdown.Num(def.Depth * 12, 1)} months of what they earn); {Breakdown.Num(src.Owed, 0)} already taken");
                 b?.Note("Resented by them while unpaid, the more the larger the share taken");
@@ -513,8 +515,7 @@ public sealed partial class Simulation
         var c = State.Countries[cmd.Country];
         if (!(cmd.Amount >= D.MinLoan) || !double.IsFinite(cmd.Amount)) return CommandResult.Fail($"Give at least {D.MinLoan:F0} gold");
         if (c.Treasury < cmd.Amount) return CommandResult.Fail($"Not enough gold (need {cmd.Amount:F0})");
-        c.Treasury -= cmd.Amount;
-        Book(MoneyCause.Largesse, CrownKind(cmd.Country), HolderKind.None, cmd.Amount); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(cmd.Country), CapitalMarket(cmd.Country), MoneyCause.Largesse, cmd.Amount); // the ledger (MoneyLedger*.cs): off, as before
         c.Finance.Largesse += cmd.Amount / (12 * Math.Max(1, Establishment(cmd.Country)));
         State.Finance.Largesse += cmd.Amount;
         FinanceChanged();
@@ -532,8 +533,7 @@ public sealed partial class Simulation
         if (cmd.Amount > offer.Available + 0.001) return CommandResult.Fail($"{offer.Name} will lend at most {offer.Available:F0} gold");
         var c = State.Countries[cmd.Country];
         AddToAccount(cmd.Country, cmd.Lender, cmd.Home, cmd.Amount, offer.Rate, offer.TermMonths);
-        c.Treasury += cmd.Amount;
-        Book(cmd.Lender == LenderKind.Forced ? MoneyCause.ForcedLoan : MoneyCause.Borrowed, HolderKind.None, CrownKind(cmd.Country), cmd.Amount); // money account (MoneyAccount.cs): counting only
+        Borrowed(cmd.Country, cmd.Lender, cmd.Home, cmd.Amount); // the ledger (MoneyLedgerBooks.cs): from the lender's coin; off, as before
         if (cmd.Lender == LenderKind.Forced)
         {
             State.Finance.ForcedLoans++;
@@ -563,8 +563,7 @@ public sealed partial class Simulation
 
     void Repay(Country c, Loan loan, double amount)
     {
-        c.Treasury -= amount;
-        Book(MoneyCause.Repaid, CrownKind(c.Id), HolderKind.None, amount); // money account (MoneyAccount.cs): counting only
+        RepayLender(c.Id, loan, amount); // the ledger (MoneyLedgerBooks.cs): to the lender; off, as before
         loan.Principal -= amount;
         c.Finance.Repaid += amount;
         PersonsLoanRepaid(c, loan); // persons (PersonsTies.cs): repaid in full, a promise kept
@@ -717,8 +716,7 @@ public sealed partial class Simulation
         country.Finance.Coin = NextCoin(c);
         country.Finance.Debasements++;
         country.Finance.LastCoinChange = State.Day;
-        country.Treasury += gain;
-        Book(MoneyCause.Seigniorage, HolderKind.None, CrownKind(c), gain); // money account (MoneyAccount.cs): counting only
+        Seigniorage(c, gain); // the ledger (MoneyLedgerBooks.cs): the silver taken from the realm's coin; off, as before
         State.Finance.Debasements++;
         State.Finance.Seigniorage += gain;
         MoneyDebased(c, gain); // money: the next step yields less; good coin starts to leave (MoneyCoinage.cs)
@@ -735,8 +733,7 @@ public sealed partial class Simulation
         var country = State.Countries[c];
         double cost = RestoreCostNow(c);
         double from = country.Finance.Coin;
-        country.Treasury -= cost;
-        Book(MoneyCause.Recoinage, CrownKind(c), HolderKind.None, cost); // money account (MoneyAccount.cs): counting only
+        Recoin(c, cost); // the ledger (MoneyLedgerBooks.cs): the crown's silver into the realm's coin; off, as before
         country.Finance.Coin = RestoredCoin(c);
         if (country.Finance.Coin > 1 - 1e-6) country.Finance.Coin = 1;
         country.Finance.Restorations++;
@@ -1055,8 +1052,7 @@ public sealed partial class Simulation
             double take = Math.Min(need, o.Available);
             double rate = Math.Min(D.MaxRate, o.Rate + D.EmergencySurcharge);
             AddToAccount(c.Id, o.Lender, o.Home, take, rate, o.TermMonths);
-            c.Treasury += take;
-            Book(MoneyCause.Borrowed, HolderKind.None, CrownKind(c.Id), take); // money account (MoneyAccount.cs): counting only
+            Borrowed(c.Id, o.Lender, o.Home, take); // the ledger (MoneyLedgerBooks.cs): from the lender's coin; off, as before
             need -= take;
             parts.Add($"{take:F0} from the {o.Name} at {rate * 100:F0}%");
         }
@@ -1068,8 +1064,7 @@ public sealed partial class Simulation
             forced = Math.Min(need, room);
             double rate = LoanRate(c.Id, LenderKind.Forced, 0);
             AddToAccount(c.Id, LenderKind.Forced, -1, forced, rate, D.LenderForced.TermMonths);
-            c.Treasury += forced;
-            Book(MoneyCause.ForcedLoan, HolderKind.None, CrownKind(c.Id), forced); // money account (MoneyAccount.cs): counting only
+            Borrowed(c.Id, LenderKind.Forced, -1, forced); // the ledger (MoneyLedgerBooks.cs): from the realm's markets; off, as before
             need -= forced;
             State.Finance.ForcedLoans++;
             parts.Add($"{forced:F0} in forced loans at {rate * 100:F0}%");
@@ -1084,12 +1079,10 @@ public sealed partial class Simulation
         }
         if (need > 0.001)
         {
-            Book(MoneyCause.LeftUnpaid, HolderKind.None, CrownKind(c.Id), -c.Treasury); // money account (MoneyAccount.cs): counting only
-            c.Treasury = 0;
+            OwedToArrears(c); // the ledger (MoneyLedgerBooks.cs): what is owed passes into the arrears; off, the treasury set to 0 as before
             LeaveUnpaid(c, need);
         }
-        if (c.Treasury < 0) Book(MoneyCause.TreasuryFloor, HolderKind.None, CrownKind(c.Id), -c.Treasury); // money account (MoneyAccount.cs): counting only
-        c.Treasury = Math.Max(0, c.Treasury);
+        TreasuryFloor(c); // the ledger (MoneyLedgerBooks.cs): off, floored at 0 as before
     }
 
     void Maturities(Country c)

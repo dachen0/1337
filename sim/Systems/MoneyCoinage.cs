@@ -102,9 +102,11 @@ public sealed partial class Simulation
             {
                 var mk = mm.Markets[r.Markets[i]];
                 double x = Math.Min(amount * r.Share[i] * mk.Coin / held, 0.05 * mk.Coin);
+                if (LedgerOn) { foreach (int o in dest) LedgerGresham(r.Markets[i], o, x / dest.Count); continue; } // the ledger: market to market
                 mk.Last[(int)CoinFlow.Gresham] -= x;
                 sent += x;
             }
+            if (LedgerOn) continue;
             foreach (int o in dest) mm.Markets[o].Last[(int)CoinFlow.Gresham] += sent / dest.Count;
         }
     }
@@ -249,7 +251,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>Each January, into the year just closing: prices, silver prices, coin and coin per head by realm and for the world.</summary>
-    void MoneyLedger()
+    void MoneyStats()
     {
         _ = moneyLedgerKeys;
         var mm = MoneyS;
@@ -290,7 +292,8 @@ public sealed partial class Simulation
             sum += mk.Coin;
         }
         double books = mm.StartCoin + mm.Mined + mm.Landed - mm.Drained - mm.Worn + mm.Created;
-        if (Math.Abs(sum - books) > 1e-6 * Math.Max(1, mm.StartCoin))
+        if (mm.Ledger != null) CheckLedger(bad); // the ledger keeps the books per metal (MoneyLedgerMarkets.cs)
+        else if (Math.Abs(sum - books) > 1e-6 * Math.Max(1, mm.StartCoin))
             bad($"money: coin {sum:F3} against the books {books:F3} (start {mm.StartCoin:F1}, mined {mm.Mined:F1}, landed {mm.Landed:F1}, drained {mm.Drained:F1}, worn {mm.Worn:F1}, created {mm.Created:F1})");
         foreach (var f in mm.Fields)
             if (!double.IsFinite(f.Extracted) || f.Extracted < 0 || f.Extracted > f.Reserves.Sum() + 1e-6) bad($"money: field {f.Id} extracted {f.Extracted} of {f.Reserves.Sum()}");

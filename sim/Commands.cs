@@ -178,8 +178,7 @@ public sealed partial class Simulation
         var why = CannotRecruit(r.Country, r.Province, r.Regiments);
         if (why != null) return CommandResult.Fail(why);
         var c = State.Countries[r.Country];
-        c.Treasury -= r.Regiments * D.RegimentCost;
-        Book(MoneyCause.Recruitment, CrownKind(r.Country), HolderKind.None, r.Regiments * D.RegimentCost); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(r.Country), MarketAt(r.Province), MoneyCause.Recruitment, r.Regiments * D.RegimentCost); // the ledger (MoneyLedger*.cs): off, as before
         c.Manpower -= (double)r.Regiments * D.RegimentSize;
         // Join an idle army already standing here, otherwise raise a new one.
         foreach (var a in ArmiesAt(r.Province))
@@ -235,8 +234,7 @@ public sealed partial class Simulation
         if (b.Building == null || !Data.Buildings.TryGet(b.Building, out var def)) return CommandResult.Fail("No such building");
         var why = CannotBuild(b.Country, b.Province, def);
         if (why != null) return CommandResult.Fail(why);
-        State.Countries[b.Country].Treasury -= BuildCost(b.Country, def);
-        Book(MoneyCause.Construction, CrownKind(b.Country), HolderKind.None, BuildCost(b.Country, def)); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(b.Country), MarketAt(b.Province), MoneyCause.Construction, BuildCost(b.Country, def)); // the ledger (MoneyLedger*.cs): off, as before
         var ps = State.Provinces[b.Province];
         ps.Constructing = def.Id;
         ps.ConstructionDone = State.Day + def.Months * 30;

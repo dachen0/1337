@@ -13,6 +13,8 @@ public class MoneyTests
     public MoneyTests(WorldFixture fixture) { w = fixture; }
 
     GameData DataNoMoney => dataNoMoney ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"money_enabled\": false }"));
+    static GameData? dataLedger;
+    GameData DataLedger => dataLedger ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"ledger_enabled\": true }"));
 
     Simulation NewSim(ulong seed = 1, string? scenario = null)
     {
@@ -310,5 +312,74 @@ public class MoneyTests
             Assert.True(acc.Get(MoneyCause.CrownLand, HolderKind.None, HolderKind.Crown) > 0);
             Assert.True(acc.Get(MoneyCause.Household, HolderKind.Crown, HolderKind.None) > 0);
         }
+    }
+
+    // ------------------------------------------------------------------ the ledger (MoneyLedger*.cs)
+
+    [Fact]
+    public void LedgerOffChangesNothing()
+    {
+        // Golden hashes of the default test world (money on, ledger off) taken at 15ede0a, before the ledger's code:
+        // every treasury write replaced by a ledger hook must do exactly what it did.
+        Assert.False(w.Data.Defines.LedgerEnabled);
+        foreach (var (seed, start, end) in new[] { (3UL, "A784ADFEA0C2FEBD", "7B068AD7D47D9D21"), (7UL, "865F9156BB34723B", "71DD043F24ED4EE9") })
+        {
+            var sim = Simulation.NewGame(w.Data, seed);
+            sim.State.Version = 5;
+            Assert.Equal(start, SaveGame.StateHash(sim.State));
+            Days(sim, 800);
+            Assert.False(sim.LedgerOn);
+            Assert.Null(sim.State.Money!.Ledger);
+            Assert.Equal(end, SaveGame.StateHash(sim.State));
+        }
+    }
+
+    [Fact]
+    public void LedgerKeepsTheBooksAndPaysNoOne()
+    {
+        // With the ledger on: the books close each month (the invariants), no transfer names no one, the account
+        // explains every balance, and nothing is made from nothing or paid to no one after the opening.
+        var sim = Simulation.NewGame(DataLedger, 2);
+        var acc = sim.EnsureMoneyAccount();
+        NextMonth(sim);
+        Assert.True(sim.LedgerOn);
+        var lg = sim.State.Money!.Ledger!;
+        Assert.True(lg.Opened[0] > 0 && lg.Opened[1] > 0);
+        for (int month = 0; month < 36; month++)
+        {
+            NextMonth(sim);
+            Assert.Empty(sim.CheckInvariants());
+            var u = acc.Unexplained(sim);
+            double scale = 1 + sim.MoneyBalances().Sum(Math.Abs);
+            foreach (double x in u) Assert.True(Math.Abs(x) < 1e-9 * scale, $"unexplained {x} on {sim.Date}");
+        }
+        int k = MoneyAccount.Kinds;
+        for (int i = 0; i < acc.Flow.Length; i++)
+        {
+            if (acc.Flow[i] == 0) continue;
+            int f = i / k % k, t = i % k;
+            Assert.False(f == (int)HolderKind.None || t == (int)HolderKind.None, $"{(MoneyCause)(i / (k * k))} {(HolderKind)f} -> {(HolderKind)t}: {acc.Flow[i]}");
+        }
+        // Every crown's treasury is its metal (a view), and none is below what it owes.
+        foreach (var c in sim.State.Countries.Where(c => c.Alive))
+            Assert.InRange(c.Treasury, -sim.OwedBy(Holder.Crown(c.Id)) - 1e-6, double.MaxValue);
+        // Taxes were paid by markets and spending reached markets.
+        Assert.True(acc.Get(MoneyCause.CrownLand, HolderKind.Market, HolderKind.Crown) > 0);
+        Assert.True(acc.Get(MoneyCause.Household, HolderKind.Crown, HolderKind.Market) > 0);
+        Assert.True(acc.Get(MoneyCause.LordIncome, HolderKind.Market, HolderKind.Lord) > 0);
+    }
+
+    [Fact]
+    public void LedgerSurvivesASaveAndLoad()
+    {
+        var sim = Simulation.NewGame(DataLedger, 5);
+        NextMonth(sim);
+        Years(sim, 1);
+        var copy = Clone(sim);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
+        Days(sim, 200);
+        Days(copy, 200);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
+        Assert.Empty(copy.CheckInvariants());
     }
 }
