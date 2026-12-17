@@ -315,3 +315,4 @@ people or adherents were most of them, whose definition every other copy repeats
 - `pame` is this file's (north_america's copy gains `home`).
 - Types: the altepetl as `circle` is kept. It fits orders.md's test (a core holding men through the calpolli, offices
   in the lord's gift, dues in labour and goods); MXC and YOP as `tribal` are argued here and kept.
+- The trade records gained `contact`, `carriers` (Chontal Maya), `ports` and `vessels` from their own notes.

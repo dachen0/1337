@@ -364,3 +364,13 @@ Applied as flat factors on the regions' totals, rounded to 10k:
 - The Indus, Punjab and Kashmir west of 75°E ×1.5 (2.94M → about 4.4M; the area's share of India's people in 1881
   applied to 90–100M gives 4–5M).
 All three remain low-confidence figures.
+
+## Reconciliation (December 2026)
+
+- `trans_saharan_trade` and `red_sea_trade` gained `contact` and `ports` (and `vessels`) from their own notes; the
+  Karimi are a merchant community, not a culture, so `carriers` waits for community ids. The built stage-1 world is
+  unchanged (checked).
+- `resources_1337.json` written by the reconciliation (deposits, goods, money; no crops: see its header).
+- Proposals for this file (not made: stage 1 is frozen) are in `../stage1_corrections_1337.json`: DEL's capital,
+  CHA's capital and succession, GOL's succession, ETH's court. The Cape Verdes, uninhabited, are held by africa_south (`at_empty_islands`) until this file opens.
+

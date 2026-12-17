@@ -936,3 +936,4 @@ people or adherents were most of them, whose definition every other copy repeats
   about 340 thousand for the part it left; each figure stays with its author. The nearest anchors of the two files are
   36 km apart and name different peoples (oceania's Huon and Owen Stanley mountain peoples, this file's coast
   peoples), so nothing is counted twice on the ground. The island's total in the two files is 960 thousand.
+- `spice_route` and `bay_of_bengal_trade` gained `contact`, `carriers` and `ports` from their own notes.

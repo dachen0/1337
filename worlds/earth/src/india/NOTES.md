@@ -594,3 +594,6 @@ people or adherents were most of them, whose definition every other copy repeats
 - The asks for the south file (DEL's capital to Delhi, `del_deccan`'s seat to Daulatabad, `delhi_revolts`' text)
   cannot be made in a frozen stage-1 file; they are written as data in `worlds/earth/src/stage1_corrections_1337.json`
   for the globe to apply.
+- Trade records gained `contact`, `carriers` and `ports` from their own notes (Mappila carriers as `malayali`;
+  Kuti as Nyalam, inner_asia's place). `ibn_battuta_delhi` added as a `traveller` record (Wikipedia, Ibn Battuta
+  [read]: at the Indus on 12 September 1333, qadi for six years, left in 1341; his place on the day is assumed).

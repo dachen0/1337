@@ -373,3 +373,4 @@ people or adherents were most of them, whose definition every other copy repeats
 - Types: the Mississippian paramount chiefdoms as `circle` are kept. The paramount took food and labour (mound
   building) through the village heads, which is orders.md's test; the Hohokam canal communities under councils are
   the weakest fit, and are kept as written.
+- `nordrsetur_thule` gained `contact` (occasional) and `carriers` (the Norse and the Thule) from its own notes.

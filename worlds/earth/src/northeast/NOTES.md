@@ -592,3 +592,4 @@ people or adherents were most of them, whose definition every other copy repeats
   in 1543, but undated prehistoric Micronesian tools on Chichijima and Kita-Iwo-jima leave the 14th century open, so
   those two places carry `"uncertain": true`; Minami-Torishima was charted in 1694 and settled in 1886 (Wikipedia, Bonin
   Islands; Iwo Jima; Chichijima; Minami-Tori-shima [read, December 2026]).
+- `japan_yuan_trade` gained `contact` (occasional), `ports` (Hakata, Qingyuan) and `vessels` from its own notes.

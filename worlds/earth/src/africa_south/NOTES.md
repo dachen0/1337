@@ -759,3 +759,9 @@ people or adherents were most of them, whose definition every other copy repeats
 - Shared ids only gain `home` (south for `afar`, `amhara`, `dyula`, `gur`, `harla`, `malinke`, `sunni`,
   `ethiopian_orthodox`); this file is the home of `dinka`, `plateau`, `sara`, `somali`, `african_traditional`,
   `cushitic_traditional` and `nilotic_traditional`.
+- The islands nobody placed: São Tomé, Príncipe and Annobón (new region `gc_empty_islands`), and, held here only
+  because west and south are frozen, Madeira, the Azores and the Cape Verdes (new region `at_empty_islands`), all as
+  uninhabited places with population 0 (Wikipedia, São Tomé and Príncipe; Annobón; Madeira; Azores; Cape Verde
+  [read, December 2026]). Without them the globe gave each a placeholder realm with people.
+- Trade records gained `contact`, `carriers`, `ports` and `vessels` (oceania's field names; earth.md) where this file's
+  notes name them; `begho_muslim_quarter` added as a `quarter` record from this file's own akan_gold record and NOTES.

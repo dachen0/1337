@@ -188,3 +188,6 @@ people or adherents were most of them, whose definition every other copy repeats
   `kipchak_turkic`), `jurchen` and `korean` northeast's colours, `tamil` india's, `tai_lue` seasia's spelling,
   `hill_animist` and `tai_folk` seasia's (tai_folk's group `folk`, not `pagan`), `hindu` india's name ("Hindu"). The
   others only gain `home`.
+- Added a `contact` record, `yuan_avignon_embassy` (reached Avignon 1338; the papal reply reached Khanbaliq in 1342:
+  Wikipedia, John of Marignolli [read]; sent 1336 per known_world.md), and a `traveller` record, `wang_dayuan_abroad`
+  (abroad 1334-1339: Wikipedia, Wang Dayuan [read]).

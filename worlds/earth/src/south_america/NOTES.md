@@ -308,3 +308,5 @@ people or adherents were most of them, whose definition every other copy repeats
 - Farming ids renamed to production's list: `andean_potato_and_maize` → `andean_potato_maize`, `maize_and_beans` →
   `maize_beans`.
 - The Pitch Lake's bitumen, dropped with this file's Trinidad, is now in mesoamerica's deposits.
+- `sa_chincha_manteno_trade` gained `carriers` and `vessels` from its own notes. `sa_cuzco_ayarmaca` is a war with
+  `parties` and no sides, so the assembler leaves it out: the author should give sides or make it a dispute.
