@@ -950,6 +950,10 @@ public sealed partial class Simulation
             if (!(pr.Sown[p] >= 0 && pr.Sown[p] <= 1)) bad($"production: sown share {pr.Sown[p]} in province {p}");
             for (int w = 0; w < 4; w++) if (ClassArray(w)![p] < -1e-9) bad($"production: negative water class in province {p}");
             if (ProductionBuffersOn && pr.Herd.Length == n && (!(pr.Herd[p] >= 0) || !double.IsFinite(pr.Herd[p]))) bad($"production: herd {pr.Herd[p]} in province {p}");
+            if (HerdsReady)
+                for (int i = 0; i < Data.Beasts.Count; i++)
+                    if (!(pr.Beasts[p * Data.Beasts.Count + i] >= 0) || !double.IsFinite(pr.Beasts[p * Data.Beasts.Count + i]))
+                        bad($"production: {Data.Beasts[i].Id} {pr.Beasts[p * Data.Beasts.Count + i]} in province {p}");
         }
         if (ProductionBuffersOn)
             foreach (var a in pr.Advances)

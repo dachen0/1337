@@ -197,6 +197,14 @@ public sealed partial class Simulation
                 if (b.Draught > 0 && target[b.Index] > 0) target[b.Index] *= 1 + left / draughtLu;
     }
 
+    /// <summary>A kind's head never below nothing (a subtraction's rounding at the edge of zero, of the order of 1e-40).</summary>
+    void ClampBeasts(int p)
+    {
+        var b = Prod.Beasts;
+        int k = Data.Beasts.Count;
+        for (int i = p * k; i < (p + 1) * k; i++) if (!(b[i] >= 0)) b[i] = 0;
+    }
+
     /// <summary>The herd's livestock units (thousands) from its beasts.</summary>
     double HerdLu(int p)
     {
@@ -427,6 +435,7 @@ public sealed partial class Simulation
             ps.Food += meat;
             if (FoodAcct is { } fa) fa.Slaughtered[p] += meat; // counting only (FoodAccount.cs)
         }
+        ClampBeasts(p);
         pr.Herd[p] = HerdLu(p);
         if (FoodAcct is { } fa2) { fa2.HerdBorn[p] += bornLu; fa2.HerdKilled[p] += goneLu; } // killed or died: gone from the herd
         prodStamp++;
@@ -458,6 +467,7 @@ public sealed partial class Simulation
             HerdAcct?.Eaten(p, b.Index, head, head * b.Carcass, head * b.Hide);
         }
         if (eaten <= 0) return 0;
+        ClampBeasts(p);
         pr.Herd[p] = HerdLu(p);
         prodStamp++;
         if (FoodAcct is { } fa) { fa.SlaughterEaten[p] += eaten; fa.Eaten[p] += eaten; fa.HerdKilled[p] += goneLu; } // counting only (FoodAccount.cs)
@@ -484,6 +494,7 @@ public sealed partial class Simulation
             dead += x; lu += x * b.Lu;
             HerdAcct?.Year(p, b.Index, 0, x, 0, 0, x * b.Hide, 0);
         }
+        ClampBeasts(p);
         pr.Herd[p] = HerdLu(p);
         if (FoodAcct is { } fa) fa.HerdKilled[p] += lu;
         prodStamp++;
