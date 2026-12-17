@@ -153,7 +153,7 @@ globe, and a region without a gazetteer loads as a placeholder).
   side, Siberia east of 75°E. Fixed tags: SAK Sakya (Tibet), OIR the Oirats. YUA and CHA are defined elsewhere.
 - **seasia**: mainland and island South-East Asia with the Philippines and the Moluccas, and New Guinea's coast as
   peoples without states. Fixed tags: DAI Đại Việt, CMP Champa, KHM the Khmer, SUK Sukhothai, LAV Lavo, PIN Pinya,
-  HAN Hanthawaddy, MJP Majapahit, PAS Samudera-Pasai.
+  HAN Hanthawaddy, MJP Majapahit, SMP Samudera-Pasai (PAS is held by a polity of the centre region).
 - **africa_south**: Africa south of 10°N: the forest and savanna states of the west, the Congo basin, the Great
   Lakes, the Horn's south and the Swahili coast, the Zambezi and the plateau, Madagascar. Fixed tags: KIL Kilwa, MOG
   Mogadishu, ZIM Great Zimbabwe, BNN Benin, IFE Ife. ETH, MAL and the stage-1 Sahel polities stay with south.
@@ -204,8 +204,8 @@ the figure is a world setting that can be changed without touching the places.
   Saudeleur at Nan Madol) and Polynesia (the Tuʻi Tonga and the islands that paid them, Hawaiʻi, Aotearoa, Rapa
   Nui), and the uninhabited islands as empty land that can be found.
 
-Tags are chosen by each gazetteer's author and checked against every other region's before landing (323 are in
-use; `validate` refuses a duplicate). Asia east of 150°E (Kamchatka, Chukotka) goes to northeast.
+Tags are chosen by each gazetteer's author and checked against every other region's before landing; a tag
+already in use keeps its holder and the newcomer takes another. Asia east of 150°E (Kamchatka, Chukotka) goes to northeast.
 
 What stage 3 asks of the rules, each a named piece of work and none of it scripted:
 
