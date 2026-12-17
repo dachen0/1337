@@ -59,7 +59,7 @@ Consequences recorded here so they are not forgotten:
 |---|---|---|---|---|
 | CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | merged (52567ae) |
 | CT2 | implement | Court experiment, step 3 (`court.md` "Let the decision bind"): one negotiable condition (dues remitted for a named privilege confirmed), the envoy's mandate, the holder's assent, the settlement followed to its first collection; one decision function for AI, officers and previews | `agent/court` | running |
-| CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | running |
+| CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | merged (a48e474); stage 2 (the AI chooses by the prospect) waits for armies by source to merge |
 | PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
 | PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
 | U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | running |
@@ -67,7 +67,8 @@ Consequences recorded here so they are not forgotten:
 | FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | running |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | merged (33dfef9) |
-| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running |
+| DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | **stopped by the model provider's safeguards** a few minutes in (the subagent's session was flagged as biology-adjacent research); nothing committed. Not retried and not done by the coordinator: the owner decides how to proceed |
+| AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
@@ -195,6 +196,23 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/prospect → realism (a48e474): 258 tests; a shadow, start hashes unchanged.** `ForecastProspect` answers
+  take, keep and worth apart; the collector follows each war to its outcome and ten years of receipts; CLI
+  `prospects`; findings in `docs/reviews/conquest_prospects_shadow.md` (generated world 4 seeds × 100 years; Earth
+  seed 1 in brackets):
+  - 77% (35%) of the wars that took nothing were declared by a crown whose war budget keeps no regiment or one; 93%
+    (61%) of attackers had no army when they declared; land changed hands in 33.5% of wars in the first 20 years and
+    3.7% in years 80–99;
+  - the AI's choice is the prospect's first choice in 39% (25%) of decisions, the two rankings are unrelated, and
+    57% (63%) of declared wars would not repay the crown in ten years even if won;
+  - forecast "takeable" took land in 52% of wars against 5% for "too few men"; receipts forecast within a fifth at
+    1, 5 and 10 years; days to hold the aim about twice the forecast; the keep answer does not predict losses.
+  **Owners of what it found:** armies by source (B2): only the crown's paid regiments fight its wars; one regiment
+  can never take a fort (`min_siege_men` equals a regiment, daily attrition, no reinforcement on land not
+  controlled); `levy_service_days` is read by nothing; the AI's strength counts reserve manpower no budget can
+  raise. Assemblies (AS1) and finance: war budgets fall through the century (median muster 2,000 → 0; Earth 8,000 →
+  3,000) with no grant for a war. Court step 4: wars that cannot be won are not ended (one ran 134 months). Orders
+  and news: the forecast reads the enemy's true state where a court would have reports.
 - **agent/recovery → realism (33dfef9): 252 tests; no rule or rate changed (start hashes unchanged).** The
   population account (`run --popaccount`) and food account (`--foodaccount`) count every change by cause; unexplained
   change is 0. `docs/reviews/population_diagnosis.md` ranks the owners of the missing recovery: (1) disease round
