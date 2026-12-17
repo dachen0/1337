@@ -1,0 +1,207 @@
+using Sim.State;
+
+namespace Sim.Stats;
+
+/// <summary>
+/// The war shadow's log (docs/design/war_motives.md §5 stage 1; sim/Systems/WarStakes.cs). It records every court's
+/// councils (the occasions on its list, and the weighing of those weighed), every run of the present AI's
+/// <c>ConsiderWar</c> past its roll (each candidate with its occasions and the shadow's weighing), every war begun with
+/// the decision that began it and how it ended, and every ruler's death, so that the report can set the wars begun on
+/// a realm in the year after its ruler's death against its other years (Kokkonen and Sundell 2017; R§1.2).
+///
+/// A collector: it changes nothing, draws nothing and executes nothing. It needs war_stakes_shadow on for the councils
+/// and the decisions; the wars and the deaths it records either way. <c>tools/Cli/WarStakesReport.cs</c> runs it.
+/// </summary>
+public sealed class WarStakesCollector : StatsCollector, IWarStakesObserver
+{
+    Simulation? sim;
+    public int StartDay, EndDay;
+    /// <summary>The day the present AI may first declare (the grace months after the start).</summary>
+    public int GraceDay;
+
+    // ------------------------------------------------------------------ councils
+
+    /// <summary>A court's council, kept compact: the occasions by kind and target, and the weighings.</summary>
+    public sealed class CouncilRec
+    {
+        public int Day, Country;
+        public bool AtWar, Subject;
+        public WarOccasion[] Occasions = Array.Empty<WarOccasion>();
+        public WarWeighing[] Weighed = Array.Empty<WarWeighing>();
+    }
+
+    public readonly List<CouncilRec> Councils = new();
+
+    public void Council(WarShadowCouncil c)
+    {
+        foreach (var w in c.Weighed) Trim(w);
+        Councils.Add(new CouncilRec { Day = c.Day, Country = c.Country, AtWar = c.AtWar, Subject = c.Subject, Occasions = c.Occasions.ToArray(), Weighed = c.Weighed.ToArray() });
+    }
+
+    /// <summary>The forecast's facts are text for one war's explanation: dropped to keep a century's log small.</summary>
+    static void Trim(WarWeighing w) { w.Prospect.Facts.Clear(); w.Prospect.Provinces.Clear(); }
+
+    // ------------------------------------------------------------------ the present AI's decisions
+
+    public readonly List<WarShadowDecision> Decisions = new();
+
+    public void Decision(WarShadowDecision d)
+    {
+        foreach (var k in d.Candidates) Trim(k.Weighing);
+        Decisions.Add(d);
+    }
+
+    // ------------------------------------------------------------------ wars
+
+    public sealed class WarRec
+    {
+        public int Id, Start, End = -1, Attacker, Defender;
+        public WarAimKind Aim;
+        public bool Justified, Rising;
+        /// <summary>The present AI's decision that declared it, and the chosen candidate (null: a rising, a call, the player).</summary>
+        public WarShadowDecision? Decision;
+        public WarShadowCandidate? Candidate;
+        public WarResult Outcome;
+        public int Ceded;
+        public double Gold;
+        public int TributeYears;
+        public bool Homage;
+        /// <summary>The attacker's treasury less its debt at the start and at the end, and its income at the start.</summary>
+        public double WorthStart, WorthEnd = double.NaN, IncomeStart;
+        public bool AttackerWon => Outcome == WarResult.AttackersWon || Outcome == WarResult.Ended && Ceded > 0;
+    }
+
+    public readonly List<WarRec> Wars = new();
+    readonly Dictionary<int, WarRec> warById = new();
+    int nextWarSeen, historySeen;
+
+    // ------------------------------------------------------------------ rulers' deaths
+
+    public sealed class Death
+    {
+        public int Country, Day;
+        public DeathCause Cause;
+        /// <summary>The new ruler is a minor.</summary>
+        public bool Minor;
+    }
+
+    public readonly List<Death> Deaths = new();
+    int[] reignsSeen = Array.Empty<int>();
+    /// <summary>Each country's first and last living day in the run (for the realm-days at risk).</summary>
+    public int[] AliveFrom = Array.Empty<int>(), AliveTo = Array.Empty<int>();
+    public string[] RealmTypes = Array.Empty<string>();
+
+    // ------------------------------------------------------------------ hooks
+
+    public override bool WantsDays => true;
+
+    public override void Start(Simulation s)
+    {
+        sim = s;
+        s.WarStakes = this;
+        StartDay = s.State.Day;
+        GraceDay = Date.Parse(s.Data.Scenario.StartDate).Days + s.D.AiGraceMonths * 30;
+        nextWarSeen = s.State.NextWarId;
+        historySeen = s.State.Diplomacy.History.Count;
+        Grow(s);
+        for (int c = 0; c < s.State.Countries.Count; c++)
+        {
+            reignsSeen[c] = s.State.Countries[c].Reigns.Count;
+            AliveFrom[c] = s.State.Countries[c].Alive ? StartDay : -1;
+        }
+    }
+
+    void Grow(Simulation s)
+    {
+        int n = s.State.Countries.Count;
+        if (reignsSeen.Length >= n) return;
+        int old = reignsSeen.Length;
+        Array.Resize(ref reignsSeen, n);
+        Array.Resize(ref AliveFrom, n);
+        Array.Resize(ref AliveTo, n);
+        Array.Resize(ref RealmTypes, n);
+        for (int c = old; c < n; c++)
+        {
+            reignsSeen[c] = s.State.Countries[c].Reigns.Count;
+            AliveFrom[c] = s.State.Countries[c].Alive ? s.State.Day : -1;
+            AliveTo[c] = -1;
+            RealmTypes[c] = s.RealmType(c).Id;
+        }
+    }
+
+    public override void Day(Simulation s)
+    {
+        var st = s.State;
+        Grow(s);
+        for (int c = 0; c < st.Countries.Count; c++)
+        {
+            var country = st.Countries[c];
+            if (country.Alive) { if (AliveFrom[c] < 0) AliveFrom[c] = st.Day; AliveTo[c] = st.Day; }
+            int k = country.Reigns.Count;
+            if (k <= reignsSeen[c]) { reignsSeen[c] = k; continue; }
+            for (int i = Math.Max(1, reignsSeen[c]); i < k; i++)
+            {
+                var before = country.Reigns[i - 1];
+                if (before.Ended != ReignEnd.Death) continue;
+                var dead = s.Ch(before.Ruler);
+                Deaths.Add(new Death { Country = c, Day = before.End >= 0 ? before.End : country.Reigns[i].Start, Cause = dead?.Cause ?? DeathCause.None, Minor = i == k - 1 && country.Minority });
+            }
+            reignsSeen[c] = k;
+        }
+
+        if (st.NextWarId != nextWarSeen)
+        {
+            foreach (var w in st.Wars)
+                if (w.Id >= nextWarSeen && !warById.ContainsKey(w.Id)) Begin(s, w);
+            nextWarSeen = st.NextWarId;
+        }
+        var hist = st.Diplomacy.History;
+        for (; historySeen < hist.Count; historySeen++)
+        {
+            var pw = hist[historySeen];
+            if (!warById.TryGetValue(pw.Id, out var r) || r.End >= 0) continue;
+            r.End = pw.End;
+            r.Outcome = pw.Outcome;
+            r.Ceded = pw.ProvincesCeded;
+            r.Gold = pw.Gold;
+            r.TributeYears = pw.TributeYears;
+            r.Homage = pw.Homage;
+            if (r.Attacker >= 0 && r.Attacker < st.Countries.Count && st.Countries[r.Attacker].Alive)
+                r.WorthEnd = st.Countries[r.Attacker].Treasury - s.TotalDebt(r.Attacker);
+        }
+    }
+
+    void Begin(Simulation s, War w)
+    {
+        var r = new WarRec
+        {
+            Id = w.Id, Start = w.StartDay, Attacker = w.Attacker, Defender = w.Defender, Aim = w.Aim, Justified = w.Justified,
+            Rising = Simulation.IsRising(w.Aim),
+        };
+        if (r.Attacker >= 0)
+        {
+            var a = s.State.Countries[r.Attacker];
+            r.WorthStart = a.Treasury - s.TotalDebt(r.Attacker);
+            r.IncomeStart = Math.Max(0.5, a.LastIncome);
+        }
+        for (int i = Decisions.Count - 1; i >= 0; i--)
+        {
+            var d = Decisions[i];
+            if (d.Day != w.StartDay) { if (d.Day < w.StartDay) break; continue; }
+            if (d.Country == w.Attacker && d.Chosen == w.Defender && !d.PutOff)
+            {
+                r.Decision = d;
+                r.Candidate = d.Candidates.Find(x => x.Target == w.Defender);
+                break;
+            }
+        }
+        Wars.Add(r);
+        warById[r.Id] = r;
+    }
+
+    public override void Finish(Simulation s, StatsResult result)
+    {
+        EndDay = s.State.Day;
+        if (ReferenceEquals(s.WarStakes, this)) s.WarStakes = null;
+    }
+}

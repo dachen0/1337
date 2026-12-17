@@ -152,6 +152,7 @@ public sealed partial class Ai
             var (aim, provinces) = ChooseAim(c, n);
             // Over water, only the men the ships can carry count (AiSea.cs).
             var option = s.WarOptionOn(c.Id, n, aim, provinces, appetite, odds, overSea ? Math.Min(mine, D.AiSeaLiftFactor * lift) : mine);
+            s.WarShadowCandidate(c.Id, n, aim, provinces, option, overSea); // why wars begin, stage 1: stakes in shadow (WarStakes.cs)
             if (option.Refusal != null) continue;
             double score = option.Score * (overSea ? D.AiSeaWarFactor : 1);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
@@ -165,8 +166,10 @@ public sealed partial class Ai
         else if (best >= 0 && s.ArmiesOn && D.AiLordsGate && !s.AiLordsWillFollow(c.Id, best, bestAim, bestProvinces))
         {
             s.Prospects?.PutOff(c.Id, best);
+            s.WarShadowDecided(c.Id, best, bestAim, bestProvinces, putOff: true); // stakes in shadow (WarStakes.cs)
             return;
         }
+        s.WarShadowDecided(c.Id, best, bestAim, bestProvinces, putOff: false); // stakes in shadow (WarStakes.cs)
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
     }
 

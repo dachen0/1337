@@ -506,20 +506,85 @@ by law.
 
 ## 8. Questions only the owner can decide
 
+Each question is followed by the coordinator's default of 17 December, which the stages are built to. The owner may
+overrule any of them.
+
 1. **Do the 1337 records start as ventures?** That covers the lordship and exile wars, endemic raiding and homage
    disputes. The alternative is to start them as occasions, or keep them as records until stage 3 or 4 is on by
    default.
+
+   *Coordinator's default, 17 December; the owner may overrule.* They start as ventures when stage 3 exists; until
+   then they stay records. Nothing scripted follows from them: a venture at the start is state like any other, and
+   what it does next is what any venture does.
+
 2. **Does the player's crown get lords' petitions it must answer?** Ignoring them costs loyalty, as the AI's
    "king will not fight" does now. Or do they stay advice?
+
+   *Coordinator's default, 17 December; the owner may overrule.* The lords' wish for a war is their stake, shown to the
+   player as a petition. It is information. There is no fixed penalty for dismissing one. What a lord does when his
+   stake goes unmet is what the systems already do with an interest that is not served: his standing with the crown,
+   his turnout, and at stage 3 his own venture.
+   - **Where "the king will not fight" is today.** It is a flat loyalty memory, −3 (`will_not_fight_memory`,
+     `data/common/structures/00_structures.json`), fading with the lords' other memories (half-life 8 years). It is
+     given on 1 January by `Interests.YearlyWarParty` (`sim/Systems/Interests.cs`, called from `Pressures.cs`) to each
+     lord who is squeezed or has sons without land and who backs a war on the realm's war-party target, once the war
+     party has held `will_not_fight_share` (0.6) of the lords' strength for `will_not_fight_years` (3) years of peace.
+   - It is not in the AI's decision path (`ConsiderWar` never reads it). It runs in the yearly structures pass, for
+     the player's crown as for the AI's.
+   - At stage 2 it becomes the consequence of a petition left unmet: the memory stays as what an unserved interest
+     does to standing, and the crown's stake reads it as the dues at risk. Stage 1 already reckons it so (the
+     `WillNotFight` line of `WeighWar`).
+
 3. **May a player-ruled lord** (if lords are ever played) begin ventures?
+
+   *Coordinator's default, 17 December; the owner may overrule.* Lords under any crown, the player's included, begin
+   ventures by their own will. The player licenses, forbids, joins, buys off or punishes them, and commands only what
+   the crown holds or pays for. Whether lords are ever played is not decided here.
+
 4. **How far may AI courts be wrong?** Stage 6 makes misjudgment real. The owner should say whether a realm
    destroyed by its own stale reports is the game working, as R§8.2 suggests.
+
+   *Coordinator's default, 17 December; the owner may overrule.* Yes: a court ruined by acting on stale reports is the
+   simulation working, on one condition (the plan's fourth pillar): the player can see how old and how good each
+   report is before acting, and afterwards can see that the misjudgment was that. So stage 6 shows each number read
+   from a report with its grade and date in the counsel, and keeps the true-state forecast in the log so that the
+   war's account can name the misjudgment.
+
 5. **Feud before justice?** Stage 3 can be built before the justice design. It would then carry a minimal ban and
    license, which justice later replaces.
+
+   *Coordinator's default, 17 December; the owner may overrule.* Feud comes before justice, with the minimal ban and
+   license, written so that `docs/design/justice.md` replaces it. **The seam** is justice.md §5's table of the
+   crown's answers and its `FeudAnswerCmd`:
+   - stage 3 builds the first two rows, Ban and License, with justice's own effects (a ban is obeyed by a lord with
+     loyalty above 0 under a stronger crown; defied, every lord −2 and the defier gives cause for confiscation; a
+     licence gives lords holding `private_war` +2), as one command over a `Venture` of kind feud;
+   - the start is the lord's stake against a named lord (§5 stage 3), not justice's fitted monthly chance; justice's
+     causes (land a neighbour's house held within 50 years, a disputed escheat, kin killed, neighbouring retinues) are
+     lines in that stake;
+   - when justice lands it adds R̄ and SelfHelp as restraints read by the lord's stake, the other three answers
+     (Arbitrate, Take a side, Safeguard), and the feud's course (`FeudStep`, devastation, kin taken), and its
+     `Justice.Feuds` takes over the feud ventures. The record's fields are already the same: the two lords, the
+     cause, since when, the crown's answer.
+
 6. **Holy war.** Crusade and jihad as a standing licence (R§2.5: the Order's yearly *Reisen*) need the church as an
    actor. Should holy war wait for the church design, or come in as an occasion with the Order and the ghazi fronts as
    sponsors?
+
+   *Coordinator's default, 17 December; the owner may overrule.* Holy war waits for the church as an actor. The
+   occasion kind stays in the list (`WarOccasionKind.HolyWar`) with no detector.
+
 7. **Is a cultural majority across a border a right?** On the generated world two thirds of AI wars are justified by
    a cultural claim (§P.1). In Holsti's coding, wars over nation and state creation grow in importance only over
    time (R§1.3). Should a cultural claim stay a
    justification, or become only a want (of the lords and people across the border) that a crown may take up?
+
+   *Coordinator's default, 17 December; the owner may overrule.* It is not a right in this period and must stop being
+   a justification: it is the nineteenth century's cause.
+   - It becomes a want of the people and lords across the border: whether they would accept the new rule. The
+     incorporation and conquest designs already read that.
+   - A crown may take it up when it has an occasion of the period's own kind: a claim by blood or marriage, a wrong,
+     a tie broken, a succession.
+   - This changes results, so it goes with stage 2, behind `war_by_occasion`.
+   - Stage 1 lists the cultural majority as its own kind (`CulturalMajority`) and counts how many of today's wars
+     would have had no occasion without it (§5 stage 1, "Measured").
