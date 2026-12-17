@@ -77,10 +77,10 @@ public static class CountrySections
             "What the people of its provinces produce in a month, at local prices. Hover a province's output for its breakdown.");
         Widgets.StatRow(g, "The crown", $"{Ui.F(crown, 0)} of {Ui.F(output, 0)} ({Ui.F(100 * crown / Math.Max(0.01, output), 1)}%)",
             ib.Format("The crown's income a month", crown));
-        double net = c.LastIncome - c.LastExpenses;
-        Widgets.StatRow(g, "Treasury", $"{Ui.F(c.Treasury, 0)} gold ({Ui.Signed(net, 1)} a month)", FinanceDialog.BudgetTooltip(sim, id), net < 0 ? Ui.Bad : null);
+        double net = sim.LastNet(id);
+        Widgets.StatRow(g, "Treasury", $"{Ui.F(c.Treasury, 0)} gold ({Ui.Signed(net, 1)} last month)", FinanceDialog.BudgetTooltip(sim, id), net < 0 ? Ui.Bad : null);
         Widgets.StatRow(g, "Men", $"{Ui.K(c.Manpower)} of {Ui.K(c.MaxManpower)} to recruit",
-            $"Recovers {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} a month. Mostly peasants; barracks and hills add more.");
+            $"Recovers {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} a month.\n\n" + FinanceDialog.ManpowerTooltip(sim, id));
         body.AddChild(g);
     }
 
@@ -115,16 +115,23 @@ public static class CountrySections
         double income = sim.CountryIncome(id, inc);
         var exp = new Breakdown();
         double expenses = sim.CountryExpenses(id, exp);
-        double net = income - expenses;
+        double net = sim.LastNet(id); // last month's, as the top bar shows it
         body.AddChild(Widgets.Header($"Treasury: {Ui.F(c.Treasury, 0)} gold"));
         var g = Widgets.Grid(2);
-        Widgets.StatRow(g, "Balance", $"{Ui.Signed(net, 2)} a month", FinanceDialog.BudgetTooltip(sim, id), net >= 0 ? Ui.Good : Ui.Bad);
-        if (net < 0)
-            Widgets.StatRow(g, "Lasts", c.Treasury > 0 ? $"{Ui.F(c.Treasury / -net, 0)} months at this rate" : "empty",
-                "Months until the treasury is empty if the balance stays as it is; then the crown must borrow.", Ui.Bad);
+        Widgets.StatRow(g, "Last month", $"{Ui.Signed(net, 1)} (income {Ui.F(c.LastIncome, 1)}, expenses {Ui.F(c.LastExpenses, 1)})",
+            FinanceDialog.BudgetTooltip(sim, id), net >= 0 ? Ui.Good : Ui.Bad);
+        Widgets.StatRow(g, "As of today", $"{Ui.Signed(income - expenses, 1)} a month",
+            "This month's income and expenses at present rates: the lines below.", income >= expenses ? null : Ui.Bad);
+        var mb = new Breakdown();
+        double months = sim.MonthsOfTreasury(id, mb);
+        if (!double.IsPositiveInfinity(months))
+            Widgets.StatRow(g, "Lasts", c.Treasury > 0 ? $"{Ui.F(months, 1)} months at last month's balance" : "empty",
+                mb.Format("Treasury", c.Treasury, 0, " gold") + "\n\nThen the crown must borrow.", Ui.Bad);
+        var ub = new Breakdown();
+        double share = sim.UpkeepShare(id, ub);
         double upkeep = sim.ArmyUpkeep(id);
-        Widgets.StatRow(g, "Army upkeep", $"{Ui.F(upkeep, 2)} ({Ui.F(100 * upkeep / Math.Max(0.01, income), 0)}% of income)",
-            "Upkeep of the regiments under arms, against the crown's income.", upkeep > income * 0.5 ? Ui.Bad : null);
+        Widgets.StatRow(g, "Army upkeep", $"{Ui.F(upkeep, 2)} ({(double.IsFinite(share) ? Ui.Pct(share) : "all")} of income)",
+            ub.Format("Army upkeep", upkeep), share > 0.5 ? Ui.Bad : null);
         body.AddChild(g);
 
         // The budget's lines: income against expenses, each with its reasons.
@@ -136,9 +143,9 @@ public static class CountrySections
         double interest = sim.MonthlyInterest(id, ib);
         body.AddChild(Ui.Text(debt > 0 ? $"Debts {Ui.F(debt, 0)} gold, interest {Ui.F(interest, 2)} a month" : "No debts", 13,
             c.Finance.Loans.Any(l => l.Arrears > 0 || l.Lender == LenderKind.Forced) ? Ui.Bad : null, FinanceDialog.DebtSummary(sim, id)));
-        var best = sim.BestOffer(id, voluntaryOnly: true);
-        body.AddChild(Ui.Text(best != null ? $"Credit: the {best.Name} lend up to {Ui.F(best.Available, 0)} at {Ui.F(best.Rate * 100, 1)}%" : "Credit: no willing lender",
-            13, best != null ? null : Ui.Bad, null, 480));
+        if (sim.InArrears(id)) body.AddChild(Ui.Text(FinanceDialog.ArrearsSummary(sim, id), 13, Ui.Bad, null, 480));
+        string credit = FinanceDialog.CreditLine(sim, id);
+        body.AddChild(Ui.Text(credit, 13, credit.Contains("no willing lender") ? Ui.Bad : null, null, 480));
         body.AddChild(Ui.Text(FinanceDialog.CoinSummary(sim, id), 13, Ui.Dim, null, 480));
         if (x.Player == id)
         {

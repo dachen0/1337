@@ -69,6 +69,25 @@ public sealed class CrownFinance
     /// <summary>Largesse given, in years of the establishment, fading: gratitude of those who received it.</summary>
     public double Largesse;
     public int Retrenchments;
+
+    // --- When no one will lend (Finance.cs, FinanceArrears.cs) ---
+    /// <summary>
+    /// The crown's revenue as its lenders judge it: a slow average of its monthly income (gold a month). The credit
+    /// limit and the ceiling of debt are reckoned on it, so a bad month does not close the crown's credit.
+    /// </summary>
+    public double Revenue;
+    /// <summary>Wages, fees and pensions of the household, the court and the garrisons left unpaid (gold).</summary>
+    public double HouseholdArrears;
+    /// <summary>Pay owed to the men under arms (gold). Men who leave forfeit their share.</summary>
+    public double PayArrears;
+    /// <summary>Men under arms when <see cref="PayArrears"/> was last reckoned (the month's pass).</summary>
+    public double PayMen;
+    /// <summary>Months of the army's pay owed, as of the last monthly pass: what desertion and morale answer to.</summary>
+    public double MonthsUnpaid;
+    /// <summary>Times the crown could not meet the interest on its debts and suspended payment (counted in <see cref="Defaults"/> too).</summary>
+    public int Suspensions;
+    /// <summary>Arrears written off (gold, statistics).</summary>
+    public double ArrearsWrittenOff;
 }
 
 /// <summary>A bank: a great commercial town whose merchants lend to crowns anywhere.</summary>
@@ -100,4 +119,6 @@ public sealed class FinanceWorld
     public List<CreditorRuin> Ruin = new();
     public int Defaults, Debasements, Restorations, ForcedLoans, Arrears, Retrenchments;
     public double InterestPaid, Repudiated, Seigniorage, Largesse;
+    /// <summary>Suspensions of payment (defaults forced by debts that could not be serviced), and arrears written off.</summary>
+    public int Suspensions, WriteOffs;
 }

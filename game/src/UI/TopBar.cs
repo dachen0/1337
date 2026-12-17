@@ -167,8 +167,8 @@ public partial class TopBar : PanelContainer
         name.TooltipText = NameTip(sim, pc);
 
         // Treasury: gold and the monthly balance; the budget, debts, credit, coin and the crown's share in the tooltip.
-        double net = c.LastIncome - c.LastExpenses;
-        bool trouble = net < 0 || c.Finance.Loans.Any(l => l.Lender == LenderKind.Forced || l.Arrears > 0);
+        double net = sim.LastNet(pc); // last month's, as the treasury shows it
+        bool trouble = net < 0 || sim.InArrears(pc) || c.Finance.Loans.Any(l => l.Lender == LenderKind.Forced || l.Arrears > 0);
         gold.Visible = true;
         gold.Text = $"Gold {Ui.F(c.Treasury, 0)} ({Ui.Signed(net)})";
         gold.AddThemeColorOverride("font_color", trouble ? Ui.Bad : Ui.TextColor);
@@ -180,13 +180,12 @@ public partial class TopBar : PanelContainer
         men.Visible = true;
         men.Text = $"Men {Ui.K(armed)} + {Ui.K(c.Manpower)}";
         men.AddThemeColorOverride("font_color", c.Manpower < 0.2 * c.MaxManpower ? Ui.Bad : Ui.TextColor);
+        // The breakdowns are the finance system's (FinanceDialog.ManpowerTooltip, ArmyTooltip).
         men.TooltipText =
             $"{Ui.K(armed)} men under arms in {CountrySections.Plural(mine.Count, "army", "armies")} ({CountrySections.Plural(mine.Sum(a => a.Regiments), "regiment", "regiments")}), " +
-            $"and {Ui.K(c.Manpower)} of {Ui.K(c.MaxManpower)} more to recruit.\n" +
-            $"Recruits recover by {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} a month; mostly peasants, barracks and hills add more." +
+            $"and {Ui.K(c.Manpower)} of {Ui.K(c.MaxManpower)} more to recruit, recovering by {Ui.K(c.MaxManpower / Math.Max(1, sim.D.ManpowerRecoveryMonths))} a month." +
             (c.Stragglers > 1 ? $"\n{Ui.K(c.Stragglers)} stragglers are on their way home." : "") +
-            $"\nUpkeep {Ui.F(sim.ArmyUpkeep(pc), 2)} gold a month, {Ui.F(100 * sim.ArmyUpkeep(pc) / Math.Max(0.01, c.LastIncome), 0)}% of income." +
-            "\nRecruit in a province you own (select it on the map, Military tab).";
+            "\n\n" + FinanceDialog.ManpowerTooltip(sim, pc) + "\n\n" + FinanceDialog.ArmyTooltip(sim, pc);
 
         // Standing and trust among princes.
         double st = sim.Standing(pc), trust = sim.Trust(pc);
@@ -226,10 +225,11 @@ public partial class TopBar : PanelContainer
     {
         var c = sim.C(pc);
         var (output, crown) = CountrySections.OutputAndCrown(sim, pc);
-        double net = c.LastIncome - c.LastExpenses;
         var sb = new StringBuilder();
         sb.Append($"Crown {N(crown)} of {N(output)} ({Ui.F(100 * crown / Math.Max(0.01, output), 1)}%): of what our land produces in a month, what reaches the crown.\n");
-        if (net < 0) sb.Append(c.Treasury > 0 ? $"At this balance the treasury lasts {Ui.F(c.Treasury / -net, 0)} months.\n" : "The treasury is empty: the crown lives on credit.\n");
+        double months = sim.MonthsOfTreasury(pc);
+        if (!double.IsPositiveInfinity(months))
+            sb.Append(c.Treasury > 0 ? $"At last month's balance the treasury lasts {Ui.F(months, 1)} months.\n" : "The treasury is empty: the crown lives on credit.\n");
         sb.Append('\n').Append(FinanceDialog.BudgetTooltip(sim, pc).Replace("Click for the treasury: loans, coinage, household.", "Click for the finances: the budget, debts and income by province."));
         return sb.ToString();
     }
