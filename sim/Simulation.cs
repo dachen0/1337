@@ -111,8 +111,6 @@ public sealed partial class Simulation
                 PrimaryCulture = data.Cultures.IndexOf(cs.Culture),
                 Religion = data.Religions.IndexOf(cs.Religion),
                 Treasury = cs.Treasury,
-                Aggressiveness = cs.Aggressiveness,
-                Builder = cs.Builder,
             };
             st.Countries.Add(c);
             foreach (var p in cs.Provinces) { st.Provinces[p].Owner = i; st.Provinces[p].Controller = i; }
@@ -152,6 +150,7 @@ public sealed partial class Simulation
         if (sim.ArmiesOn) sim.StartForcesBySource();
         else sim.SizeStartArmies(); // armies by source off: the crown's regiments as the budget carries them
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
+        sim.InitStructures(); // pressures and institutions (Pressures.cs, Institutions.cs), from the start's budgets and lords
         sim.AssessThreats();
         sim.StartChronicle();
         if (sim.D.CourtCommitments) sim.StartCommitments(); // court step 3 (Commitments.cs)
@@ -273,6 +272,7 @@ public sealed partial class Simulation
     {
         Run("chronicle", YearlyChronicle);
         YearlyPopulation();
+        Run("structures", YearlyStructures);
         Run("prune_characters", PruneCharacters);
     }
 

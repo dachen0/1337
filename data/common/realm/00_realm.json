@@ -40,7 +40,7 @@
   "build_payback_years": 25,
 
   // Loyalty terms
-  "loyalty_statecraft_per_point": 2,
+  // (the ruler's statecraft is "The king's handling" in common/structures: handling_per_z × personalness × presence)
   "legitimacy": {                   // by how the ruler came to the throne, fading over legitimacy_years
     "Primogeniture": 5, "Agnatic primogeniture": 5, "Elected": 3, "Founder": 0, "Scenario": 0,
     "Nearest kin": -5, "New house": -15, "Rebellion": -10,
