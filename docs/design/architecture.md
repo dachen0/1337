@@ -1478,6 +1478,39 @@ if it has none). `deps declare` and the start-up checks read it the same way.
 **The note.** Name the fields and say why the period read is right (Meant), what nobody has said (Unknown), or what
 looks wrong (Suspect), with the line. A Meant note that only says "a level" is fine where the field is a level.
 
+### G.1 The modules nobody owns: Game, Province and Country
+
+The lags on the shared tables' own modules are read by every system, and nobody owns the tables, so I worded them:
+99 lags (11 on Game, 42 on Province, 46 on Country), after `NoField` had taken those of the module only. 98 are
+Meant, 1 is Suspect. The reasons, by field:
+
+- **Province.** `Pops` (the list of groups: later steps add groups at the year's growth, the draw to towns and family
+  moves, and drop tiny ones each month), `SiegeBy` and `SiegeProgress` (lifted by a peace, stray control or a transfer
+  later in the tick), `Holder` (realm_sync keeps the capital in the domain after it moved), `Buildings`, `Constructing`
+  and `ConstructionDone` (a project the AI or a lord begins later starts the next day; the markets' and money's starts
+  place their first buildings once), `Food` and `FoodTrade` (stocks: the harvest, sowing, the towns' provision and the
+  AI's grain purchases change them later in the month; the market's own case is `Markets.cs:1106`), `Stores` (the
+  harvest gathers them into the food, then production sows), `FamineDeaths` (the harvest closes the food year's count;
+  the harvest month's deaths fall in the new year).
+- **Country.** `Ruler`, `Regent`, `Minority`, `Reigns`, `Succession` (a deposition, a coming of age or a contest decided
+  later in the tick counts from the next step: a change of person, not a quantity of the period), `Capital` (a lord's
+  defection moves it later in the day), `Manpower` (a stock: the month's levy, reinforcement, the companies and the AI's
+  recruits draw on it or fill it after), `Stragglers` (written off later by the AI or an assembly).
+- **Game.** `Battles` (armies move first, then battles begin where they meet: a battle of today counts from tomorrow)
+  and `Offers` (an offer stands until diplomacy's monthly sweep of expired ones; events and steps on the 1st find it as
+  on the days before).
+
+**The suspect: `monthly_economy` reads `GameState.Offers`.** `CollectCommitments` (`Commitments.cs:589`) closes a
+mission whose offer is past its expiry and gone from the list. The sweep that removes expired offers is in
+`MonthlyDiplomacy` (`Diplomacy.cs:851`), later on the same 1st. So the collection always finds the expired offer still
+there, and the mission closes at the next month's collection: a month later than its own test (`State.Day > m.Sent +
+OfferExpiryDays`) says. The mission's lapse event (`OnMissionLapses`, scheduled at the expiry) does not close it
+either, since on that day the offer is not yet past the sweep's threshold. A fix is either order (the sweep before the
+collection) or the collection testing the offer's age itself; either moves hashes wherever a peace mission lapses. For
+the owner of commitments.
+
+At stage 2: 1,070 lags; 301 Meant, 1 Unknown, 1 Suspect, 143 NoField, 624 without a word.
+
 ## Decisions for the owner
 
 1. **Order: declared and checked, or derived?** *Recommendation: declared and checked* (C.2). A derived order needs the
