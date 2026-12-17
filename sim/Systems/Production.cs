@@ -49,72 +49,124 @@ public sealed partial class Simulation
     /// <summary>Thousands of rations of seed held for the next sowing (0 with production off).</summary>
     public double SeedStock(int p) => State.Production is { } pr && p < pr.Seed.Length ? pr.Seed[p] : 0;
 
-    // ------------------------------------------------------------------ assignment (derived from geography and data; never saved)
+    // ------------------------------------------------------------------ assignment (derived from geography, data and what is held; never saved)
 
-    int[]? farmMain;          // per province: system index of the province's class in 1337
+    int[]? farmMain;          // per province: system index of the province's main class (1337's, or what an adopted crop opened)
     int[]? farmByWater;       // per province × 4: the system farming each water class
     double[]? farmFit;        // per province × systems: climate fit (NaN until asked)
     int[]? farmGrass;         // per province: system index of its grass (the first grass system whose "where" matches; -1: none)
+    FarmingSystemDef[] farmSorted = Array.Empty<FarmingSystemDef>();
+    int farmForage = -1;      // the forage system (a people without crops its land allows), -1: none defined
 
     void EnsureFarming()
     {
         int n = Map.Count, ns = Data.FarmingSystems.Count;
         if (farmMain != null && farmMain.Length == n) return;
-        var sorted = Data.FarmingSystems.All.OrderBy(s => s.Order).ThenBy(s => s.Index).ToArray();
-        var main = new int[n];
-        var byWater = new int[n * 4];
-        for (int p = 0; p < n; p++)
-        {
-            main[p] = -1;
-            for (int w = 0; w < 4; w++) byWater[p * 4 + w] = -1;
-            if (Map.Provinces[p].Sea) continue;
-            foreach (var s in sorted)
-            {
-                if (s.OverrideOnly || s.Kind != "crop" || !FarmMatches(s, p)) continue;
-                if (main[p] < 0) main[p] = s.Index;
-                int w = WaterIndex(s);
-                if (byWater[p * 4 + w] < 0) byWater[p * 4 + w] = s.Index;
-            }
-            if (Data.FarmingOverride.TryGetValue(p, out var o))
-            {
-                main[p] = o;
-                byWater[p * 4 + WaterIndex(Data.FarmingSystems[o])] = o;
-            }
-            // A class with no matching system takes the first of its water (it only arises by works, P3, or a map override).
-            for (int w = 0; w < 4; w++)
-                if (byWater[p * 4 + w] < 0)
-                    byWater[p * 4 + w] = sorted.FirstOrDefault(s => s.Kind == "crop" && WaterIndex(s) == w)?.Index ?? byWater[p * 4];
-            if (main[p] < 0) main[p] = byWater[p * 4];
-        }
-        var grass = new int[n];
-        for (int p = 0; p < n; p++)
-        {
-            grass[p] = -1;
-            if (Map.Provinces[p].Sea) continue;
-            foreach (var s in sorted)
-                if (s.Kind == "grass" && !s.OverrideOnly && FarmMatches(s, p)) { grass[p] = s.Index; break; }
-        }
-        farmGrass = grass;
+        farmSorted = Data.FarmingSystems.All.OrderBy(s => s.Order).ThenBy(s => s.Index).ToArray();
+        farmForage = farmSorted.FirstOrDefault(s => s.Kind == "forage" && s.Where.Count == 0)?.Index ?? -1;
+        farmMain = new int[n];
+        farmByWater = new int[n * 4];
+        farmGrass = new int[n];
         farmFit = new double[n * ns];
         Array.Fill(farmFit, double.NaN);
-        farmByWater = byWater;
-        farmMain = main;
+        for (int p = 0; p < n; p++) AssignFarming(p);
     }
+
+    /// <summary>
+    /// The province's systems (design §2, §14 P1c): for each water class the first system in order whose "where" matches
+    /// and whose crops its people hold; the world's farming map over it for the start. With crops taken up since 1337
+    /// (ProductionCrops.cs), the system they open replaces a class's where it out-yields it (a hectare's normal yield). A
+    /// class with no system its people hold takes the first of its water they do, else the forage system. A pure
+    /// function of the map, the data and what is held, so a loaded game rebuilds it.
+    /// </summary>
+    void AssignFarming(int p)
+    {
+        var main = farmMain!; var byWater = farmByWater!;
+        main[p] = -1; farmGrass![p] = -1;
+        for (int w = 0; w < 4; w++) byWater[p * 4 + w] = -1;
+        if (Map.Provinces[p].Sea) return;
+        ulong start = CropsAtStart(p), held = HeldMask(p);
+        Span<int> w0 = stackalloc int[4], w1 = stackalloc int[4];
+        int m0 = FirstSystems(p, start, w0);
+        if (Data.FarmingOverride.TryGetValue(p, out var o))
+        {
+            m0 = o;
+            w0[WaterIndex(Data.FarmingSystems[o])] = o;
+        }
+        if (held != start)
+        {
+            // What is held now: a class keeps its 1337 system while its people hold what it names; the system a crop taken
+            // up opens replaces it where it out-yields it (and where the old one is no longer held: tests and lost crops).
+            FirstSystems(p, held, w1);
+            for (int w = 0; w < 4; w++)
+            {
+                bool still = w0[w] >= 0 && SystemHeld(Data.FarmingSystems[w0[w]], held) && (w0[w] == o && Data.FarmingOverride.ContainsKey(p) || FarmMatches(Data.FarmingSystems[w0[w]], p, held));
+                if (!still) w0[w] = w1[w];
+                else if (w1[w] >= 0 && w1[w] != w0[w] && NormalYield(p, w1[w]) > NormalYield(p, w0[w])) w0[w] = w1[w];
+            }
+            int mw = m0 >= 0 ? WaterIndex(Data.FarmingSystems[m0]) : 0;
+            m0 = w0[mw];
+            for (int w = 0; w < 4 && m0 < 0; w++) m0 = w0[w];
+        }
+        for (int w = 0; w < 4; w++)
+        {
+            if (w0[w] < 0)
+            {
+                // A class with no matching system (it arises only by works, P3, or a map override): the first of its water
+                // its people hold, else the forage system (a people without crops), else the first of its water.
+                foreach (var s in farmSorted)
+                    if (s.Kind == "crop" && WaterIndex(s) == w && SystemHeld(s, held)) { w0[w] = s.Index; break; }
+                if (w0[w] < 0) w0[w] = farmForage >= 0 ? farmForage : farmSorted.FirstOrDefault(s => s.Kind == "crop" && WaterIndex(s) == w)?.Index ?? -1;
+            }
+            byWater[p * 4 + w] = w0[w];
+        }
+        if (m0 < 0) m0 = w0[0];
+        main[p] = m0;
+        foreach (var s in farmSorted)
+            if (s.Kind == "grass" && !s.OverrideOnly && SystemHeld(s, held) && FarmMatches(s, p, held)) { farmGrass[p] = s.Index; break; }
+    }
+
+    /// <summary>The first system in order of each water class whose conditions match with <paramref name="held"/>; returns the first of all (-1: none).</summary>
+    int FirstSystems(int p, ulong held, Span<int> byWater)
+    {
+        byWater.Fill(-1);
+        int first = -1;
+        foreach (var s in farmSorted)
+        {
+            if (s.OverrideOnly || s.Kind != "crop" || !SystemHeld(s, held) || !FarmMatches(s, p, held)) continue;
+            if (first < 0) first = s.Index;
+            int w = WaterIndex(s);
+            if (byWater[w] < 0) byWater[w] = s.Index;
+        }
+        return first;
+    }
+
+    /// <summary>A hectare's normal yield of a system here (level × climate fit): what adoption and the assignment compare.</summary>
+    double NormalYield(int p, int s) => Data.FarmingSystems[s].Level * ClimateFit(p, Data.FarmingSystems[s]);
+
+    /// <summary>Does a people holding <paramref name="held"/> hold what the system names (any of its crops, all it needs)?</summary>
+    static bool SystemHeld(FarmingSystemDef s, ulong held) =>
+        (s.CropsMask == 0 || (held & s.CropsMask) != 0) && (held & s.NeedsMask) == s.NeedsMask;
 
     static int WaterIndex(FarmingSystemDef s) => Math.Max(0, Array.IndexOf(GameData.FarmingWaterClasses.ToArray(), s.Water));
 
-    /// <summary>Does the system's "where" match the province's geography? (Any block; no blocks: always.) A pure function of the map and the data.</summary>
-    public bool FarmMatches(FarmingSystemDef s, int p)
+    /// <summary>Does the system's "where" match the province's geography and what its people hold now? (Any block; no blocks: always.)</summary>
+    public bool FarmMatches(FarmingSystemDef s, int p) => FarmMatches(s, p, HeldMask(p));
+
+    /// <summary>Does the system's "where" match the province's geography, its people holding <paramref name="held"/>? A pure function of the map, the data and the mask.</summary>
+    public bool FarmMatches(FarmingSystemDef s, int p, ulong held)
     {
         if (s.Where.Count == 0) return true;
         foreach (var w in s.Where)
         {
+            if (w.CropsMask != 0 && (held & w.CropsMask) == 0 || (held & w.NeedsMask) != w.NeedsMask || (held & w.WithoutMask) != 0) continue;
             var g = Geo(p);
             if (w.Climates.Count > 0 && (g == null || !w.Climates.Contains(g.Climate))) continue;
             double rain = Rainfall(p), season = GrowingSeasonDays(p);
-            if (g == null && (w.RainMin > 0 || w.SeasonMin > 0 || w.SummerRainMin > 0 || w.RiverMin > 0 || w.ElevMin > 0)) continue;
+            if (g == null && (w.RainMin > 0 || w.SeasonMin > 0 || w.SummerRainMin > 0 || w.RiverMin > 0 || w.ElevMin > 0 || w.RoughMin > 0 || w.GddMin > 0)) continue;
             if (rain < w.RainMin || rain > w.RainMax || season < w.SeasonMin) continue;
-            if (g != null && (g.SummerRain < w.SummerRainMin || g.River < w.RiverMin || g.Elev < w.ElevMin)) continue;
+            if (g != null && (g.SummerRain < w.SummerRainMin || g.River < w.RiverMin || g.Elev < w.ElevMin || g.Rough < w.RoughMin)) continue;
+            if (w.GddMin > 0 && DegreeDays(g!) < w.GddMin) continue;
             if (Math.Abs(Latitude(p)) > w.LatAbsMax) continue;
             if (w.LonMin != null || w.LonMax != null)
             {
@@ -127,6 +179,18 @@ public sealed partial class Simulation
         return false;
     }
 
+    /// <summary>Growing degree-days above 10 °C a year: the monthly means a cosine about the yearly mean with half the yearly range.</summary>
+    public static double DegreeDays(Sim.Map.ProvinceGeo g, double baseC = 10)
+    {
+        double sum = 0, a = g.TempRange / 2;
+        for (int m = 0; m < 12; m++)
+        {
+            double t = g.Temp + a * Math.Cos(2 * Math.PI * (m + 0.5) / 12);
+            if (t > baseC) sum += (t - baseC) * 365.0 / 12;
+        }
+        return sum;
+    }
+
     /// <summary>The farming system of the province's land of a water class (0 rain-fed, 1 irrigated, 2 paddy, 3 terraced).</summary>
     public FarmingSystemDef FarmingSystemOf(int p, int water)
     {
@@ -134,12 +198,14 @@ public sealed partial class Simulation
         return Data.FarmingSystems[farmByWater![p * 4 + water]];
     }
 
-    /// <summary>The system geography alone gives the province (the first match in order, the world's farming map aside).</summary>
+    /// <summary>The system the rules alone give the province with what its people held in 1337 (the first match in order, the world's farming map aside).</summary>
     public FarmingSystemDef FarmingFromGeography(int p)
     {
-        foreach (var s in Data.FarmingSystems.All.OrderBy(s => s.Order).ThenBy(s => s.Index))
-            if (!s.OverrideOnly && s.Kind == "crop" && FarmMatches(s, p)) return s;
-        return MainFarmingSystem(p);
+        EnsureFarming();
+        ulong held = CropsAtStart(p);
+        foreach (var s in farmSorted)
+            if (!s.OverrideOnly && s.Kind == "crop" && SystemHeld(s, held) && FarmMatches(s, p, held)) return s;
+        return farmForage >= 0 ? Data.FarmingSystems[farmForage] : MainFarmingSystem(p);
     }
 
     /// <summary>The system of the province's land in 1337 (its geography's first match, or the world's farming map).</summary>
@@ -202,7 +268,11 @@ public sealed partial class Simulation
 
     /// <summary>Is the slot crop work (a land food job that is neither pasture goods nor herding or hunting)?</summary>
     bool CropSlot(int p, in JobSlot slot) =>
-        slot.Origin == JobOrigin.Land && slot.Food > 0 && !PastureSlot(p, slot) && !D.ProductionNotCrops.Contains(slot.Source);
+        slot.Origin == JobOrigin.Land && slot.Food > 0 &&
+        (!PastureSlot(p, slot) && !D.ProductionNotCrops.Contains(slot.Source) || NoBeastsToHerd(p, slot));
+
+    /// <summary>A herding job where the people hold no grazing beasts (P1c, ProductionCrops.cs): its hands work the crops (or forage).</summary>
+    bool NoBeastsToHerd(int p, in JobSlot slot) => D.ProductionHerdingJobs.Contains(slot.Source) && !PastureSlot(p, slot) && !HoldsBeasts(p);
 
     /// <summary>Health: days worked against whole at the province's running ration (design §3.1).</summary>
     public double ProductionHealth(int p)
@@ -264,15 +334,23 @@ public sealed partial class Simulation
     /// </summary>
     public List<CropClass> CropClasses(int p, bool actual = false) => CropYear(p, actual, new List<CropClass>());
 
-    List<CropClass> CropYear(int p, bool actual, List<CropClass> into)
+    List<CropClass> CropYear(int p, bool actual, List<CropClass> into) => CropYear(p, actual, into, out _, out _, out _, out _);
+
+    /// <summary>
+    /// The crop classes, with the crop jobs' hands, their days, the classes' normal output (area × quality × level ×
+    /// fit) and the technique: what the wild (ProductionCrops.cs WildYear) takes its share of the days against. The
+    /// crops' days are the crop jobs' less the wild's share (foraging, fishing: in proportion to normal output).
+    /// </summary>
+    List<CropClass> CropYear(int p, bool actual, List<CropClass> into, out double hands, out double days, out double norm, out double tech)
     {
         into.Clear();
+        hands = days = norm = 0; tech = 1;
         if (!ProductionCropsOn || Map.Provinces[p].Sea) return into;
         var j = Jobs(p);
         if (D.ProductionSettlementExtension) { ExtensionYear(p, j, actual, into); return into; }
 
         // Hands on crop work, and know-how's factor on their jobs (hands-weighted: the level's technique).
-        double hands = 0, tw = 0, cnt = 0, tc = 0;
+        double tw = 0, cnt = 0, tc = 0;
         for (int i = 0; i < j.Slots.Length; i++)
         {
             var slot = j.Slots[i];
@@ -281,31 +359,36 @@ public sealed partial class Simulation
             hands += j.Filled[i]; tw += j.Filled[i] * t;
             cnt += slot.Count; tc += slot.Count * t;
         }
-        double tech = hands > 1e-12 ? tw / hands : cnt > 0 ? tc / cnt : 1;
-        double days = hands * D.ProductionDaysAHand * ProductionHealth(p);
+        tech = hands > 1e-12 ? tw / hands : cnt > 0 ? tc / cnt : 1;
+        days = hands * D.ProductionDaysAHand * ProductionHealth(p);
         var s = Sett;
         double arable = s.Arable[p];
         double quality = arable > 1e-12 ? QualityArable(p, arable) / arable : 1;
         double sown = Prod.Sown[p];
-        // Days go where the land gives most: each class's share in proportion to its normal output (one class mostly).
-        double norm = 0;
+        // Days go where the land gives most: each class's share in proportion to its normal output (one class mostly),
+        // the wild's (foraging, fishing) taken first in proportion to theirs (stage P1c).
         for (int w = 0; w < 4; w++)
         {
             double a = ClassArray(w)![p];
             if (a <= 1e-12) continue;
             var sys = FarmingSystemOf(p, w);
+            if (sys.Kind != "crop") continue; // a people without crops its land allows: the arable is foraged (the wild)
             norm += a * quality * sys.Level * ClimateFit(p, sys);
         }
+        double wild = WildNorm(p);
+        double cropShare = norm + wild > 1e-12 ? norm / (norm + wild) : 0;
+        double cropDays = days * cropShare, cropHands = hands * cropShare;
         for (int w = 0; w < 4; w++)
         {
             double a = ClassArray(w)![p];
             if (a <= 1e-12) continue;
             var sys = FarmingSystemOf(p, w);
+            if (sys.Kind != "crop") continue;
             var c = new CropClass { Water = w, System = sys, Area = a, Worth = a * quality, Sown = sown, Level = sys.Level, Technique = tech };
             c.Climate = ClimateFit(p, sys);
             double share = norm > 1e-12 ? a * quality * sys.Level * c.Climate / norm : 0;
-            c.Hands = hands * share;
-            c.LabourDays = days * share;
+            c.Hands = cropHands * share;
+            c.LabourDays = cropDays * share;
             c.Weather = actual ? CropWeather(p, sys) : 1;
             EvaluateCrop(c);
             into.Add(c);
@@ -364,12 +447,14 @@ public sealed partial class Simulation
     /// </summary>
     internal double ProductionLandFood(int p, bool actual, Breakdown? b)
     {
-        var classes = CropYear(p, actual, cropScratch);
+        var classes = CropYear(p, actual, cropScratch, out double ch, out double cd, out double cn, out double ct);
         double net = 0;
         foreach (var c in classes) net += c.Net;
+        var wild = WildYear(p, actual, ch, cd, cn, ct, wildScratch); // stage P1c (ProductionCrops.cs): foraging and fishing
+        foreach (var c in wild) net += c.Net;
         var grass = GrassClass(p, actual); // stage P1b (ProductionBuffers.cs): the herders' food from the grass
         double other = OtherLandFood(p, actual, out double otherHands, out double otherNorm);
-        if (b != null) ExplainCrops(p, classes, grass, other, otherHands, otherNorm, actual, b);
+        if (b != null) ExplainCrops(p, classes, grass, other, otherHands, otherNorm, actual, b, wild);
         return net + (grass?.Net ?? 0) + other;
     }
 
@@ -403,7 +488,7 @@ public sealed partial class Simulation
     long[] lfStamp = Array.Empty<long>();
     double[] lfKept = Array.Empty<double>(), lfValue = Array.Empty<double>(), lfTech = Array.Empty<double>();
     long[] lfDepth = Array.Empty<long>();
-    readonly List<CropClass> lfScratch = new();
+    readonly List<CropClass> lfScratch = new(), lfWild = new();
 
     /// <summary>
     /// The land factor wages, jobs and markets read with production on (design §1.5): the land's food in a normal year
@@ -440,7 +525,9 @@ public sealed partial class Simulation
         }
         if (landHands <= 1e-9) return D.LandFactorMax; // no hands yet: the first work the land at the floor
         double food = 0;
-        foreach (var c in CropYear(p, false, lfScratch)) food += c.Net;
+        var crops = CropYear(p, false, lfScratch, out double ch, out double cd, out double cn, out double ct);
+        foreach (var c in crops) food += c.Net;
+        foreach (var c in WildYear(p, false, ch, cd, cn, ct, lfWild)) food += c.Net; // stage P1c: foraging and fishing
         food += GrassFood(p, false); // stage P1b: the herders' (ProductionBuffers.cs)
         food += OtherLandFood(p, false, out _, out _);
         return refFood > 1e-12 ? Math.Max(0, food / refFood) : 1;
@@ -642,6 +729,7 @@ public sealed partial class Simulation
         State.Production = new ProductionState { Seed = A(), Sown = A(), Ration = A() }; // the herd: EnsureHerd below
         var s = Sett;
         s.RainFed = A(); s.Irrigated = A(); s.Paddy = A(); s.Terraced = A();
+        EnsureCropShares(); // stage P1c (ProductionCrops.cs): what each people held in 1337
         EnsureFarming();
         var pr = Prod;
         for (int p = 0; p < n; p++)
@@ -702,7 +790,7 @@ public sealed partial class Simulation
                 double maxSpread = Math.Min(spreadCap[p], Math.Pow(sys.FloorOutput, 1 / (1 - sys.Alpha)));
                 if (sys.LevelRange.Length == 2 && sys.LevelRange[0] > 0)
                     maxSpread = Math.Min(maxSpread, Math.Max(1, Math.Pow(sys.Level * ClimateFit(p, sys) / sys.LevelRange[0], 1 / sys.Alpha)));
-                if (cropHands > 0 && open <= 1e-9 * Math.Max(1, cropHands) && food > 1e-9 && food < need * (1 - 1e-3))
+                if (sys.Kind == "crop" && cropHands > 0 && open <= 1e-9 * Math.Max(1, cropHands) && food > 1e-9 && food < need * (1 - 1e-3))
                 {
                     double f = Math.Pow(need / food, 1 / (1 - sys.Alpha));
                     double next = Math.Min(maxSpread, spread[p] * Math.Min(f, 2));
@@ -802,7 +890,7 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ explanations and checks
 
-    void ExplainCrops(int p, List<CropClass> classes, CropClass? grass, double other, double otherHands, double otherNorm, bool actual, Breakdown b)
+    void ExplainCrops(int p, List<CropClass> classes, CropClass? grass, double other, double otherHands, double otherNorm, bool actual, Breakdown b, List<CropClass>? wild = null)
     {
         string[] waters = { "rain-fed", "irrigated", "paddy", "terraced" };
         foreach (var c in classes)
@@ -823,6 +911,11 @@ public sealed partial class Simulation
             b.Note($"  {Breakdown.Num(grass.Area, 1)} kha of grass, {Breakdown.Num(grass.Workable, 1)} kha grazed: {Breakdown.Num(grass.Hands, 1)}k herders × " +
                    $"{Breakdown.Num(D.ProductionDaysAHand, 0)} days at {Breakdown.Num(grass.Days, 1)} a hectare, intensity {Breakdown.Num(grass.U, 2)} of custom");
             if (ProductionBuffersOn) b.Note($"  The herd {Breakdown.Num(Herd(p), 1)}k livestock units, ×{Breakdown.Num(HerdFactor(p), 2)} of what the land carries");
+        }
+        foreach (var c in wild ?? new List<CropClass>())
+        {
+            b.Base($"{(c.System.Kind == "fish" ? "Fishing" : "Foraging")} ({c.System.Name})", c.Net);
+            b.Note($"  {Breakdown.Num(c.Area, 1)} kha of {(c.System.Kind == "fish" ? "inshore water and reef" : "land ranged")}: {Breakdown.Num(c.Hands, 1)}k hands, intensity {Breakdown.Num(c.U, 2)} of custom, {Breakdown.Num(c.OutputPerDay, 3)} rations a day");
         }
         if (otherHands > 0)
             b.Base($"{(ProductionPastoralOn ? "Hunting" : "Herding and hunting")}: {Breakdown.Num(otherHands, 1)}k hands × {Breakdown.Num(otherNorm / otherHands, 2)} rations a hand on a full holding (as settlement)", other);
