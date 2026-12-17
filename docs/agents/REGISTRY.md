@@ -79,7 +79,7 @@ Consequences recorded here so they are not forgotten:
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** the stage-2 gazetteers, india and china first (the silver's destinations), then seasia, northeast, africa_south and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
+**Queue, in order as slots free:** production research and design (PD1: PLAN §5.15, the owner's direction on what output is made of; brief ready in `out/tmp/coord/production_brief.md`; branch `agent/production-design`); the stage-2 gazetteers, india and china first (the silver's destinations), then seasia, northeast, africa_south and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -201,6 +201,11 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **PLAN §5.15 added (08ffbf2), owner's direction of 16 December: what output is made of.** One production
+  function for each line of work with named arguments (land, water and season, soil, works as capital with owners
+  and upkeep, hands from the age and sex structure, draught and tools, technique, what the cultivator keeps,
+  culture as data), rising with hands at a falling rate to a ceiling that works, land and practices move; output
+  is goods into stocks (the supply side of §5.14). Settlement told to shape its harvest seam by named factors.
 - **agent/persons-build → realism (9a6f596): 313 tests; persons stages 0 and 1, shadows, ON by default; save
   format 9** (persons saved when on; formats 7 and 8 still load, persons beginning on the day of loading). Start
   hashes `FD0C333EE503971B` (generated), `281B3B1DB45A6A10` (Earth); 12-year seed 4 and Earth 10-year seed 3
