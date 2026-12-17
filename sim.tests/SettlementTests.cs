@@ -193,7 +193,9 @@ public class SettlementTests
         var f = sim.FoodAcct!;
         double eaten = f.Eaten.Sum(), moved = sim.FoodInTransit() - transit0;
         Assert.True(f.Grown.Sum() > 0 && eaten > 0);
-        for (int p = 0; p < sim.Map.Count; p++) moved += sim.FoodStock(p) - f.StockAtReset[p] - f.Grown[p] - f.Bought[p] + f.Eaten[p] + f.Spoiled[p];
+        // Production's seed (zero with production_crops off; ProductionTests.FoodAccountClosesWithCropsOn closes it on):
+        // seed the hungry ate is in Eaten without passing the stock, grain taken to sow left it.
+        for (int p = 0; p < sim.Map.Count; p++) moved += sim.FoodStock(p) - f.StockAtReset[p] - f.Grown[p] - f.Bought[p] + f.Eaten[p] + f.Spoiled[p] - f.SeedEaten[p] + f.SeedTaken[p];
         Assert.True(Math.Abs(moved) < 1e-6 * Math.Max(1, eaten), $"unexplained food {moved}");
     }
 
