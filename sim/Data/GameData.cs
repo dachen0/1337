@@ -479,5 +479,9 @@ public sealed partial class GameData
             errors.Add("common/disease_defines: ordinary_death_rate must be a yearly share between 0 and 1");
         if (DiseaseDefines.ImmuneFamineLoss < 0)
             errors.Add("common/disease_defines: immune_famine_loss must not be negative");
+        if (DiseaseDefines.DensityReferencePeople <= 0)
+            errors.Add("common/disease_defines: density_reference_people must be positive");
+        if (DiseaseDefines.PovertyTransmission < 0)
+            errors.Add("common/disease_defines: poverty_transmission must not be negative");
     }
 }

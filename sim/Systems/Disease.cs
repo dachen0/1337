@@ -270,6 +270,8 @@ public sealed partial class Simulation
     /// </summary>
     double DensityFactor(DiseaseDef def, int d, int p, double n, double trade, Breakdown? b = null)
     {
+        // Round two, stage 2: the people living there now, not the terrain's capacity (DiseasePlace.cs).
+        if (Data.DiseaseDefines.PresentNumbers) return PresentDensityFactor(def, p, n, trade, b);
         double fs = settledFactor[d][p];
         double cap = landCap[p];
         double crowd = Math.Max(1e-6, cap > 0 ? n / cap / def.ReferenceCrowding : 1);
@@ -754,6 +756,8 @@ public sealed partial class Simulation
                 int site = ArrivalSite(d);
                 if (site >= 0) Schedule(State.Day + Rng.Next(365), EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
             }
+            // Round two, stage 3: it comes back from the places it continued in, by contact (DiseaseReturn.cs).
+            if (ds.Established && YearlyReturn(d)) continue;
             if (ds.Established && def.ReservoirPerYear > 0)
             {
                 int k = Poisson(def.ReservoirPerYear);

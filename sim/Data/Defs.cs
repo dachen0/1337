@@ -309,8 +309,38 @@ public sealed class DiseaseDef : Def
     /// <summary>Origin regions for arrival_sites "regions": one is picked by weight, then a land province within its radius by population.</summary>
     public List<ArrivalRegion> ArrivalRegions = new();
     public double ArrivalPeople = 20;
-    /// <summary>Expected reintroductions per year once established (rodent reservoirs, trade from outside).</summary>
+    /// <summary>
+    /// Round one only: expected reintroductions per year once established, half to the map's edge and half to any
+    /// province ever struck. Used only when <see cref="DiseaseDefines.ContactReturn"/> is false.
+    /// </summary>
     public double ReservoirPerYear = 0;
+
+    // Round two, stage 3 (DiseaseReturn.cs). Used only when contact_return is true.
+
+    /// <summary>
+    /// Flares a year in the foci beyond the map, each landing at the harbours the disease's arrival rule weights by
+    /// trade. Schmid et al. 2015: 61 candidate new introductions into Europe's main harbours over 1346-1859, one
+    /// every 8-9 years for the whole continent.
+    /// </summary>
+    public double FocusFlarePerYear = 0;
+    /// <summary>Introductions a flare brings ashore (Schmid's unit is the harbour-year, so one).</summary>
+    public double SeedsPerFlare = 1;
+    /// <summary>
+    /// Yearly chance that a place which still counts as a local focus breaks out again of itself (Ell 1984's
+    /// circulation; Varlik's self-perpetuating town). Weighted by the size of its town.
+    /// </summary>
+    public double LocalFlarePerYear = 0;
+    /// <summary>
+    /// How long a place that was struck goes on holding the disease. Varlik: a commensal rat population of sixty
+    /// thousand can carry it a hundred years with no fresh import.
+    /// </summary>
+    public double ReservoirMemoryYears = 100;
+    /// <summary>
+    /// Trading people (thousands) a place needs before it can hold the disease on its own: a village cannot, a town
+    /// can. [fit] — the rat count Varlik gives cannot be put into this model's units while towns belong to another
+    /// system, so this stands for "has a town at all".
+    /// </summary>
+    public double ReservoirMinTradePeople = 1.0;
     /// <summary>Endemic diseases are established from the start and reintroduced anywhere, weighted by population.</summary>
     public bool Endemic = false;
     /// <summary>Multiplier on characters' annual mortality in a province struck within the last year (first wave).</summary>
@@ -382,6 +412,37 @@ public sealed class DiseaseDefines
     /// late-medieval and early-modern record (Dubois, Carpentier, Blockmans via Cohn 2008).
     /// </summary>
     public double ImmuneFamineLoss = 1.0;
+
+    // --- Round two, stage 2: the toll from the place's own numbers (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 2's switch. True: transmission reads the people living in a province now, per unit of area. False:
+    /// round one's terrain capacity per unit of area, fixed when the map was made, with crowding as a weak
+    /// separate term — the same state and the same hash.
+    /// </summary>
+    public bool PresentNumbers = true;
+    /// <summary>
+    /// People (thousands) in a province of average size that count as the reference density: the reference terrain
+    /// at the reference fullness, so a province at <c>reference_capacity x reference_crowding</c> is unchanged from
+    /// round one and only emptier and fuller places move.
+    /// </summary>
+    public double DensityReferencePeople = 11.7;
+    /// <summary>
+    /// Extra transmission in a province missing all of its ration (scaled by the share missing). Dearth preceded
+    /// and sparked waves in the late-medieval and early-modern record, the opposite sign to modern Yersinia; no
+    /// source puts a number on it, so this is [fit]. It becomes the wage index when wages land.
+    /// </summary>
+    public double PovertyTransmission = 0.5;
+
+    // --- Round two, stage 3: where it comes back from (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 3's switch. True: introductions are flares in the foci beyond the map, landing where the trade is,
+    /// plus flares in the towns that have held it within living memory. False: round one's flat
+    /// <c>reservoir_per_year</c>, half to the map's edge and half to any province ever struck — the same state and
+    /// the same hash.
+    /// </summary>
+    public bool ContactReturn = true;
 }
 
 /// <summary>

@@ -241,6 +241,12 @@ sealed class DiseaseStats
             if (intervals.Count > 0)
                 sb.AppendLine($"  recurrence in a province (outbreaks killing 2%+): {intervals.Count} intervals, median {intervals[intervals.Count / 2]:F1}y, " +
                               $"p25 {intervals[intervals.Count / 4]:F1}y, p75 {intervals[intervals.Count * 3 / 4]:F1}y");
+            // The same by century: history has a province struck every 10-12 years in the fourteenth century and
+            // every 30 or more by the seventeenth, with absences of a century for some (Cohn 2008, Dyer 1989).
+            var cent = byProv.SelectMany(l => l.Zip(l.Skip(1), (a, b) => (Cent: (new Date(b.Start).Year - startYear) / 100, Years: (b.Start - a.Start) / 365.0)))
+                .GroupBy(x => x.Cent).OrderBy(g => g.Key)
+                .Select(g => { var v = g.Select(x => x.Years).OrderBy(x => x).ToList(); return $"{startYear + g.Key * 100}s {v.Count} x median {v[v.Count / 2]:F0}y (p75 {v[v.Count * 3 / 4]:F0})"; });
+            sb.AppendLine($"  recurrence in a province by century: {string.Join(", ", cent)}");
             var byWave = byProv.SelectMany(l => l.Select((r, i) => (Wave: i + 1, Toll: r.Deaths / r.Pop0))).GroupBy(x => Math.Min(x.Wave, 5))
                 .OrderBy(g => g.Key).Select(g => $"{(g.Key == 5 ? "5+" : g.Key.ToString())}: {g.Count()} x {g.Average(x => x.Toll) * 100:F1}%");
             sb.AppendLine($"  mean toll of a province's nth outbreak (2%+): {string.Join(", ", byWave)}");
@@ -260,6 +266,28 @@ sealed class DiseaseStats
                                   return $"{b.Item1 * 100:F0}-{(b.Item2 > 1 ? "" : (b.Item2 * 100).ToString("F0"))}% {x.Count} x {(x.Count > 0 ? x.Average(r => r.Deaths / r.Pop0) * 100 : 0):F1}%";
                               })));
             }
+
+            // The pool at risk against the interval since the place's last outbreak (round two, stage 1). History:
+            // at 10-20 years the dead are the children born since (Pisa 1374, 80% aged twelve or under) and the
+            // share falling ill drops to a tenth or a twentieth (Avignon); at 40 years and more nearly everybody is
+            // new again (Nonantola 1630 peaks at 40-60).
+            var prevOf = new Dictionary<(int, int), double>();
+            foreach (var l in recs.GroupBy(r => r.Province).Select(g => g.OrderBy(r => r.Start).ToList()))
+                for (int i = 1; i < l.Count; i++) prevOf[(l[i].Province, l[i].Start)] = (l[i].Start - l[i - 1].Start) / 365.0;
+            var gapped = later.Where(r => prevOf.ContainsKey((r.Province, r.Start))).ToList();
+            if (gapped.Count > 0)
+                sb.AppendLine("  later outbreaks by the years since the place's last one: " + string.Join(", ",
+                    new[] { (0.0, 10.0), (10.0, 20.0), (20.0, 40.0), (40.0, 1e9) }.Select(b =>
+                    {
+                        var x = gapped.Where(r => prevOf[(r.Province, r.Start)] >= b.Item1 && prevOf[(r.Province, r.Start)] < b.Item2).ToList();
+                        var sig = x.Where(r => r.Deaths / r.Pop0 >= sigToll).ToList();
+                        return $"{b.Item1:F0}-{(b.Item2 > 1e8 ? "" : b.Item2.ToString("F0"))}y {x.Count} x not immune " +
+                               $"{(x.Count > 0 ? x.Average(r => r.S0) * 100 : 0):F0}%, toll {(sig.Count > 0 ? sig.Average(r => r.Deaths / r.Pop0) * 100 : 0):F1}%";
+                    })));
+            // Where it could come back from now (round two, stage 3), and how it came back over the run.
+            var foci = sim.LocalFoci(d);
+            sb.AppendLine($"  at the end: {foci.Places} places still count as local foci ({foci.TownPeople:F0}k town people); " +
+                          "introductions by route " + string.Join(" ", recs.GroupBy(r => r.Route).OrderBy(g => (int)g.Key).Select(g => $"{g.Key} {g.Count()}")));
 
             var countryWaves = new List<(int Country, int Start, int End, double Deaths, int Wave)>();
             foreach (var g in recs.Where(r => r.Country >= 0).GroupBy(r => r.Country))

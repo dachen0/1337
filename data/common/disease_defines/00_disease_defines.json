@@ -29,5 +29,22 @@
   "ordinary_death_rate": 0.025,
   // Hunger kills the immune with everyone else, so dearth refills the susceptible pool (Cohn 2008 on the
   // famine-plague correlation; the opposite of modern Yersinia, where good harvests feed the epidemic).
-  "immune_famine_loss": 1.0
+  "immune_famine_loss": 1.0,
+
+  // Round two, stage 2: how hard it strikes follows the people who are there now, not the terrain's capacity.
+  // False restores round one's static settlement density (same state, same hash).
+  "present_numbers": true,
+  // The reference province is the reference terrain at the reference fullness (reference_capacity 26 x
+  // reference_crowding 0.45 = 11.7k per province of average size), so the reference has not moved and only emptier
+  // and fuller places change. A province at a tenth of its capacity now transmits at about 0.40x instead of 0.79x,
+  // which takes R at the seasonal peak from about 1.5 to about 0.76: a seed may still take hold there, but it
+  // cannot grow, so a thinned region stops being a plague engine.
+  "density_reference_people": 11.7,
+  // Want. Plague followed dearth (Dubois, Carpentier, Blockmans via Cohn 2008); nobody puts a number on it, so
+  // this one is [fit] and small. It becomes the wage index when wages land.
+  "poverty_transmission": 0.5,
+
+  // Round two, stage 3: it comes back from the places where it continued, by contact. Built with stage 2 but
+  // shipped off, so that stage 2 could be measured on its own first; turned on in the next commit.
+  "contact_return": false
 }

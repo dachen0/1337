@@ -42,8 +42,17 @@
     "arrival_chance_yearly": 0.06,
     "arrival_sites": "edge_ports",
     "arrival_people": 30,
-    // Once established it keeps coming back: new introductions and local reservoirs.
+    // Once established it keeps coming back. Round one: a flat 20 a year (used only with contact_return off).
     "reservoir_per_year": 20.0,
+    // Round two, stage 3. Beyond the map: Schmid et al. 2015 count 61 candidate new introductions into 17 of
+    // Europe's 46 main trade harbours over 1346-1859 -- one every 8.4 years for the whole continent.
+    "focus_flare_per_year": 0.12,
+    "seeds_per_flare": 1,
+    // Inside the map: a town that has held plague within living memory can break out again of itself (Ell 1984's
+    // circulation between cities and villages; Varlik's rat population of 60,000 holding it a century).
+    "local_flare_per_year": 0.03,
+    "reservoir_memory_years": 100,
+    "reservoir_min_trade_people": 1.0,
     // Noble deaths in plague years were 1.5-2x normal, women's odds 1.16-1.26x men's (Cummins 2014).
     "character_mortality_factor": 1.75,
     // Russell (via Routt): 23.6% of tenants-in-chief died in 1348-51; Cummins finds far less in noble genealogies.

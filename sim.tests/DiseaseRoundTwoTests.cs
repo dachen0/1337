@@ -32,7 +32,7 @@ public class DiseaseRoundTwoTests
     }
 
     /// <summary>Everything round two adds, switched off: the build should then behave exactly as realism did.</summary>
-    const string RoundTwoOff = "{ \"cohort_immunity\": false }";
+    const string RoundTwoOff = "{ \"cohort_immunity\": false, \"present_numbers\": false }";
 
     static int BusyProvince(Simulation sim) =>
         Enumerable.Range(0, sim.Map.Count)
@@ -94,17 +94,22 @@ public class DiseaseRoundTwoTests
     {
         var sim = Simulation.NewGame(w.Data, 11);
         Assert.True(sim.Data.DiseaseDefines.CohortImmunity);
-        int p = BusyProvince(sim);
         int d = sim.Data.Diseases.IndexOf(Plague);
         var ds = sim.DiseaseStateOf(d);
-        ds.Immune[p] = sim.TotalPop(p) * 0.5;
-        double before = ds.Immune[p];
+        // Seed every land province, so the measurement can be taken over the ones the plague never reached (an
+        // outbreak adds its own survivors to the stock and would confound the rate).
+        var land = Enumerable.Range(0, sim.Map.Count).Where(p => !sim.Map.Provinces[p].Sea && sim.TotalPop(p) > 0).ToList();
+        var before = new Dictionary<int, double>();
+        foreach (int p in land) before[p] = ds.Immune[p] = sim.TotalPop(p) * 0.5;
         Run(sim, 365 * 20);
+        var untouched = land.Where(p => sim.YearsSinceOutbreak(d, p) < 0).ToList();
+        Assert.True(untouched.Count > 20, $"only {untouched.Count} provinces went unstruck");
+        double ratio = untouched.Sum(p => ds.Immune[p]) / untouched.Sum(p => before[p]);
         double expected = Math.Pow(1 - sim.Data.DiseaseDefines.OrdinaryDeathRate / 12.0, 12 * 20);
-        Assert.InRange(ds.Immune[p] / before, expected * 0.97, expected * 1.03);
-        // Twenty years on, half-life 25 years or so: well over a third of the stock is still there, against the
-        // quarter that round one's ten-year clock would have left.
-        Assert.InRange(ds.Immune[p] / before, 0.5, 0.7);
+        Assert.InRange(ratio, expected * 0.95, expected * 1.02);
+        // Twenty years on, half-life 25 years or so: well over half the stock is still there, against the quarter
+        // that round one's ten-year clock would have left.
+        Assert.InRange(ratio, 0.5, 0.7);
     }
 
     /// <summary>
@@ -189,6 +194,73 @@ public class DiseaseRoundTwoTests
         // Not bit-identical: the 400 days counted here run past the wave's end, and the two rules then part company
         // over what is left of the immune. The wave itself is the same to within half a per cent.
         Assert.InRange(on / off, 0.995, 1.005);
+    }
+
+    // ------------------------------------------------------------------ stage 2: the place's own numbers
+
+    /// <summary>
+    /// The paired test for stage 2. The same province, the same month, the same immunity, emptied: transmission
+    /// falls with the people who are there, and far enough that the plague cannot hold at all in a province at a
+    /// tenth of its capacity. With the switch off, emptying it barely matters — which was round one's fault.
+    /// </summary>
+    [Fact]
+    public void TransmissionFollowsThePeopleThereNow()
+    {
+        (double full, double empty) Pair(IDataSource src)
+        {
+            var sim = Simulation.NewGame(GameData.Load(src), 5);
+            Run(sim, 155);
+            int p = BusyProvince(sim);
+            int d = sim.Data.Diseases.IndexOf(Plague);
+            double full = sim.Transmission(d, p);
+            // Take four-fifths of the people away and ask again, with nothing else touched.
+            foreach (var g in sim.State.Provinces[p].Pops) g.Size *= 0.2;
+            return (full, sim.Transmission(d, p));
+        }
+        var on = Pair(w.Source);
+        var off = Pair(WithDiseaseDefines(w.Source, RoundTwoOff));
+        Assert.True(on.empty < on.full * 0.6,
+            $"emptying a province should cut transmission by much more than a third: {on.empty:F4} against {on.full:F4}");
+        Assert.True(off.empty > off.full * 0.75,
+            $"round one hardly noticed: {off.empty:F4} against {off.full:F4}");
+    }
+
+    /// <summary>
+    /// An outbreak forced on an emptied province dies out instead of sweeping it: with R at the seasonal peak below
+    /// one it cannot grow, which is why a thinned region stops being a plague engine. (The take-hold check is a
+    /// lower bar than R &gt; 1, so a seed may still start something — it is what happens next that matters.)
+    /// </summary>
+    [Fact]
+    public void AnEmptyProvinceCannotSustainIt()
+    {
+        double Toll(double leave)
+        {
+            var sim = Simulation.NewGame(w.Data, 5);
+            Run(sim, 155);
+            int p = BusyProvince(sim);
+            foreach (var g in sim.State.Provinces[p].Pops) g.Size *= leave;
+            double pop0 = sim.TotalPop(p);
+            sim.StartOutbreak(Plague, p, 30);
+            Run(sim, 400);
+            return (pop0 - sim.TotalPop(p)) / pop0;
+        }
+        double full = Toll(1.0), empty = Toll(0.08);
+        Assert.True(full > 0.3, $"a full province should lose a third or more: {full:P1}");
+        Assert.True(empty < 0.05, $"an emptied one should lose almost nobody: {empty:P1}");
+    }
+
+    /// <summary>Want raises transmission: the sources have dearth preceding and sparking waves.</summary>
+    [Fact]
+    public void WantRaisesTransmission()
+    {
+        var sim = Simulation.NewGame(w.Data, 5);
+        Run(sim, 155);
+        int p = BusyProvince(sim);
+        int d = sim.Data.Diseases.IndexOf(Plague);
+        double fed = sim.Transmission(d, p);
+        sim.State.Provinces[p].Hunger = 0.4;
+        double hungry = sim.Transmission(d, p);
+        Assert.True(hungry > fed * 1.1, $"{hungry:F4} against {fed:F4}");
     }
 
     /// <summary>Years since the last outbreak is readable, and −1 where the disease has never been.</summary>
