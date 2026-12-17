@@ -1,7 +1,10 @@
 # Agent registry
 
 Maintained by the coordinating agent. One row per agent task. Implementation agents work in their own git
-worktree on their own branch, branched from `realism`; the coordinator reviews and merges into `realism`.
+worktree on their own branch, branched from `main`; the coordinator reviews and merges into `main`. (The
+integration branch was called `realism` until 16 December, 22:18, when the owner renamed it to `main`, added the
+GitHub remote `origin` and pushed it at eaeb87b; every older entry below that says `realism` means `main`. Agents
+and the coordinator do not push.)
 About eight agents run at once (the owner's cap of four was lifted on 15 December).
 
 Worktrees live in `out/wt/<name>` inside the repository (ignored by git); tools in `out/tools`, scratch in
@@ -72,14 +75,15 @@ Consequences recorded here so they are not forgotten:
 | DS2 | research + design + implement | Disease round two (PLAN §5.4; `population_diagnosis.md` §7 item 1): susceptibles from births and newcomers; toll from present numbers and living conditions; reintroduction by contact with persisting sources; quarantine and cordons as practices. Fitted to each mechanism's own evidence, never to a population figure | `agent/disease2` | running on Claude Opus 5 at the owner's decision (agent type `general-opus5`, `.claude/agents/general-opus5.md`, untracked and temporary; brief in `out/tmp/coord/disease2_brief.md`). The first attempt, on Opus 5.5, was stopped by the provider's safeguards within minutes; if this one is stopped too, the owner's fallback is Sonnet 5.5 |
 | AS1 | implement | Assemblies and consent (resumed after the reboot; first in the queue because finance and the prospect log both name the missing war grant as a cause) | `agent/assemblies` | merged (384bc0c) |
 | MN2 | implement | Money, resumed under PLAN §5.14 (owner's direction of 16 December): merge `realism` into money v1; the money account (coin made from nothing and paid to no one, by cause); the ledger core and the closed purse behind `ledger_enabled` | `agent/money` | running |
-| WD1 | research + design | Wealth, inheritance, guilds, firms, credit and a price on every good and service (PLAN §5.14) → `docs/research/wealth_and_enterprise.md`, `docs/design/wealth.md`; no code | `agent/wealth-design` | running |
+| WD1 | research + design | Wealth, inheritance, guilds, firms, credit and a price on every good and service (PLAN §5.14) → `docs/research/wealth_and_enterprise.md`, `docs/design/wealth.md`; no code | `agent/wealth-design` | merged (2d330b3); plan §5.14 follows it (c637f0e); first build stage W1 (pop wealth by holding band, payments through markets, arrears and village credit) waits for money to close the purse |
+| PD1 | research + design | Production (PLAN §5.15, owner's direction): one production function for each line of work with named arguments; works as capital; hands, draught, technique, incentives, culture as data → `docs/research/production_and_works.md`, `docs/design/production.md`; no code | `agent/production-design` | running |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** production research and design (PD1: PLAN §5.15, the owner's direction on what output is made of; brief ready in `out/tmp/coord/production_brief.md`; branch `agent/production-design`); the stage-2 gazetteers, india and china first (the silver's destinations), then seasia, northeast, africa_south and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
+**Queue, in order as slots free:** the stage-2 gazetteers, india and china first (the silver's destinations), then seasia, northeast, africa_south and the inner Asia review (E3, GR5: resume from `out/tmp/<region>_work`); the stage-3 gazetteers (E5: north_america, mesoamerica, south_america, oceania); court step 4 (after structures merges), conquest prospects stage 2 (after armies merges), frontiers stage 1 (claims and ownerless land), towns (TW; named by the population diagnosis and by disease), money (named by wages: prices fall at once), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -201,6 +205,26 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **Money account, first measurement (MN2 step 2, on `agent/money` 99a48ff; not yet merged).** Coin made from
+  nothing is 13–14% of output a year: about 70 gold for every gold struck from mined silver on the generated
+  world, 120 on Earth; 80% of it is lords' income from their lands; about 90% is paid to no one within the year;
+  lords' chests grow 44k → 330k in 50 years (Earth: 150k → 1.24M in 30, 2.6× all market coin). Unexplained 0.
+  **Defects, all to be closed by the ledger (MN2 step 3):** chests of fallen realms and ended lordships freeze
+  (`Annex`, `EndLord`); a rebel crown's chest is copied to its new lord, not moved (`RealmConflict.cs`, 120–780
+  gold a year); expenses are booked before the coin is known to exist (`CoverShortfall`); grain bought abroad is
+  paid beyond the map (harvest). **Two metals decided: yes** (PLAN §5.14).
+- **agent/wealth-design → main (2d330b3): documents only.** `docs/research/wealth_and_enterprise.md` (600 lines),
+  `docs/design/wealth.md` (1,005 lines; decisions D1–D18, stages W1–W4 with switches and tests, needs from the
+  ledger in §13, placeholder regions in §11). Plan §5.14 rewritten to follow (c637f0e). **For money (MN2):** design
+  §13 (holder key with kinds Community and Office; one transfer call for coin, goods and labour days; running coin
+  totals per market; claims in the ledger; bulk booking per province; fixed-order merging of regional subledgers;
+  two metals; about 40 causes) and §9 (coinless markets: money v1's coin for new markets and coin floor must not
+  fire there). **Not verified:** listed in the research's last section; values outside Europe are placeholders.
+- **PLAN §5.15, "Later: war on the things output is made of" (owner's direction of 16 December, for future
+  work).** Foraging, the chevauchée, the sack of a town (ordered, or by troops a commander cannot hold) and works
+  cut in war act on named stocks, and the province's single devastation number goes. Not to be started until
+  land, works, stores, herds and wealth exist as stocks and are right; armies by source already leaves its
+  takings as named flows.
 - **PLAN §5.15 added (08ffbf2), owner's direction of 16 December: what output is made of.** One production
   function for each line of work with named arguments (land, water and season, soil, works as capital with owners
   and upkeep, hands from the age and sex structure, draught and tools, technique, what the cultivator keeps,
