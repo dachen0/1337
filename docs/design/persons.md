@@ -227,8 +227,9 @@ them), and one noble's learning is not a workshop.
 
 ### 3.1 What the evidence says (P§3)
 
-- Power in the period lay in position between families as much as in any person: the Medici married into patrician
-  houses and did business with new men who were not connected to each other (P§3.2); French patrons worked through
+- Power in the period lay in position between families as much as in any person: the Medici party mixed marriage
+  ties with old patricians and business ties with others, and its contradictory base made Cosimo's control credible
+  (P§3.2; the often-quoted counts were not verified); French patrons worked through
   brokers who traded access (P§3.3); English magnates kept affinities of indentured and fee'd men whose loyalty
   followed the house only as long as the house could deliver (P§3.4).
 - Ties had a basis (kin, marriage, service, office, credit, shared campaign, godparenthood), a history of favours and
@@ -524,7 +525,9 @@ The design is wrong if:
 - **Reputations are too good.** Observers identify which rulers are able, from outcomes alone, much more often than
   in P§4.1 (more than one in ten with an error band clear of "ordinary" after one reign).
 - **Ties form a hairball or nothing.** Median stored ties per adult tracked man outside 4–20, or fewer than half of
-  lords' heads with any tie to their ruler beyond kin, after 50 years [estimate from P§3.10; to fix with the research].
+  lords' heads with any tie to their ruler beyond kin, after 50 years. The research gives tens of ties among the
+  tracked elite and hundreds only for retinues and correspondence of men below it (P§3.10); the band is my reading of
+  that [estimate].
 - **Splitting a province** into three changes any tie, record or estimate.
 - **The heir raised abroad** is indistinguishable at 20 from one raised at home (language, places, ties).
 
