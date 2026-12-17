@@ -7,7 +7,8 @@ namespace Game;
 /// character, market, chronicle, ledger). Opening a panel in an occupied dock closes the one there; the manager
 /// places the occupants between the top bar (and alerts) and the bars at the bottom, so panels never overlap; Esc
 /// closes the newest. Panels only open and close themselves (their PanelSpec's IsOpen and Close); the manager
-/// notices.
+/// notices. A docked panel the HUD made (Create) without IsOpen or Close is open while its node is visible, and
+/// closes by hiding it, so a module that only sets Dock gets the rule too.
 /// </summary>
 public sealed class Docks
 {
@@ -28,14 +29,12 @@ public sealed class Docks
     {
         foreach (var spec in UiRegistry.I.Panels)
         {
-            if (spec.Dock is not (Dock.Left or Dock.Right) || spec.IsOpen == null) continue;
-            bool open;
-            try { open = spec.IsOpen(); }
-            catch (Exception) { open = false; } // a lazily made panel not made yet
+            if (spec.Dock is not (Dock.Left or Dock.Right) || (spec.IsOpen == null && spec.Node == null)) continue;
+            bool open = SafeIsOpen(spec); // false for a lazily made panel not made yet
             var cur = occupant[spec.Dock];
             if (open && cur != spec)
             {
-                if (cur != null && SafeIsOpen(cur)) cur.Close?.Invoke();
+                if (cur != null && SafeIsOpen(cur)) CloseOf(cur);
                 occupant[spec.Dock] = spec;
                 opened.Remove(spec);
                 opened.Add(spec);
@@ -64,8 +63,18 @@ public sealed class Docks
 
     static bool SafeIsOpen(PanelSpec p)
     {
-        try { return p.IsOpen?.Invoke() == true; }
+        try
+        {
+            if (p.IsOpen != null) return p.IsOpen();
+            return p.Node is { } n && GodotObject.IsInstanceValid(n) && n.Visible;
+        }
         catch (Exception) { return false; }
+    }
+
+    static void CloseOf(PanelSpec p)
+    {
+        if (p.Close != null) p.Close();
+        else if (p.Node is { } n && GodotObject.IsInstanceValid(n)) n.Visible = false;
     }
 
     /// <summary>Places a panel from x (its left edge, or its right edge if fromRight: then a panel whose content needs
@@ -91,8 +100,8 @@ public sealed class Docks
         for (int i = opened.Count - 1; i >= 0; i--)
         {
             var p = opened[i];
-            if (!p.EscCloses || p.Close == null || !SafeIsOpen(p)) continue;
-            p.Close();
+            if (!p.EscCloses || (p.Close == null && p.Node == null) || !SafeIsOpen(p)) continue;
+            CloseOf(p);
             return true;
         }
         return false;
