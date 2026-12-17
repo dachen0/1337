@@ -364,6 +364,7 @@ everyone else by realm custom in data):
 | A school (a university, inn of court, madrasa, or the palace school where the realm has one) | `law` or `letters` at full use; the learned language | `Companion` with the cohort | fees (data); a school must exist within reach (know-how's `university` advance or realm data) |
 | The church | `letters` at full use, `law` (canon) half | `Companion`, `Patron` to the bishop | leaves the succession (as now) |
 | Campaign from 14 | `war` at full use | `Comrade` | the violent hazard of a combatant (`characters.md`) |
+| A province with a tutor, from 14 (the Ottoman sancak; a prince's council in his own lands) | `war` 0.4, `accounts` 0.3, `law` 0.3; that region | `Upbringing` to the tutor, who is then the natural candidate for high office at the accession; `Service` ties of the province's officers | a following of his own: under open succession or with a weak father he is a claimant with men (`succession_wars.md`); the Ottomans gave up the practice after 1603 (P§2.5) |
 
 ### 6.2 Appointments
 
