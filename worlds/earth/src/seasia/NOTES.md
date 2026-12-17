@@ -265,18 +265,19 @@ slow. Each area's `source` line in `regions_1337.json` states its range and reas
    - **Champasak and Phimai** are still Angkor's: Phimai as a `command` lordship.
 5. **Ai Lao.** The raiders of Nghệ An in the annals are taken to be Muang Sua.
 6. **Lavo and Ayodhya.** These are one polity (LAV). Ayodhya may have been a separate court.
-7. **Tag renames.** These tags would have collided with other regions:
+7. **Tag renames.** These tags would have collided with tags already in use. A tag in use keeps its holder (the rule
+   the india region followed for SIN and ODR):
 
-   | old | new | polity |
-   |---|---|---|
-   | PRM | PYI | Prome |
-   | TRG | TGN | Terengganu |
-   | BAL | BLN | Bali |
-   | BRN | BRI | Brunei |
-   | MAI | MYI | Ma-i |
+   | old | new | polity | held by |
+   |---|---|---|---|
+   | PAS | SMP | Samudera-Pasai | centre |
+   | PRM | PYI | Prome | east |
+   | TRG | TGN | Terengganu | south |
+   | BAL | BLN | Bali | west |
+   | BRN | BRI | Brunei | centre |
+   | MAI | MYI | Ma-i | centre |
 
-   PAS is the fixed tag given to Samudera-Pasai by `earth.md`, but the centre region also uses PAS. Centre's tag
-   must change (open point below).
+   PAS is a fixed tag in `earth.md`, so its list of fixed tags should be changed to SMP.
 8. **Places dropped to keep 5 km spacing.** Moulmein (beside Martaban), Dala (beside Dagon), Longyamen (beside
    Temasek) and Ava (beside Sagaing).
 
@@ -381,7 +382,7 @@ The coin in use where the gazetteer has a field for it is given in the Đại Vi
 | HAN | Silver by weight; lead-copper alloy for small change (the later ganza). | memory |
 | ARK | Silver by weight; Bengal silver tankas by trade (Arakan's own coins imitate Bengal's from the 15th century). | memory |
 | MMO HSW MMT HSP MYN MGG KLE MNI | Silver by weight; Yunnan cowries (cowries were Yunnan's money under the Yuan). | memory |
-| PAS | Gold dirhams (dramas) struck by the sultans; tin and unsmelted gold in the market (Ibn Battuta). | second hand |
+| SMP | Gold dirhams (dramas) struck by the sultans; tin and unsmelted gold in the market (Ibn Battuta). | second hand |
 | PDR LMR ARU FNS MLY PLM | Gold dust and small gold by weight; tin; Chinese cash in the ports. | memory |
 | KED KEL TGN PHG BRS LGK TMS | Tin by weight (in small ingots), gold dust; Chinese cash. | memory |
 | MJP SUN BLN | Chinese copper cash (picis, kepeng) as the common money, having displaced Javanese gold and silver mas and kupang by the 14th century. Dues in cash and kind; gold and silver by weight for large sums. | second hand (Wicks 1992; Christie) |
@@ -747,8 +748,7 @@ sago, banana, coconut, sugar cane, areca and betel, buffalo, cattle, pigs and ch
 **northeast.** The Ryukyus are not ours. Taiwan is placed here (`tw_west`, `tw_east`) but could go to northeast or
 china if the reconciliation prefers.
 
-**centre.** Tag PAS is used by both. PAS is fixed for Samudera-Pasai in `earth.md`, so centre's PAS needs a new
-tag.
+**centre.** None; Samudera-Pasai is SMP (above).
 
 **Cultures and religions shared by id.** These ids are shared with other regions and should merge:
 - cultures: `gujarati`, `persian`, `hadrami`, `hokkien`, `tamil`;
@@ -796,7 +796,7 @@ places in lordships: 78; places with an office: 111
 ties: {('tributary', 'gifts'): 8, ('vassalage', 'service'): 7, ('tributary', 'tribute'): 1}
 other records: {'claim': 7, 'war': 1, 'endemic_raiding': 1, 'dispute': 2, 'truce': 1, 'alliance': 2, 'trade': 2}
 works: 28 in 23 regions
-neighbour files read: 11706 places, 410 tags
+neighbour files read: 11706 places, 412 tags
 
 population by area (thousands; urban share):
   Đại Việt (Trần)                                                  3015  0.055
@@ -911,7 +911,6 @@ largest gap by area:
 Natural Earth name check: 226 places match a populated place by name; 1 of them more than 40 km off:
     632 km  Mataram (Prambanan)  (NE: Mataram)
 
-1 errors, 0 warnings
-ERROR tag PAS is also used by centre
+0 errors, 0 warnings
 ```
 
