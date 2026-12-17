@@ -27,6 +27,8 @@ public sealed class FinanceCollector : StatsCollector
     string maxDebtNote = "no crown was in debt";
     /// <summary>Provinces that make a great crown (research: defaults of great crowns, once in 50-100 years).</summary>
     const int GreatProvinces = 20;
+    /// <summary>A war counts as long, for the arrears row, after this many years (a measure, not a rule of the simulation).</summary>
+    const int LongWarYears = 2;
 
     public override void Start(Simulation sim)
     {
@@ -75,7 +77,7 @@ public sealed class FinanceCollector : StatsCollector
                 warMonths++;
                 if (unpaid) payArrearsWar++;
                 bool longWar = false;
-                foreach (var w in sim.WarsOf(c.Id)) if (sim.State.Day - w.StartDay > 365 * sim.D.AiLongWarYears) { longWar = true; break; }
+                foreach (var w in sim.WarsOf(c.Id)) if (sim.State.Day - w.StartDay > 365 * LongWarYears) { longWar = true; break; }
                 if (longWar) { longWarMonths++; if (unpaid) payArrearsLongWar++; }
             }
             else { peaceMonths++; if (unpaid) payArrearsPeace++; }
@@ -162,7 +164,7 @@ public sealed class FinanceCollector : StatsCollector
         r.Set("finance.pay_arrears_peace", peaceMonths > 0 ? payArrearsPeace / peaceMonths : null, $"crown-months at peace with the army's pay in arrears ({peaceMonths:F0} months)");
         r.Set("finance.pay_arrears_war", warMonths > 0 ? payArrearsWar / warMonths : null, $"crown-months at war with the army's pay in arrears ({warMonths:F0} months)");
         r.Set("finance.pay_arrears_long_war", longWarMonths > 0 ? payArrearsLongWar / longWarMonths : null,
-            $"crown-months in a war of more than {sim.D.AiLongWarYears:F0} years with the army's pay in arrears ({longWarMonths:F0} months)");
+            $"crown-months in a war of more than {LongWarYears} years with the army's pay in arrears ({longWarMonths:F0} months)");
         r.Set("finance.household_arrears_share", countryMonths > 0 ? householdArrearsMonths / countryMonths : null, "crown-months owing wages, fees or pensions");
     }
 }

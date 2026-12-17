@@ -141,11 +141,12 @@
   "ai_debase_floor": 0.45,
   "ai_restore_chance": 0.3,
   "ai_write_off_months": 12,
-  // In a war longer than ai_long_war_years the AI keeps its men through a few months of arrears (research:
-  // early_modern_state_and_war: arrears were normal in long wars; mutinies came after many months unpaid) and through
-  // forced loans up to a quarter of what the propertied classes can lend, before it pays men off; in a shorter war it
-  // pays men off at its first forced loan. (Tolerating them in every war doubled defaults to 2.1 per realm-century.)
-  "ai_long_war_years": 2,
+  // At war the AI keeps its men through a few months of arrears (research: early_modern_state_and_war: arrears were
+  // normal in war; mutinies came after many months unpaid; beyond unpaid_grace_months desertion climbs, so men kept
+  // longer unpaid are lost anyway) and through forced loans up to a quarter of what the propertied classes can lend
+  // (their anger grows with the share taken: forced_loan_satisfaction, forced_loan_loyalty), before it pays men off.
+  // The AI's patience (E), the same in every war: an earlier rule that paid men off at the first forced loan in wars
+  // under two years held defaults at 1.2 per realm-century and was removed (it existed only for that row).
   "ai_war_arrears_months": 2,
   "ai_war_forced_share": 0.25
 }

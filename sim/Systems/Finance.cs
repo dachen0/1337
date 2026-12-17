@@ -1202,16 +1202,14 @@ public sealed partial class Simulation
     {
         if (regiments <= target) return false;
         if (!AtWarAny(c.Id)) return regiments > target * 1.25 + 1 || (target == 0 && c.LastIncome < c.LastExpenses) || TroopsUnpaid(c.Id);
-        // At war, only once the money has run out: forced loans, pay in arrears, or no prudent credit left while running
-        // a deficit. In a long war the crown holds on longer: through forced loans up to a share of what the propertied
-        // classes can lend, and a few months of arrears (beyond that its men mutinied or went home).
-        bool longWar = false;
-        foreach (var w in WarsOf(c.Id)) if (State.Day - w.StartDay > 365 * D.AiLongWarYears) { longWar = true; break; }
+        // At war, only once the money has run out: the crown holds on through forced loans up to a share of what the
+        // propertied classes can lend and a few months of arrears (beyond that its men mutinied or went home), or until
+        // it has no prudent credit left, runs a deficit and has begun to force loans.
         double forced = DebtOf(c.Id, LenderKind.Forced);
-        bool squeezed = longWar ? forced > D.AiWarForcedShare * Math.Max(D.MinLoan, c.Finance.ForcedCapacity) : forced > 0;
-        bool unpaid = longWar ? c.Finance.MonthsUnpaid > D.AiWarArrearsMonths : TroopsUnpaid(c.Id);
+        bool squeezed = forced > D.AiWarForcedShare * Math.Max(D.MinLoan, c.Finance.ForcedCapacity);
+        bool unpaid = c.Finance.MonthsUnpaid > D.AiWarArrearsMonths;
         bool broke = squeezed || unpaid ||
-                     (AiCredit(c) <= D.MinLoan && c.LastIncome < c.LastExpenses && c.Treasury < c.LastExpenses && (!longWar || forced > 0));
+                     (AiCredit(c) <= D.MinLoan && c.LastIncome < c.LastExpenses && c.Treasury < c.LastExpenses && forced > 0);
         // Broke: pay off men down to what the revenue can keep.
         return broke;
     }

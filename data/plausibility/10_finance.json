@@ -43,7 +43,7 @@
       "target": null, "min": null, "max": null, "confidence": "low",
       "source": "research: early_modern_state_and_war: arrears were normal in long wars (Army of Flanders, 45 mutinies 1572–1607)" },
     { "id": "finance.pay_arrears_long_war", "group": "Finance", "unit": "share",
-      "description": "Crown-months in a war of more than ai_long_war_years (2) with the army's pay in arrears",
+      "description": "Crown-months in a war of more than two years with the army's pay in arrears",
       "target": null, "min": null, "max": null, "confidence": "low",
       "source": "research: early_modern_state_and_war: arrears were normal in long wars" },
     { "id": "finance.household_arrears_share", "group": "Finance", "unit": "share",
