@@ -59,6 +59,7 @@ public class WealthLordsTests
         Assert.Null(off.State.Money!.Ledger!.Plate);
         Assert.Empty(off.State.Money!.Wealth!.LordStandard);
         Assert.Empty(off.State.Money!.Wealth!.LordFlows);
+        Assert.Empty(off.State.Money!.Wealth!.LordNetLast);
     }
 
     [Fact]

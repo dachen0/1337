@@ -21,6 +21,12 @@ public partial class Simulation
     double EstateHousehold(Lord l, double income, double household, double retinue, double upkeep, double m)
     {
         var w = WS;
+        // What the lordship kept since its last reckoning (its kind sold, arrears and gifts since included), counted.
+        w.LordNetLast = GrowTo(w.LordNetLast, State.Realm.Lords.Count);
+        w.LordHead = GrowTo(w.LordHead, State.Realm.Lords.Count);
+        double net = LordNet(l);
+        if (w.LordHead[l.Id] != 0) Flow(LordFlow.Saved, net - w.LordNetLast[l.Id]); // seen at an earlier reckoning
+        w.LordNetLast[l.Id] = net;
         w.LordStandard = GrowTo(w.LordStandard, State.Realm.Lords.Count);
         ref double s = ref w.LordStandard[l.Id];
         if (s <= 0) s = household; // first reckoning: the household it kept before
@@ -125,7 +131,8 @@ public static class LordFlow
 {
     /// <summary>
     /// Income to Goldsmith are the half-years' reckonings (what the steward planned; a payment the chest could not meet is
-    /// owed). Saved is what the half-year left in coin and plate less debts (realised); Forgiven the debts written off
+    /// owed). Saved is the change in coin and plate less debts from one reckoning to the next (realised: the kind sold, arrears,
+    /// gifts and plunder between included; a lordship's last chest when it ends is not); Forgiven the debts written off
     /// past six months' income (MoneyLedgerBooks.LordDebtFloor), spent and never paid.
     /// </summary>
     public const int Income = 0, Household = 1, Retinue = 2, Upkeep = 3, Alms = 4, Show = 5, PlateMade = 6, PlateMelted = 7,

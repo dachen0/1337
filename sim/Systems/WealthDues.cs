@@ -326,8 +326,7 @@ public sealed partial class Simulation
     void LordHalfYearBands(Lord l, double income, double household, double retinue, double upkeep, double m)
     {
         var lord = Holder.Lord(l.Id);
-        double net0 = 0;
-        if (EstateOn) { household = EstateHousehold(l, income, household, retinue, upkeep, m); net0 = LordNet(l); } // living to its estate (WealthLords.cs)
+        if (EstateOn) household = EstateHousehold(l, income, household, retinue, upkeep, m); // living to its estate (WealthLords.cs)
         kindIn.Clear();
         lordDues.Clear();
         double inKind = 0, w = 0;
@@ -366,7 +365,7 @@ public sealed partial class Simulation
         PayBands(lord, seat, MoneyCause.LordRetinue, ret - gentry, 2, -1, home);
         Pay(lord, home, MoneyCause.LordUpkeep, upkeep * m * (seatCoinless ? 1 - eatShare : 1));
         if (income < 0) Pay(lord, home, MoneyCause.LordHousehold, -income * m);
-        if (EstateOn) { EstateAfter(l, income, household, retinue, upkeep, m, seat, home); Flow(LordFlow.Saved, LordNet(l) - net0); } // alms, bequests, show and plate (WealthLords.cs)
+        if (EstateOn) EstateAfter(l, income, household, retinue, upkeep, m, seat, home); // alms, bequests, show and plate (WealthLords.cs)
     }
 
     /// <summary>Pays one or two bands of a province by their numbers (to the market if they have no people).</summary>

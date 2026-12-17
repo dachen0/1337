@@ -44,6 +44,8 @@ public sealed class WealthState
     public int[] LordHead = Array.Empty<int>();
     /// <summary>World totals since the opening of the lords' half-years, by <c>LordFlow</c> (gold at 1337 prices).</summary>
     public double[] LordFlows = Array.Empty<double>();
+    /// <summary>[lord]: its coin and plate less debts at its last reckoning (LordFlow.Saved).</summary>
+    public double[] LordNetLast = Array.Empty<double>();
 }
 
 /// <summary>A village loan: what a band owes another band of the same province (gold at 1337 prices).</summary>

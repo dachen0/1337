@@ -1245,5 +1245,31 @@ from one band's slot to the creditor's (a band, a lord's barn at its seat, a cro
 with it between provinces, counted as a loan repaid; what the band lacks stays with the caller's claim. Production
 does not call it yet (§14 P1b of its design: `SeedAdvance` gains its debtor and creditor bands in W2).
 
+**Results** (generated world, seeds 1-4, 100 years, December 2026, main 56b988e merged; plausibility means; W1 is
+the bands with `lords_estate_off`):
+
+| | money v1 | ledger alone | W1 | W1 + estate |
+|---|---|---|---|---|
+| silver price level at the end (0.7-1.2) | 0.78 | 0.51 | 0.36 | 0.70 |
+| coin in circulation over the century | ×1.17 | ×0.64 | ×0.56 | ×0.92 |
+| what trade needs (κ μ output) | ×1.25 | ×1.33 | ×1.46 | ×1.16 |
+| lords' chests, share of the metal | - | 0.79 at the end (seed 1) | 0.80 | 0.24 |
+| plate, share of the metal | - | - | 0 | 0.22 (0.38 at the end, seed 1) |
+| lords' income spent, planned (realised below) | - | - | - | 1.08 |
+| rows out of range (of 362) | 71 | 74 | 77 | 75 |
+
+- *The hoard.* The lords' chests fall from 80% of the metal to 24%; with plate the lords still hold 46% on the
+  century's mean and 55% at its end (seed 1): plate is never melted but in need (0.2% of income), so it gathers.
+- *The price fall.* Of W1's fall below money v1 (0.78 → 0.36), the estate takes back 0.34 and leaves 0.08. What is
+  left: the coin in circulation falls 8% while what trade needs rises 16%. The drain to the East doubles with the coin
+  back in the markets: seed 1 sends 70k beyond the map in the century (0.47% of the opening stock a year, 57% of what
+  the mines struck), against 29k with the ledger alone (0.20%, 19%); wear takes 23k against 13k.
+- *Planned against paid.* The half-years plan household 81.5%, retinue 20.9%, alms 2.0%, show 3.0%, plate 2.7% of
+  income: more than the income, met by the slow fall of the standard (debts), the plate melted and the kind sold
+  between reckonings; the realised share is the change in coin, plate and debts from one reckoning to the next.
+- *Moved by it:* the landowners' share of output falls back from 0.13 to 0.11 (the lords buy less land from indebted
+  peasants: 67 sales against 468), industry's share rises (show and the goldsmiths pay the masters), output per head
+  £1.25 a head a year against £1.31 (both above the range).
+
 **Also fixed.** Review 3's finding 5: the ledger opens no chest for a realm or lordship that ended before it opened.
 A secession through the rising machinery passes the rebels' chests to the rebel crown, the books closed (test).
