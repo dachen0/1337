@@ -598,7 +598,7 @@ without the East, 200 years seed 1; generated 400 years seeds 1 and 5).
 | Return interval in a province, median (research 10-12 y in the 14th c., 30+ in the 17th) | 24-27 y (generated 5) | 9-12 y at every century (generated); 8 y (Earth) |
 | Share not immune at a later outbreak (research 10-35%) | 76-91% | 66-75% |
 | Long-run plague deaths per 1,000 a year (target about 2.5), by century on 1357 | 14.6, 7.2, 7.0, 6.4 (gen 5) | 7.8, 8.7, 8.1, 8.3 (gen 5); 8.2, 8.6, 8.0, 8.1 (gen 1); 7.4, 7.5 (Earth) |
-| Population ratio at 1737 to 1337, generated 5 | 0.34 | 0.25 |
+| Population ratio at 1737 to 1337, generated 5 | 0.33 | 0.23 |
 
 **What improved.** The pandemic now crosses the globe: the roads and ships arrive at a town, which passes its own gate, where
 the whole province's refused. The first wave's toll is where the research has it (about 39% of the people, the town struck
