@@ -206,12 +206,15 @@ public sealed partial class Simulation
 
 
 
-    /// <summary>Grip a given holder (-1 the crown) would have at a given distance (used for "what if granted" previews).</summary>
-    double Grip(int p, int holder, double days, int seat, Breakdown? b)
+    /// <summary>Grip a given holder (-1 the crown) would have at a given distance (used for "what if granted" previews).
+    /// With <paramref name="asOwner"/>: as if that realm owned and held the province in peace (a cession's forecast,
+    /// Counsel.cs); with <paramref name="privileges"/>: the lord's privileges then, instead of its present ones.</summary>
+    double Grip(int p, int holder, double days, int seat, Breakdown? b, int asOwner = -1, IReadOnlyList<string>? privileges = null)
     {
         var ps = State.Provinces[p];
-        if (ps.Owner < 0) { b?.Note("No owner"); return 0; }
-        if (ps.Controller != ps.Owner) { b?.Note("Occupied: the holder collects nothing here"); return 0; }
+        int owner = asOwner >= 0 ? asOwner : ps.Owner;
+        if (owner < 0) { b?.Note("No owner"); return 0; }
+        if (asOwner < 0 && ps.Controller != ps.Owner) { b?.Note("Occupied: the holder collects nothing here"); return 0; }
         var r = RR;
         double g = GripFromDays(days);
         b?.Base(seat == p ? $"Seat of the {(holder >= 0 ? "lord" : "crown")} ({Breakdown.Num(days, 0)} days)"
@@ -228,9 +231,9 @@ public sealed partial class Simulation
         {
             var lord = State.Realm.Lords[holder];
             var house = HouseById(lord.House);
-            culture = house?.Culture ?? State.Countries[ps.Owner].PrimaryCulture;
-            religion = house?.Religion ?? State.Countries[ps.Owner].Religion;
-            foreach (var pid in lord.Privileges)
+            culture = house?.Culture ?? State.Countries[owner].PrimaryCulture;
+            religion = house?.Religion ?? State.Countries[owner].Religion;
+            foreach (var pid in privileges ?? lord.Privileges)
                 if (Data.Privileges.TryGet(pid, out var pr) && pr.Grip != 0)
                 {
                     mod += pr.Grip;
@@ -239,10 +242,10 @@ public sealed partial class Simulation
         }
         else
         {
-            var country = State.Countries[ps.Owner];
+            var country = State.Countries[owner];
             culture = country.PrimaryCulture;
             religion = country.Religion;
-            var gov = Governor(ps.Owner);
+            var gov = Governor(owner);
             if (gov != null && r.GripGovernancePerPoint != 0)
             {
                 double points = AbilityPoints(gov, AbilityUse.Grip); // the one read (Institutions.cs, PLAN §5.12)
@@ -267,7 +270,7 @@ public sealed partial class Simulation
             if (fc != 0) { mod += fc; b?.Pct($"People of another culture ({Breakdown.Num(100 * foreignCulture / total, 0)}%)", fc); }
             if (fr != 0) { mod += fr; b?.Pct($"People of another religion ({Breakdown.Num(100 * foreignReligion / total, 0)}%)", fr); }
         }
-        if (ps.SiegeBy >= 0 && r.GripSiege != 0) { mod += r.GripSiege; b?.Pct("Under siege", r.GripSiege); }
+        if (asOwner < 0 && ps.SiegeBy >= 0 && r.GripSiege != 0) { mod += r.GripSiege; b?.Pct("Under siege", r.GripSiege); }
         return Math.Clamp(g * (1 + mod), 0, 1);
     }
 

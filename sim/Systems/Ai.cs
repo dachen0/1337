@@ -140,11 +140,19 @@ public sealed partial class Ai
             if (option.Refusal != null) continue;
             double score = option.Score * (overSea ? D.AiSeaWarFactor : 1);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
+            s.Prospects?.Scored(c.Id, n, score); // the shadow log of conquest prospects (Prospect.cs)
         }
         if (best >= 0) s.Execute(new DeclareWarCmd(c.Id, best, bestAim, bestProvinces));
     }
 
     (WarAimKind, int[]) ChooseAim(Country c, int n)
+    {
+        var chosen = ChooseAimFor(c, n);
+        s.Prospects?.Considered(c.Id, n, chosen.Item1, chosen.Item2); // the shadow log of conquest prospects (Prospect.cs)
+        return chosen;
+    }
+
+    (WarAimKind, int[]) ChooseAimFor(Country c, int n)
     {
         var claimed = s.ClaimableProvinces(c.Id, n);
         if (claimed.Count > 0 && claimed.Count == s.ProvincesOf(n).Count && claimed.Count <= D.MaxAimProvinces)
@@ -265,7 +273,7 @@ public sealed partial class Ai
         }
         IEnumerable<int> wanted = attacker
             ? w.AimProvinces.Where(p => St.Provinces[p].Owner == enemy)
-            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Cultural
+            : s.ProvincesOf(enemy).Where(p => s.ClaimOn(c.Id, p) is ClaimKind.Lost or ClaimKind.Recorded or ClaimKind.Cultural
                                               && Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id));
         var candidates = wanted
             .OrderByDescending(p => Simulation.SideOf(w, St.Provinces[p].Controller) == Simulation.SideOf(w, c.Id))

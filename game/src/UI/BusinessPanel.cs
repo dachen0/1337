@@ -14,8 +14,9 @@ public partial class BusinessPanel : PanelContainer
 {
     public enum Tab { Inbox, History, Delegation }
 
-    const int Width = 440;
-    const int TextWidth = 392;
+    // Wide enough for two named opinions side by side (Widgets.Opinions): a council's members on one question.
+    internal const int Width = 500;
+    const int TextWidth = 452;
 
     Tab tab;
     int item = -1;
@@ -190,7 +191,7 @@ public partial class BusinessPanel : PanelContainer
             links.AddChild(Ui.Btn("The war", () => Dialogs.OpenPeace(w.Id), $"The {w.Name}: war score, sides and our own peace terms"));
         int prov = kind.Province(sim, it);
         if (prov >= 0) links.AddChild(Ui.Btn("Show on map", () => ChronicleUi.JumpToProvince(prov)));
-        if (ac >= 0 && ac != pc) links.AddChild(Ui.Btn(sim.CountryName(ac), () => main.Hud.Diplomacy.Show(ac), "Their court: opinions, alliances, truces"));
+        if (ac >= 0 && ac != pc) links.AddChild(Ui.Btn(sim.CountryName(ac), () => main.Hud.Country.Show(ac), "Their court: opinions, alliances, truces"));
         if (links.GetChildCount() > 0) body.AddChild(links);
 
         Section("Their reasons");
@@ -199,10 +200,14 @@ public partial class BusinessPanel : PanelContainer
         Section("Our council's view");
         var view = new Breakdown();
         double interest = sim.BusinessInterest(it, view);
-        Lines(view.Lines);
         string yes = sim.OptionLabel(it, kind.Yes);
-        body.AddChild(Ui.Text(interest >= 0 ? $"On balance: {LowerFirst(yes)} ({Ui.Signed(interest, 0)})" : $"On balance: against ({Ui.Signed(interest, 0)})",
-            13, interest >= 0 ? Ui.Good : Ui.Bad, "The terms the realm's own judgement weighs: what an AI ruler of this realm would decide by"));
+        // One opinion now; councillors' separate opinions go side by side in the same widget (one Opinion each).
+        body.AddChild(Widgets.Opinions(new[]
+        {
+            new Widgets.Opinion("", interest >= 0 ? $"On balance: {LowerFirst(yes)} ({Ui.Signed(interest, 0)})" : $"On balance: against ({Ui.Signed(interest, 0)})",
+                interest >= 0 ? Ui.Good : Ui.Bad, view.Lines, "The terms the realm's own judgement weighs: what an AI ruler of this realm would decide by"),
+        }, TextWidth));
+        CounselUi.AddTo(body, sim, it, TextWidth); // a peace offer: the treasurer's and the chancellor's opinions (shadow advice)
 
         Section("Answers");
         for (int i = 0; i < kind.Options.Count; i++) BuildOption(sim, pc, it, i);

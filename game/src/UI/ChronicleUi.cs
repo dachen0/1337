@@ -21,7 +21,11 @@ public static class ChronicleUi
     {
         get
         {
-            if (chronicle == null || !GodotObject.IsInstanceValid(chronicle)) Main.I.Hud.AddChild(chronicle = new ChroniclePanel());
+            if (chronicle == null || !GodotObject.IsInstanceValid(chronicle))
+            {
+                Main.I.Hud.AddChild(chronicle = new ChroniclePanel());
+                UiRegistry.I.FindPanel("chronicle")!.Node = chronicle;
+            }
             return chronicle;
         }
     }
@@ -30,7 +34,11 @@ public static class ChronicleUi
     {
         get
         {
-            if (ledger == null || !GodotObject.IsInstanceValid(ledger)) Main.I.Hud.AddChild(ledger = new LedgerPanel());
+            if (ledger == null || !GodotObject.IsInstanceValid(ledger))
+            {
+                Main.I.Hud.AddChild(ledger = new LedgerPanel());
+                UiRegistry.I.FindPanel("ledger")!.Node = ledger;
+            }
             return ledger;
         }
     }
@@ -40,16 +48,16 @@ public static class ChronicleUi
     {
         r.Panel(new PanelSpec
         {
-            Id = "chronicle", Title = "Chronicle", Dock = Dock.Right, Order = 60, PlayerOnly = false,
-            Open = how => { if (LedgerOpen) ledger!.Visible = false; Chronicle.Open(how); },
+            Id = "chronicle", Title = "Chronicle", Dock = Dock.Right, Order = 60, Width = 700, PlayerOnly = false,
+            Open = how => Chronicle.Open(how),
             IsOpen = () => ChronicleOpen, Close = () => chronicle!.Visible = false, Toggle = ToggleChronicle,
             Key = Key.C, Flag = "chronicle", Button = TopBarSlot.Right, ButtonText = "Chronicle",
             Tip = "The annals of your realm and of the world, and every recorded happening. (C)",
         });
         r.Panel(new PanelSpec
         {
-            Id = "ledger", Title = "Ledger", Dock = Dock.Screen, Order = 61, PlayerOnly = false,
-            Open = how => { if (ChronicleOpen) chronicle!.Visible = false; Ledger.Open(how); },
+            Id = "ledger", Title = "Ledger", Dock = Dock.Right, Order = 61, Width = 0, PlayerOnly = false,
+            Open = how => Ledger.Open(how),
             IsOpen = () => LedgerOpen, Close = () => ledger!.Visible = false, Toggle = ToggleLedger,
             Key = Key.L, Flag = "ledger", Button = TopBarSlot.Right, ButtonText = "Ledger",
             Tip = "The yearly figures of every realm, as charts and tables. (L)",
@@ -59,14 +67,12 @@ public static class ChronicleUi
     public static void ToggleChronicle()
     {
         if (ChronicleOpen) { chronicle!.Visible = false; return; }
-        if (LedgerOpen) ledger!.Visible = false;
         Chronicle.Open();
     }
 
     public static void ToggleLedger()
     {
         if (LedgerOpen) { ledger!.Visible = false; return; }
-        if (ChronicleOpen) chronicle!.Visible = false;
         Ledger.Open();
     }
 
@@ -88,10 +94,9 @@ public static class ChronicleUi
         main.SelectProvince(p);
         var mp = main.Sim.Map.Provinces[p];
         var view = main.GetViewport().GetVisibleRect().Size;
+        // The docks after the selection: the province panel on the left, whatever is docked on the right.
         float left = main.Hud.Province.Visible ? main.Hud.Province.GetGlobalRect().End.X : 0;
-        float right = view.X;
-        if (ChronicleOpen) right = chronicle!.GetGlobalRect().Position.X;
-        else if (main.Hud.Characters.Visible) right = main.Hud.Characters.GetGlobalRect().Position.X;
+        float right = main.Hud.Docks.Occupant(Dock.Right)?.Node is { Visible: true } rn ? rn.GetGlobalRect().Position.X : view.X;
         if (right - left < 160) { left = 0; right = view.X; }
         float shift = (view.X / 2 - (left + right) / 2) / main.Camera.Zoom.X;
         main.Camera.FocusOn(new Vector2(mp.CenterX + shift, mp.CenterY));
@@ -167,27 +172,6 @@ public static class ChronicleUi
         t.SetColor("font_disabled_color", "PopupMenu", Ui.Dim);
         t.SetColor("font_separator_color", "PopupMenu", Ui.Dim);
 
-        // A list entry: a flat button that lights when chosen.
-        t.SetTypeVariation("ListButton", "Button");
-        t.SetStylebox("normal", "ListButton", Ui.Box(new Color(0, 0, 0, 0), new Color(0, 0, 0, 0), 0, 3, 8, 3));
-        t.SetStylebox("hover", "ListButton", Ui.Box(new Color(1, 1, 1, 0.06f), new Color(0, 0, 0, 0), 0, 3, 8, 3));
-        t.SetStylebox("pressed", "ListButton", Ui.Box(new Color(0.42f, 0.33f, 0.20f, 0.55f), new Color(0, 0, 0, 0), 0, 3, 8, 3));
-        t.SetStylebox("hover_pressed", "ListButton", Ui.Box(new Color(0.42f, 0.33f, 0.20f, 0.7f), new Color(0, 0, 0, 0), 0, 3, 8, 3));
-        t.SetColor("font_color", "ListButton", Ui.TextColor);
-        t.SetColor("font_pressed_color", "ListButton", Ui.Gold);
-        t.SetColor("font_hover_pressed_color", "ListButton", Ui.Gold);
-
-        // A tab: a button joined to the panel below by its gold underline when chosen.
-        t.SetTypeVariation("TabButton", "Button");
-        t.SetStylebox("normal", "TabButton", Underline(new Color(0, 0, 0, 0), new Color(0, 0, 0, 0)));
-        t.SetStylebox("hover", "TabButton", Underline(new Color(1, 1, 1, 0.05f), new Color(Ui.Gold, 0.35f)));
-        t.SetStylebox("pressed", "TabButton", Underline(new Color(0, 0, 0, 0), Ui.Gold));
-        t.SetStylebox("hover_pressed", "TabButton", Underline(new Color(1, 1, 1, 0.05f), Ui.Gold));
-        t.SetColor("font_color", "TabButton", Ui.Dim);
-        t.SetColor("font_pressed_color", "TabButton", Ui.Gold);
-        t.SetColor("font_hover_pressed_color", "TabButton", Ui.Gold);
-        t.SetFontSize("font_size", "TabButton", 15);
-
         t.SetStylebox("panel", "Tree", Ui.Box(new Color(0.08f, 0.07f, 0.06f, 0.6f), new Color(Ui.BorderColor, 0.5f), 1, 4, 4, 4));
         t.SetStylebox("focus", "Tree", new StyleBoxEmpty());
         t.SetStylebox("selected", "Tree", Ui.Box(new Color(0.42f, 0.33f, 0.20f, 0.6f), new Color(0, 0, 0, 0), 0, 2, 0, 0));
@@ -255,14 +239,6 @@ public static class ChronicleUi
             Dot(4, 7); Dot(5, 8); Dot(6, 9); Dot(7, 8); Dot(8, 7); Dot(9, 6); Dot(10, 5); Dot(11, 4);
         }
         return ImageTexture.CreateFromImage(img);
-    }
-
-    static StyleBoxFlat Underline(Color bg, Color line)
-    {
-        var s = Ui.Box(bg, line, 0, 0, 10, 4);
-        s.BorderWidthBottom = 2;
-        s.CornerRadiusTopLeft = s.CornerRadiusTopRight = 3;
-        return s;
     }
 
     /// <summary>A tab-like toggle in a group.</summary>

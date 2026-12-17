@@ -18,16 +18,21 @@ public static class GeoUi
             Id = "Climate", Label = "Climate", Group = MapGroups.Land, Order = 120,
             Tip = "Climate of each province: from tropical rainforest and desert to oceanic, continental and tundra (map/geography.json).",
             Color = (x, p) => ClimateColor(x.Sim, p),
+            Legend = x => x.Sim.Map.Geography == null ? null
+                : LegendSpec.Keys("Climate", Enumerable.Range(0, Climates.Names.Length).Where(i => Climates.Ids[i] != "sea")
+                    .Select(i => (Ui.Rgb(Climates.Colors[i]), Climates.Names[i])).ToArray()),
         });
         r.MapMode(new MapModeSpec
         {
             Id = "Rainfall", Label = "Rainfall", Group = MapGroups.Land, Order = 130,
             Tip = "Rain a year: ochre is parched (under 200 mm), green moist, blue very wet (over 2000 mm).",
             Color = (x, p) => RainColor(x.Sim, p),
+            Legend = x => x.Sim.Map.Geography == null ? null
+                : LegendSpec.Scale("Rain a year", Rain, "100 mm or less", "3000 mm or more", "On a log scale; 550 mm halfway."),
         });
         r.Section(new SectionSpec
         {
-            Id = "geography", Tab = Tabs.Land, Order = 110, Separator = false,
+            Id = "geography", Tab = Tabs.Food, Order = 110, Separator = false,
             Build = (body, x) => AddProvinceRows(body, x.Sim, x.Id),
         });
     }
@@ -46,7 +51,12 @@ public static class GeoUi
     {
         var g = s.Geo(p);
         if (g == null) return NoData;
-        float t = (float)Math.Clamp(Math.Log(Math.Max(50, g.Rain) / 100.0) / Math.Log(30), 0, 1); // 100 mm .. 3000 mm
+        return Rain(Math.Clamp(Math.Log(Math.Max(50, g.Rain) / 100.0) / Math.Log(30), 0, 1)); // 100 mm .. 3000 mm
+    }
+
+    static Color Rain(double v)
+    {
+        float t = (float)v;
         Color[] stops = { new(0.86f, 0.72f, 0.45f), new(0.85f, 0.83f, 0.52f), new(0.55f, 0.75f, 0.42f), new(0.30f, 0.62f, 0.45f), new(0.25f, 0.45f, 0.70f) };
         float f = t * (stops.Length - 1);
         int i = Math.Min(stops.Length - 2, (int)f);

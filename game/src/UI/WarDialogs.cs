@@ -250,6 +250,7 @@ public static class WarDialogs
         ClaimKind.Lost => "lost to them",
         ClaimKind.Cultural => "our people",
         ClaimKind.Dynastic => "dynastic",
+        ClaimKind.Recorded => "standing claim",
         _ => k.ToString(),
     };
 
@@ -304,7 +305,15 @@ public static class WarDialogs
             costLabel.MouseFilter = Control.MouseFilterEnum.Pass;
             var wb = new Breakdown();
             double will = sim.Willingness(to, war, wb);
-            if (why != null) { verdict.Text = why; verdict.AddThemeColorOverride("font_color", Ui.Bad); }
+            bool nothing = t.IsWhite;
+            if (nothing)
+            {
+                // Empty terms are a white peace: say so, rather than "they accept up to 0%".
+                verdict.Text = demand ? "Choose what to ask for: provinces on the map, gold, tribute or homage. Or offer a white peace."
+                                      : "Choose what to give: provinces on the map, gold, tribute or homage. Or offer a white peace.";
+                verdict.AddThemeColorOverride("font_color", Ui.Dim);
+            }
+            else if (why != null) { verdict.Text = why; verdict.AddThemeColorOverride("font_color", Ui.Bad); }
             else if (sim.IsPlayer(to)) { verdict.Text = "They will decide."; verdict.AddThemeColorOverride("font_color", Ui.TextColor); }
             else
             {
@@ -313,7 +322,7 @@ public static class WarDialogs
             }
             verdict.TooltipText = wb.Format($"{sim.CountryName(to)}'s willingness to make peace", will, 0);
             verdict.MouseFilter = Control.MouseFilterEnum.Pass;
-            sendBtn.Disabled = why != null;
+            sendBtn.Disabled = why != null || nothing;
             var wsb = new Breakdown();
             double ws = sim.WarScore(war, player, wsb);
             wsLabel.Text = $"War score {Ui.Signed(ws, 0)}%";
@@ -436,7 +445,7 @@ public static class WarDialogs
             Ui.Header($"{sim.CountryName(o.From)} proposes {(separate ? "a separate peace" : "peace")}"),
             Ui.Text(war.Name + (separate ? $": only {sim.CountryName(Simulation.IsLeader(war, o.From) ? o.To : o.From)} leaves the war." : "."), 13, Ui.Dim, null, 460),
             Ui.Text($"Terms: {what}", 14, weGain || what.StartsWith("a white") ? Ui.Good : Ui.Bad, null, 460),
-            Ui.Text($"Current war score: {Ui.Signed(ws, 0)}% in our favour.", 13, Ui.Dim),
+            Ui.Text($"War score: {Ui.Signed(ws, 0)}%" + (Math.Round(ws) > 0 ? ", in our favour." : Math.Round(ws) < 0 ? ", in theirs." : ", even."), 13, Ui.Dim),
             Ui.Row(8, Ui.Spacer(),
                 Ui.Btn("Accept", () => { Hud.CloseModal(); main.Do(new RespondPeaceCmd(player, o.Id, true)); }),
                 Ui.Btn("Refuse", () => { Hud.CloseModal(); main.Do(new RespondPeaceCmd(player, o.Id, false)); }))));
