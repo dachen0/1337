@@ -370,3 +370,27 @@ Found by the whole-Earth map agent (`agent/earth2`) and left for the accessors i
 
 Neither is fixed on this branch, because neither can be fixed without either a new accessor or changing the two
 existing worlds, and the rule for this round is that they stay bit-identical with the switches off.
+
+### The whole Earth: no elsewhere (docs/design/earth.md "Extent")
+
+When the map is the whole Earth there is no off-map for a disease to come from, and round two needs almost nothing
+new for that, because its sources are already places:
+
+- **Where it comes from** is `arrival_regions` in the disease's data: on Earth, the Lower Volga and Yaik, the steppe
+  north of the Caspian, the Syr Darya and the Aral, the Semirechye edge — the chain the research gives out of
+  central Asia, each a point and a radius **on the map**. Stage 3's flares land there and travel by the same trade
+  the rest of the model uses. Nothing reads the map's edge on Earth.
+- On the **generated test world** there are no coordinates, so the source stays `edge_ports` — that world's
+  explicitly declared edge, which is what the rule allows for a test world.
+- **Which places it is in now** is already state: `DiseaseState.Reached` and `LastStart` per province, and stage 3's
+  local foci are read from them.
+- **Which peoples have never met it** is the one thing round two does *not* carry: immunity is per province, so a
+  people that moves carries it (through `MoveImmunity`) but a people that has never been near the disease is not
+  marked as such. When that matters — contact across oceans, where the whole point is that one side had never met
+  the other's diseases — it wants a per-people naivety, and the natural shape is the same cohort rule with the
+  people, not the province, as the pool. That belongs with whoever owns peoples.
+
+A caution for whoever adds the rest of Asia: stage 3's `focus_flare_per_year` is **one rate for the whole map**,
+taken from Schmid's count of introductions into *Europe's* harbours. On a map that includes the foci themselves,
+the flare is no longer an arrival from outside but an outbreak at home, and the rate belongs to the focus, not to
+the map. The data shape (a rate per region) already allows that; the number does not yet mean it.
