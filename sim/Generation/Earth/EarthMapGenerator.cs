@@ -44,6 +44,12 @@ public sealed class EarthMapOptions
     /// Places of one population region within IslandLinkKm of each other are one group.</summary>
     public bool IslandProvinces;
     public double IslandRadiusPx = 2.5, IslandLinkKm = 300;
+    /// <summary>A polity or population region whose places win no province (outweighed wherever they lie: the Samoan
+    /// titles on Upolu, the Mexica in the basin's lake towns, the Wahgi) cuts the province where its places weigh most:
+    /// each pixel goes to its nearest place, the claimant's or the others', if both parts keep a sixteenth of the smallest
+    /// province's area, which is about an island's footprint (world.json earthgen "split_shared_provinces"; the globe).
+    /// </summary>
+    public bool SplitSharedProvinces;
 }
 
 /// <summary>Per-province facts the history assembly and the geography layers need, written to map/earth_provinces.json.</summary>
@@ -459,6 +465,39 @@ public static class EarthMapGenerator
         {
             var enclaveLabels = enclaves.Select(e => e.Province).ToHashSet();
             CarveIslands(label, cls, isLand, land, comp, cSize, W, H, ref nextLabel, gz, inputs.Islands, grid, o, islandSeed, rowKm2, enclaveLabels, res.Notes, islands);
+            // A place whose own pixel is now an island's stands there, not on the shore it was snapped to (Tenochtitlan),
+            // and a place that stood on no land now stands on its island.
+            var islandLabels = islands.Where(x => x.Carved).Select(x => x.Province).ToHashSet();
+            int IslandPixel(GzPlace pl)
+            {
+                var (fx, fy) = grid.ToPx(pl.Lon, pl.Lat);
+                int x = (int)Math.Floor(fx), y = (int)Math.Floor(fy);
+                if (x < 0 || y < 0 || x >= W || y >= H) return -1;
+                int i = y * W + x;
+                return cls[i] == ClsLand && islandLabels.Contains(label[i]) ? i : -1;
+            }
+            var had = new HashSet<GzPlace>(ReferenceEqualityComparer.Instance);
+            for (int k = 0; k < gzPx.Count; k++)
+            {
+                had.Add(gzPx[k].Place);
+                int i = IslandPixel(gzPx[k].Place);
+                if (i >= 0) gzPx[k] = (i, gzPx[k].Place);
+            }
+            int landed = 0;
+            foreach (var pl in gz.Places)
+                if (!had.Contains(pl) && IslandPixel(pl) is int i && i >= 0)
+                {
+                    gzPx.Add((i, pl));
+                    res.Notes.Remove($"place {pl.Name} ({pl.Lat}, {pl.Lon}, src/{pl.Region}) is off the map or in the sea");
+                    landed++;
+                }
+            if (landed > 0) res.Notes.Add($"{landed} places in the sea stand on the islands drawn for them");
+        }
+        // Polities and regions whose places win no province cut the province where they weigh most.
+        if (o.SplitSharedProvinces && gzPx.Count > 0)
+        {
+            var keep = enclaves.Select(e => e.Province).Concat(islands.Select(e => e.Province)).ToHashSet();
+            SplitShared(label, cls, W, H, ref nextLabel, gzPx, grid, Px(o.MinProvinceKm2 / 16), keep, res.Notes);
         }
 
         // ------------------------------------------------------------ compact ids: land (Hilbert order), then sea
@@ -1105,6 +1144,90 @@ public static class EarthMapGenerator
     /// until it has EnclaveMinPx pixels, clipped to land and to the parent province, never more than half of it).
     /// The EnclaveMax largest by population are carved; the rest are listed.
     /// </summary>
+    /// <summary>
+    /// SplitSharedProvinces: each polity (by its places' owner) and each population region whose places win no province
+    /// by weight cuts the province where its places weigh most. The province's pixels go to the nearest of its places
+    /// (a breadth-first search inside the province from every place at once), the claimant's places against all the
+    /// others; the claimant's part becomes a province of its own if both parts keep at least minPx pixels.
+    /// </summary>
+    static void SplitShared(int[] label, byte[] cls, int W, int H, ref int nextLabel, List<(int Pixel, GzPlace Place)> places, EarthGrid grid,
+                            int minPx, HashSet<int> keep, List<string> notes)
+    {
+        int N = W * H;
+        var byLabel = new Dictionary<int, List<int>>();
+        for (int k = 0; k < places.Count; k++)
+        {
+            int px = places[k].Pixel;
+            if (cls[px] != ClsLand || places[k].Place.Uninhabited) continue;
+            int l = label[px];
+            if (!byLabel.TryGetValue(l, out var list)) byLabel[l] = list = new List<int>();
+            list.Add(k);
+        }
+        string? Winner(List<int> ks, Func<GzPlace, string?> f)
+        {
+            var w = new Dictionary<string, double>(StringComparer.Ordinal);
+            foreach (int k in ks) if (f(places[k].Place) is { Length: > 0 } v) w[v] = w.GetValueOrDefault(v) + EarthHistory.PlaceWeight(places[k].Place);
+            return w.Count == 0 ? null : w.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).First().Key;
+        }
+        var fields = new (string Kind, Func<GzPlace, string?> F)[] { ("polity", pl => pl.Owner), ("region", pl => pl.RegionId) };
+        var area = new Dictionary<int, int>();
+        foreach (int l in byLabel.Keys) area[l] = 0;
+        for (int i = 0; i < N; i++) if (area.ContainsKey(label[i])) area[label[i]]++;
+        int split = 0;
+        foreach (var (kind, f) in fields)
+        {
+            var wins = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var (l, ks) in byLabel) if (Winner(ks, f) is { } w) wins.Add(w);
+            var claimants = byLabel.Values.SelectMany(ks => ks).Select(k => f(places[k].Place)).Where(v => !string.IsNullOrEmpty(v) && !wins.Contains(v!))
+                .Distinct().OrderBy(v => v, StringComparer.Ordinal).ToList();
+            foreach (var c in claimants)
+            {
+                // The province where the claimant's places weigh most (not an enclave or island province).
+                int best = -1; double bw = 0;
+                foreach (var (l, ks) in byLabel.OrderBy(kv => kv.Key))
+                {
+                    if (keep.Contains(l)) continue;
+                    double w = ks.Where(k => f(places[k].Place) == c).Sum(k => EarthHistory.PlaceWeight(places[k].Place));
+                    if (w > bw) { bw = w; best = l; }
+                }
+                if (best < 0) continue;
+                var ks0 = byLabel[best];
+                // Nearest place inside the province: the claimant's (1) or another's (0).
+                var seen = new Dictionary<int, sbyte>();
+                var queue = new Queue<int>();
+                foreach (int k in ks0)
+                {
+                    int px = places[k].Pixel;
+                    if (seen.ContainsKey(px)) continue;
+                    seen[px] = (sbyte)(f(places[k].Place) == c ? 1 : 0);
+                    queue.Enqueue(px);
+                }
+                while (queue.Count > 0)
+                {
+                    int i = queue.Dequeue();
+                    int x = i % W, y = i / W;
+                    foreach (int j in new[] { y > 0 ? i - W : -1, y < H - 1 ? i + W : -1, x > 0 ? i - 1 : grid.Wraps ? i + W - 1 : -1, x < W - 1 ? i + 1 : grid.Wraps ? i - W + 1 : -1 })
+                    {
+                        if (j < 0 || label[j] != best || seen.ContainsKey(j)) continue;
+                        seen[j] = seen[i];
+                        queue.Enqueue(j);
+                    }
+                }
+                int mine = seen.Count(kv => kv.Value == 1), rest = area[best] - mine;
+                if (mine < minPx || rest < minPx) { notes.Add($"split: {kind} {c} wins no province; the one where its places weigh most is too small to cut ({mine} and {rest} pixels)"); continue; }
+                int nl = nextLabel++;
+                foreach (var (i, s) in seen) if (s == 1) label[i] = nl;
+                var moved = ks0.Where(k => f(places[k].Place) == c).ToList();
+                byLabel[best] = ks0.Where(k => f(places[k].Place) != c).ToList();
+                byLabel[nl] = moved;
+                area[best] = rest; area[nl] = mine;
+                split++;
+                notes.Add($"split: {kind} {c} won no province; it takes {mine} of {mine + rest} pixels of the province of {places[ks0.OrderByDescending(k => places[k].Place.Weight).First()].Place.Name}");
+            }
+        }
+        notes.Add($"shared provinces cut for polities and regions that won none: {split}");
+    }
+
     /// <summary>Modelled density of a carved island with no land of its own in the raster (a settled coast's).</summary>
     const double IslandDensity = 10;
 
@@ -1126,13 +1249,17 @@ public static class EarthMapGenerator
         int N = W * H;
         // 1. Island places.
         var pls = new List<(GzPlace Pl, int X, int Y, int Comp)>();
+        var shoreDefs = defs.Where(d => d.NearShore).ToList();
         foreach (var pl in gz.Places)
         {
             var (fx, fy) = grid.ToPx(pl.Lon, pl.Lat);
             int x = (int)Math.Floor(fx), y = (int)Math.Floor(fy);
             if (x < 0 || y < 0 || x >= W || y >= H) continue;
             // An uninhabited place, or one that gives its island's area, marks its island exactly (a rock or an atoll
-            // off a coast is not the coast).
+            // off a coast is not the coast); so does a place in the water by a near-shore entry (Tenochtitlan).
+            bool byShore = !isLand[y * W + x] && shoreDefs.Any(d => new[] { new[] { d.Lon, d.Lat } }.Concat(d.Points ?? Array.Empty<double[]>())
+                               .Any(q => q.Length >= 2 && EarthGrid.GreatCircleKm(q[0], q[1], pl.Lon, pl.Lat) <= d.RadiusKm));
+            if (byShore) { pls.Add((pl, x, y, -1)); continue; }
             int px = NearestLand(isLand, W, H, x, y, pl.Uninhabited || pl.IslandKm2 != null ? 1 : 12);
             if (px >= 0)
             {
@@ -1175,7 +1302,7 @@ public static class EarthMapGenerator
                 var (fx, fy) = grid.ToPx(q[0], q[1]);
                 int x = (int)Math.Floor(fx), y = (int)Math.Floor(fy);
                 if (x < 0 || y < 0 || x >= W || y >= H) { notes.Add($"island {def.Name}: a point ({q[1]}, {q[0]}) is off the map"); continue; }
-                int at = NearestLand(isLand, W, H, x, y, 2);
+                int at = NearestLand(isLand, W, H, x, y, def.NearShore ? 0 : 2);
                 if (at >= 0 && (cSize[comp[at]] >= islandSeed || enclaveLabels.Contains(label[at]))) { if (!defBig[d].Contains(label[at])) defBig[d].Add(label[at]); }
                 else defSmall[d].Add((x, y, at >= 0 ? comp[at] : -1));
             }
@@ -1243,6 +1370,14 @@ public static class EarthMapGenerator
                             }
                         if (!clear) continue;
                         carved[i] = unitNo; foot.Add(i);
+                    }
+            // A near-shore entry keeps its points' own pixels where the disc left none (a lake island beside the shore).
+            if (foot.Count == 0)
+                foreach (int d in u.Defs.Where(d => defs[d].NearShore))
+                    foreach (var (x, y, _) in defSmall[d])
+                    {
+                        int i = y * W + x;
+                        if (!isLand[i] && carved[i] < 0 && !foot.Contains(i)) foot.Add(i);
                     }
             foreach (int i in foot) carved[i] = unitNo;
             var places = u.Places.Select(a => pls[a].Pl).ToList();

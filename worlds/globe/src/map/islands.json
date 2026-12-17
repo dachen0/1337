@@ -49,6 +49,10 @@
     "source": "US Virgin Islands 346 km² (St Croix 214, St Thomas 81, St John 51) and British Virgin Islands 153 km² (CIA World Factbook)" },
   { "name": "The Corn Islands", "lat": 12.17, "lon": -83.04, "km2": 12.9, "radius_km": 20, "source": "Great Corn 10 km², Little Corn 2.9 km² (INIDE, Nicaragua)" },
   { "name": "Key West", "lat": 24.56, "lon": -81.78, "km2": 15.4, "radius_km": 10, "source": "15.4 km² (US Census Bureau, Key West city land area)" },
+  // Lake Texcoco (drawn from Natural Earth's historic lake outline, world.json "historic_lakes"): the Mexica's islets,
+  // a kilometre or two off the Tepanec shore. Near the shore, so the entry takes the places in the water by it.
+  { "name": "Tenochtitlan", "lat": 19.435, "lon": -99.132, "km2": 8, "radius_km": 4, "near_shore": true, "region": "mesoamerica:mes_tenochtitlan",
+    "source": "the island city covered 8 to 13.5 km² at its height in 1519 (Wikipedia, Tenochtitlan, after Smith 2008); the lower figure for the twelve-year-old town of 1337, with Tlatelolco" },
 
   // ---------------------------------------------------------------- uninhabited places of the Americas' gazetteers: their areas
   { "name": "Grand Cayman", "lat": 19.32, "lon": -81.25, "km2": 197, "inhabited": false, "radius_km": 15, "source": "197 km² (Cayman Islands Economics and Statistics Office)" },

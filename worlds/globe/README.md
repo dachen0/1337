@@ -57,17 +57,74 @@ loader knows each row's pixel size, so the map data give:
 On the regional maps each returns what its callers computed before, bit for bit (start hashes unchanged).
 Callers moved to them: `Jobs.AreaFactor`, `Climate.ProvinceKm`, `ClimateCollector`, `FrontierShadow` (border
 length and area), `Sea` (zone size, open edge), `GameData`'s mean land area, `AiSea`'s sailing months (behind
-`geo_season_by_place`, on in this world's defines), the climate's yearly step and `Settlement.LandKha`. Still
-reading pixels or the calendar, with their owners: `Harvest.cs` 228 (the weather rolled in harvest_month
-everywhere: `AgriculturalYearTurns(month)`, or per province `HarvestMonth(p)`/`SeasonAt(p, day)`), 309-310 (noise
-at pixel centres: `MapData.EastKm` and the province's latitude) and `HarvestCollector.cs` 57 (settlement);
-`Disease.cs` 101 (`MapData.AreaUnits(p) / MeanLandArea`) and 259 (`SeasonAt(p, day).Month`) (disease); `ClimateGrid` (climate: its grid does not wrap; the kernel's east-west
-distance should be taken round `EastKmSpan`), `GeographyGenerator` (geography: blur, slope, river graph and
-distance transform stop at the seam). Distances stay in units of `campaign_km_per_pixel` (1.6 km), so march
-speeds and the like keep their meaning although this map's pixels are larger.
+`geo_season_by_place`, on in this world's defines), the climate's yearly step and `Settlement.LandKha`; since 17
+December also the harvest (the weather rolled when `AgriculturalYearTurns(month)`, its noise sampled at
+`MapData.PlaneXY(p)`), disease's season line (`SeasonShiftMonths(p)`), the climate grid (its kernel and nodes wrap
+round `EastKmSpan`) and the geography generator (blur, slope, distance transform and borders cross the seam).
+`SeasonAt` turns the southern rows only where `geo_season_by_place` is on: the generated world, whose rows have
+latitudes but whose calendar is one, keeps the calendar everywhere. Still reading the hemisphere without the
+define: `SeaFleets.cs` `MonthIndex` (owner: sea) shifts any zone with a negative latitude, which the generated
+world's southern rows have. Distances stay in units of `campaign_km_per_pixel` (1.6 km), so march speeds and the
+like keep their meaning although this map's pixels are larger.
 
 The front end draws the map over three widths and keeps the camera within one (`game/src/Map/MapWrap.cs`):
 picking, labels, rivers, trade lines, fleets and army routes cross the seam.
+
+## Islands below the grain
+
+The map's grain (`land_provinces`, about one province per 7,000 km²) would leave out every island smaller than a
+few hundred km² and the people on them. With `"island_provinces": true` (earthgen map, `CarveIslands`) each such
+island or group gets a province of its own:
+
+- an island is any gazetteer place whose land (within 12 pixels) is a piece too small to seed a province, or which
+  stands on no land at all (the Pacific's atolls Natural Earth lacks); places of one population region and one
+  holder within 300 km are one group, places on one islet one group, and an entry of `src/map/islands.json` (or a
+  gazetteer folder's `islands_1337.json`, same fields) joins the places within its `radius_km` and gives the group's
+  name and true area with a source. A place may give its island's area itself (`island_km2`). `"near_shore": true`
+  marks an island beside a shore (Tenochtitlan in the historic Lake Texcoco, world.json `historic_lakes`);
+- its footprint is the islet's pixels plus a disc of 2.5 pixels (about 9 km) round each place over water that
+  touches no other land, so it can be seen and clicked and borders the sea zone it lies in (a port);
+- its area is the true one: `provinces.json` `area_km2`, which `MapLoader` puts in `TrueAreaKm2` (refused on a map
+  without a projection), so `AreaKm2`, `AreaUnits` and `MeanLandArea` read the island, not the disc;
+- uninhabited stepping stones (Bermuda, the Azores, Madeira, the Canaries' empty rocks, Cape Verde, St Helena,
+  Ascension, the Mascarenes, Kerguelen and the like, and gazetteer places with `"uninhabited": true`) are drawn the
+  same way, or recorded where the map has them already, and have nobody (`map/islands.json`; the history leaves
+  them without owner or people).
+
+What the footprint changes: distances are great circles between label points and do not move; the island gains
+a border with its sea zone (adjacency, `Coastal`), whose length `NeighborBorderKm` counts by the footprint's
+perimeter (only the sea reads island borders; `FrontierShadow` reads land borders). Readers of a province's
+pixels in the sim are the loader, the generators, the start's "has pixels" check (`GameData`) and disease's test
+of sea zones at the map's edge; `IslandProvinceTests` holds that no other system reads them. The front end draws
+and labels the footprint. Capacity reads the true area through `Jobs.AreaFactor`, whose floor
+(`area_factor_min`, 0.4 of a mean province) gives every island the same capacity: an island's own capacity (its
+sea, its trade) is a rule for the production design.
+
+As built in the trial of 17 December (all 14 gazetteers): 463 islands carved (357 inhabited, 106 uninhabited), 17
+uninhabited islands recorded where the map had them; 127 of the carved have no area yet (79 inhabited and 48
+uninhabited, all Oceania's, at 10 km² a place until its NOTES table is copied to `islands_1337.json`); the map grew
+from 18,140 to 18,480 provinces.
+
+## Assembly rules (`"globe_rules"`, `"split_shared_provinces"`)
+
+Rules the stage-1 world does not use (it would change); each prints its line in `history/report.txt` or
+`map/report.txt`:
+
+- a polity or population region whose places win no province cuts the province where they weigh most (earthgen
+  map, `SplitShared`): each pixel goes to its nearest place, the claimant's or the others', where both parts keep
+  a sixteenth of the smallest province (Upolu's Atua and Tuamasaga, the Irish lordships, the Basin of Mexico's
+  city-states, the eastern highlands of New Guinea);
+- a population region still without a province takes one where its places lie if the holder region keeps
+  another, else is counted in the provinces its places lie in ("shares"): nobody is dropped;
+- a capital lying in a province another polity's places win takes it for its polity if the other keeps a province
+  and has not its own capital there;
+- a lordship outweighed wherever its places lie (by the crown's or another lordship's places: Garðar by the
+  Greenlanders' community) takes the province where its own places weigh most, its seat's first, if the one it
+  takes from keeps a province;
+- a people ruled by petty lords (its places' `"order": "lordships"`) is a polity to each town, of the place's
+  `realm_type` (else `circle`), "The lords of <town>", instead of one tribal polity (no data carries it yet);
+- near duplicates between gazetteers keep the place of the region that defines its owner, else the earlier-landed
+  region's (`LandedAfterStageOne`), and each is printed with its coordinates and distance.
 
 ## Who lives where
 
@@ -88,8 +145,9 @@ each connected piece of its land one polity of realm type `tribal`, "The <people
 is unheld country: its provinces have no owner and keep its people, culture and religion (`history/report.txt`
 lists each, with its numbers). Nobody is dropped: the report's "People" line splits the world's total between
 gazetteer realms, tribal polities, unheld country and placeholder realms, and names the regions it could not place
-(0.4 million in 15 regions: islands below the map's grain, such as the Maldives, the Laccadives, Malta, Oki, Iki
-and parts of the Ryukyus, and regions whose land another region's places decide, such as Hoàng Giang). Ruler and polity
+(as built on 16 December 0.4 million in 15 regions: islands below the map's grain, such as the Maldives, the
+Laccadives, Malta, Oki, Iki and parts of the Ryukyus, and regions whose land another region's places decide, such as
+Hoàng Giang; with the island provinces and the assembly rules above, none). Ruler and polity
 fields nothing reads yet (`body`, `members`, `regent`, `custody`, `senior`, `titular`) are kept in
 `history/polities.json`; records against a people are kept in `history/wars.json`.
 
@@ -122,13 +180,23 @@ lands beside it.
   could water (the flood-plain and river-side share, from the heights and rivers `earthgen geography` already
   reads) and its water class (river, tank, rain); and the work's owner as a tag or lordship id.
 - `map/sea_climate.json` (`earthgen geography`): each sea zone's wind (from, strength) and current (towards,
-  knots) in January and July, and whether a monsoon reverses it. No system reads it yet. For the sea system
+  knots) in January and July, and whether a monsoon reverses it; from `src/map/seas.json` (sources in the file):
+  the wind of each month (`months`; the monsoon seas' months by hand, the turn of each monsoon included; elsewhere
+  the belts moved with the thermal equator), the currents the belts' rule gets wrong (the Mozambique Channel, the
+  East African Coastal and Madagascar currents, the Agulhas), the share of sailing closed by ice in each month
+  (`ice`: the Baltic's gulfs, the White Sea, Hudson Bay, the Greenland and Iceland drift ice, Okhotsk, the Bering
+  Sea), and each zone's named sea or ocean (`basin`). `map/harbours.json`: 71 ports of 1337 with their shelter
+  (1 an open roadstead, 2 a harbour with limits, 3 a fine natural harbour), each at its province and sea zone. No
+  system reads either yet. For the sea system
   (`Sea.cs`, `SeaFleets.cs`, owner: sea) to read it: a loader beside `SailingRoutes`; the zone's wind for the day
   (January's and July's, blended by the zone's season, `SeasonAt`); in `SailChance`/`DepartChance` the share of the
   wind that serves the course to the next zone (from the zones' positions) in place of the month table, and in a
   leg's days the current along it; a monsoon zone's crossing open only with the wind behind it. Its open-ocean
   storm flag (`Sea.cs` 108) is the map's open edge, which on this map is only the top and bottom rows: it should
   become a zone's distance from land or its area. The months by hemisphere are there already (`MonthIndex`).
+  Done 17 December: `Sea.cs`'s open-ocean flag on this map is a zone 300 km or more from any coast
+  (`open_ocean_km`, by the zones' centres through the seas) or one at the open edge; the regional maps keep the edge
+  rule.
 - Ore fields (`common/ore_fields/00_fields.json`, written by `earthgen history` from world.json `ore_fields`, in
   order): the money agent's earth file (`worlds/earth/common/ore_fields/`; its places are the stage-1 map's
   provinces, so each is placed by that province's coordinates); then `resources`, the gold and silver deposits of

@@ -80,6 +80,11 @@ public sealed class GzPlace
     /// coarse for it (the Pacific's atolls): with the position alone it makes an island province of that area, whether
     /// or not the coast data has a polygon for it (EarthMapGenerator.CarveIslands). Places of one group add up.</summary>
     [JsonPropertyName("island_km2")] public double? IslandKm2;
+    /// <summary>How a people outside every realm was ruled (17 December schema): bands, villages, chiefdoms or lordships.
+    /// "lordships" (many petty lords with tribute and no one over them) makes a polity of each town and its country,
+    /// of the place's realm_type (else "circle"), not one tribal polity (EarthHistory, globe_rules).</summary>
+    public string? Order;
+    [JsonPropertyName("realm_type")] public string? RealmType;
     [JsonIgnore] public string Region = "";
 
     /// <summary>Rank for "the main place of a province": cities over towns over castles over rural anchors, then size.</summary>
@@ -168,7 +173,7 @@ public sealed class Gazetteer
     /// <summary>Regions landed after stage 1, in the order they landed (append on merge). A tag in use keeps its holder:
     /// a polity of one of these taking a tag a stage-1 region or an earlier one holds is refused, and earthgen stops.
     /// A region not listed (one still being written) comes after every listed one.</summary>
-    public static readonly string[] LandedAfterStageOne = { "india", "seasia", "china", "africa_south", "northeast", "mesoamerica", "south_america", "north_america" };
+    public static readonly string[] LandedAfterStageOne = { "india", "seasia", "china", "africa_south", "northeast", "mesoamerica", "south_america", "north_america", "oceania" };
 
     /// <summary>Stops the build when a region's polity took a tag already held.</summary>
     public void ThrowIfRefused()
@@ -479,10 +484,17 @@ public sealed class Gazetteer
                         }
                         bool aHome = a.Owner != null && definedIn.GetValueOrDefault(a.Owner) == a.Region;
                         bool bHome = b.Owner != null && definedIn.GetValueOrDefault(b.Owner) == b.Region;
-                        int loser = aHome && !bHome ? j : i;
+                        // The place of the region that defines its owner is kept; else the earlier-landed region's (the
+                        // stage-1 regions, then the landing order: ClaimRank), else the earlier folder's.
+                        int ra = ClaimRank(a.Region), rb = ClaimRank(b.Region);
+                        int loser = aHome != bHome ? (aHome ? j : i) : ra < rb ? j : i;
                         drop[loser] = true;
                         var w = Places[loser]; var k = Places[loser == i ? j : i];
-                        Duplicates.Add($"{w.Name} (src/{w.Region}, {w.Owner}) duplicates {k.Name} (src/{k.Region}, {k.Owner}); kept src/{k.Region}'s");
+                        // Between stage-1 regions the line is as it was (the stage-1 world regenerates unchanged); with a
+                        // later region, where and why.
+                        Duplicates.Add(ra == 0 && rb == 0 ? $"{w.Name} (src/{w.Region}, {w.Owner}) duplicates {k.Name} (src/{k.Region}, {k.Owner}); kept src/{k.Region}'s"
+                            : $"{w.Name} (src/{w.Region}, {w.Owner}, {w.Lat}, {w.Lon}) duplicates {k.Name} (src/{k.Region}, {k.Owner}), {d:F1} km apart; kept src/{k.Region}'s" +
+                              (aHome != bHome ? " (it defines the owner)" : ra != rb ? " (landed first)" : " (folder order)"));
                         if (loser == i) break;
                     }
                 }

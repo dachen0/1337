@@ -35,10 +35,13 @@ public sealed class EarthSettings
     /// <summary>The gazetteer region folders this world reads (world.json earthgen "regions"); null reads every one.
     /// The stage-1 world names its four, so regions landing later leave it as it was built.</summary>
     public List<string>? Regions;
-    /// <summary>Islands below the grain get provinces (earthgen "island_provinces"; EarthMapOptions.IslandProvinces), and
-    /// a population region whose places are outvoted everywhere takes a province or shares one (earthgen
-    /// "place_every_region"; EarthHistory): the globe's rule that nobody is dropped. Off on the stage-1 map.</summary>
-    public bool IslandProvinces, PlaceEveryRegion;
+    /// <summary>Islands below the grain get provinces (earthgen "island_provinces"; EarthMapOptions.IslandProvinces);
+    /// and the globe's assembly rules (earthgen "globe_rules"; EarthHistory): a population region whose places are
+    /// outvoted everywhere takes a province or is counted in them (nobody is dropped), a capital takes its province from
+    /// a neighbour that keeps others, a lordship outweighed everywhere by the crown's places takes its seat's province,
+    /// a people ruled by petty lords ("order": "lordships") is a polity to each town, and near duplicates between
+    /// regions keep the earlier-landed region's place. Off on the stage-1 map, which they would change.</summary>
+    public bool IslandProvinces, GlobeRules, SplitSharedProvinces;
 
     public static EarthSettings Read(string worldDir)
     {
@@ -59,7 +62,8 @@ public sealed class EarthSettings
         if (e.TryGetProperty("waste_density", out v)) s.WasteDensity = v.GetDouble();
         if (e.TryGetProperty("arid_waste_density", out v)) s.AridWasteDensity = v.GetDouble();
         if (e.TryGetProperty("island_provinces", out v)) s.IslandProvinces = v.GetBoolean();
-        if (e.TryGetProperty("place_every_region", out v)) s.PlaceEveryRegion = v.GetBoolean();
+        if (e.TryGetProperty("split_shared_provinces", out v)) s.SplitSharedProvinces = v.GetBoolean();
+        if (e.TryGetProperty("globe_rules", out v)) s.GlobeRules = v.GetBoolean();
         if (e.TryGetProperty("regions", out v)) s.Regions = v.EnumerateArray().Select(x => x.GetString()!).ToList();
         if (e.TryGetProperty("ore_fields", out v))
             foreach (var f in v.EnumerateArray())
@@ -79,6 +83,9 @@ public static class EarthPipeline
         gz.ThrowIfRefused();
         log($"Gazetteer: {gz.Regions.Count} regions, {gz.Polities.Count} polities, {gz.Places.Count} places, {gz.PopRegions.Count} population regions");
         var inputs = EarthMapInputs.Load(settings.MapInputs);
+        // The gazetteers' own island records (islands_1337.json in a region folder), after the world's hand list.
+        foreach (var region in gz.Regions)
+            inputs.Islands.AddRange(EarthMapInputs.LoadIslands(Path.Combine(settings.Src, region, "islands_1337.json")));
         var res = EarthMapGenerator.Generate(b, gz, inputs, o, log);
         // Load the new map the way the game does, to place lat/lon at the engine's own label points.
         var mem = new MemoryDataSource(new LayeredDataSource(Path.Combine(root, "data"), null, world));
@@ -113,9 +120,23 @@ public static class EarthPipeline
         {
             IDataSource ds = src;
             var lakes = EarthMapGenerator.ReadInfos(ds.ReadText("map/earth_provinces.json")).Where(i => i.Lake).Select(i => i.Id).ToHashSet();
-            var zones = EarthSeaClimate.Build(map, lakes);
+            // The sea data (src/map/seas.json, §9.4): the last map input folder that has one.
+            var settings = EarthSettings.Read(world.Path);
+            SeaInputs? sea = null;
+            foreach (var dir in settings.MapInputs) sea = EarthMapInputs.LoadSeas(Path.Combine(dir, "seas.json")) ?? sea;
+            if (sea != null && sea.Check() is { Count: > 0 } bad) throw new InvalidDataException("src/map/seas.json: " + string.Join("; ", bad));
+            var zones = EarthSeaClimate.Build(map, lakes, sea);
             Write(world.Path, "map/sea_climate.json", EarthSeaClimate.Json(zones), log);
-            log($"Seas: winds and currents for {zones.Count} sea zones ({zones.Count(z => z.Monsoon)} with monsoons)");
+            log($"Seas: winds and currents for {zones.Count} sea zones ({zones.Count(z => z.Monsoon)} with monsoons)" +
+                (sea == null ? "" : $"; {zones.Count(z => z.Ice != null)} with ice in some month, {zones.Count(z => z.CurrentName != null)} with the data's currents, " +
+                                    $"{zones.Select(z => z.Basin).Distinct().Count()} seas and oceans named"));
+            if (sea != null && sea.Harbours.Count > 0)
+            {
+                var harbours = EarthSeaClimate.Harbours(map, lakes, sea);
+                Write(world.Path, "map/harbours.json", EarthSeaClimate.HarboursJson(map, harbours), log);
+                var far = harbours.Where(h => h.Km > 150).ToList();
+                log($"Seas: {harbours.Count} harbours at their provinces" + (far.Count == 0 ? "" : $"; far from a province centre: {string.Join(", ", far.Select(h => $"{h.Name} ({h.Km:F0} km)"))}"));
+            }
         }
     }
 
@@ -130,7 +151,7 @@ public static class EarthPipeline
         var ph = settings.Placeholders != null ? EarthPlaceholders.Load(settings.Placeholders) : null;
         var result = EarthHistory.Assemble(src, gz, world.StartDate.Length > 0 ? world.StartDate : "1337.1.1", log, patch, ph, settings.UndefinedOwnersUnassigned,
             Environment.GetEnvironmentVariable("EARTHGEN_PLACEHOLDER_REALM_PROVINCES") is { Length: > 0 } pr ? int.Parse(pr) : settings.PlaceholderRealmProvinces,
-            settings.PlaceEveryRegion);
+            settings.GlobeRules);
         // Generated history replaces the old files completely.
         foreach (var dir in new[] { "history", "common/cultures", "common/religions" })
         {

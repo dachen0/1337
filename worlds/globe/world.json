@@ -18,8 +18,12 @@
     // the equator), from 84 N to 57 S. See README.md for the comparison of projections.
     "grid": { "projection": "miller_cylindrical", "lon0": 10.8, "width": 10800, "lat_top": 84.0, "lat_bottom": -57.0,
               "extent": [-180.0, 180.0, -57.0, 84.0] },
-    // Geodata cache folders of this world (the Natural Earth downloads are shared with stage 1).
-    "base": "base_globe",
+    // Geodata cache folders of this world (the Natural Earth downloads are shared with stage 1). base_globe2 adds Lake
+    // Texcoco (the first base_globe, without it, stays in the cache for branches that read it).
+    "base": "base_globe2",
+    // Natural Earth's historic lake outlines drawn as water: the Aral Sea and Lake Chad as stage 1, and Lake Texcoco,
+    // whose islands held Tenochtitlan and Tlatelolco (src/map/islands.json).
+    "historic_lakes": ["Aral Sea", "Lake Chad", "Lake Texcoco"],
     "etopo": { "dir": "etopo2022_60s_globe", "box": [-180.0, 180.0, -57.5, 85.0], "source": "gtif" },
     // Peoples without states, with cited totals, for regions whose gazetteer has not landed; owner tags no landed
     // gazetteer defines (YUA before china lands) leave their land to them.
@@ -34,10 +38,15 @@
     // history step resolves coordinates to provinces and writes common/ore_fields/00_fields.json.
     "ore_fields": ["../earth/common/ore_fields/00_fields.json", "resources", "src/ore_fields_1337.json"],
     // Nobody is dropped (README.md, "Islands below the grain"): islands too small for the grain get provinces of their
-    // own (src/map/islands.json for names, true areas and the uninhabited stepping stones), and a population region
-    // outvoted wherever its places lie takes one of those provinces, or is counted in them.
+    // own (src/map/islands.json and the gazetteers' islands_1337.json for names, true areas and the uninhabited
+    // stepping stones). The globe's assembly rules (README.md, "Assembly rules"): a population region outvoted wherever
+    // its places lie takes one of those provinces or is counted in them; capitals and outweighed lordships take their
+    // provinces; a people ruled by petty lords is a polity to each town; near duplicates keep the earlier-landed place.
     "island_provinces": true,
-    "place_every_region": true,
+    // A polity or region whose places win no province cuts the province where they weigh most (Upolu's titles, the
+    // lake towns of the Mexico basin), each part to its nearest places, where both parts stay large enough.
+    "split_shared_provinces": true,
+    "globe_rules": true,
     "seed": 1337,
     "land_provinces": 15000,
     "sea_zones": 2400

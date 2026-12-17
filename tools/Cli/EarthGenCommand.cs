@@ -41,6 +41,7 @@ static class EarthGenCommand
             if (settings.WasteDensity is double wd) o.WasteDensity = wd;
             if (settings.AridWasteDensity is double ad) o.AridWasteDensity = ad;
             o.IslandProvinces = settings.IslandProvinces;
+            o.SplitSharedProvinces = settings.SplitSharedProvinces;
             EarthPipeline.BuildMap(world, root, baseDir, o, Console.WriteLine);
         }
         if (step is "history" or "all")
