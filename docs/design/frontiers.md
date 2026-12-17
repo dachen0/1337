@@ -1,6 +1,6 @@
 # Where a realm ends: lines, marches and open country (PLAN.md §5.13)
 
-Status: proposal (FR1). No rule here is implemented. Research: `docs/research/frontiers_and_borders.md`, cited as
+Status: proposal (FR1). Stage 0, the shadow, is built (see "As built: stage 0"); no rule here is implemented. Research: `docs/research/frontiers_and_borders.md`, cited as
 F1–F16 (its §6 list of findings) and R§n for its sections. Builds on the realm (grip, seats, holders), the state's
 local ledger (`state.md`: possession, revenue, justice, force, religion, market), titles (`InterRealmTie` clauses),
 orders (ties, unbound men, captives), hordes and households (raids, the payer's sums, `abatis` and `line_fort`),
@@ -612,6 +612,54 @@ under 1 ms a simulated month on Earth.
 | retreat on raid routes | places untaxable from 1546 to the end of the 17th century; raid routes marked by hamlets of one to five households (South Transdanubia) | F11 |
 | a court's ordinary reach | fades beyond about 120–300 km overland; much further by water | F13 |
 | marks on a walked line, by land use (UI only) | 0.5 per km on crests, 2.6 across farmed land, 4.75 on property lines | F16 |
+
+## As built: stage 0 (the shadow)
+
+Files: `sim/Systems/FrontierShadow.cs` (a pure `Frontier.Compute(FrontierInput, FrontierRules)` and the `Simulation`
+part that takes the snapshot, caches the result for the UI and words every number), `tools/Cli/FrontierReport.cs`
+(`frontiers [--world earth] [--edges] [--pairs] [--pair A,B] [--realm TAG]`), `game/src/UI/FrontierUi.cs` (map mode
+Realm → Presence, a bar for the channel or the frontiers' classes, and a Presence section in the province panel's
+Holders tab), `worlds/earth/src/frontier_edges_1337.json` (35 edges of 1337 with expected class, sources and
+confidence), `sim.tests/FrontierShadowTests.cs`. Review: `docs/reviews/frontier_shadow.md`. Nothing is stored and no
+rule reads it.
+
+- **Reach.** One search per (channel, realm, scope) over messenger days exactly as grip counts them, capped at grip's
+  60 days. Revenue: the crown's seats for the domain, each lord's seat for his land (equal to `GripDays`, tested).
+  Justice: the capital's court and courthouses for the whole realm, the crown's seats for the domain, each lord's seat
+  for his land. Force: the capital's household, royal castles, fortresses held and controlled (with today's implied
+  garrison pay named), lords' retinues; patrols reach 3.5 days. Market: market towns; religion: temples (none at the
+  Earth start). Ordinary: within 300 km (8.4 messenger days, Scott via F13).
+- **Classes** as §7 with these readings: ordinary revenue and justice within 300 km on both sides and at least 0.5 people
+  a km² on both sides make a customary edge; open where no channel of either side reaches; march otherwise; recorded only
+  from a record, and none exists. Edges across straits (no shared border) and beside impassable waste are not classed.
+- **Exposure** as §4's terms, each in gold of output a month within a day's march of the edge (density × border length
+  × a day's depth, so independent of the grid): two collectors, pasture, people counted (only where a homage or tribute
+  tie links the two sides), seizures (devastation), new value (0).
+- **Would a commission pay**, per stretch between two holders where both sides' courts reach: a listed record's value
+  to each side over 30 years at its borrowing rate, at 10% of protected output contested a year [estimate], against a
+  retinue of 100 horse and 350 foot for six months (33 gold a side). The break-even share is reported for every stretch.
+- **Results (1 January 1337).** Earth: 74% of frontier province pairs customary (64% of km), 26% march, none open, none
+  recorded; the generated world 77% and 23%. Against the 35 edges: the derived class agrees on 23 of 34 (customary 12 of
+  13, march 11 of 21); with "would be recorded" standing for the recorded class, 11 of 35. The "wrong if" checks: dense
+  edges are never open (holds); exposure follows people and output, not province count (holds); 4 of 11 steppe and
+  analog edges would be recorded (fails: hordes' lords count as courts, and the commission is cheap); the people-counted
+  term is not the largest on the Siberian edges (fails: no tie between the two sides, no flows, measured in output). The
+  Amur is not on the stage-1 map; the Ottoman–Iranian and Polish–Ottoman edges do not exist in 1337 and were tested
+  through analogs.
+- **What it says about this design.** (1) §7's test cannot make a march of an edge both sides collect ordinarily, so the
+  worked example's Anglo-Scottish and Castile–Granada marches need hostility (war, or only truces) or posts in the test.
+  (2) Priced at the retinue alone, a commission pays on 31% of Earth's frontier km at 10% contested and 17% at 5%, where
+  §13 wants few recorded edges in 1337: stage 4 must add what each side expects to lose in the allocation and the cheaper
+  courts (an overlord's). (3) The reach of household and horde realms' lords and of tribal realms' generated lords needs
+  `state.md`'s channels by realm type before the Horde–Rus edges come out as §10 says.
+- **Cost.** About 130 ms per computation on Earth (searches and edges), plus 69 ms once per map for border lengths:
+  fine on demand, far over §12's 1 ms a month for a monthly system. Stage 2 should take revenue from `GripDays` and
+  search only when a realm's sources change.
+- **Stage 1 (claims and ownerless land) will meet** no crash and 17 places that drop ownerless land or misread it
+  (satisfaction, the world ledger, disease deaths, neighbours across ownerless land, the battle defender, galleys' water,
+  three map modes), and the Earth pipeline's placeholder realms that fill every unowned component; the list with files
+  and lines is in the review. `LandClaim` should extend the court's `ProvinceClaim` (a basis beside its origin,
+  `RecognisedBy`, `LastPressed`, a shared id across a claim's provinces) rather than add a second record.
 
 ## 14. Open questions (with recommendations)
 
