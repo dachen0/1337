@@ -468,6 +468,28 @@ disease as data on it, a carrier's stock by part of a province that follows stor
 climate and travels with named loads; who adopted quarantine and why the model's courts do not. No fitted number
 is to be re-fitted to the dates.
 
+**The carrier as built (17 December, off; save format 17; mod `disease_carrier_on`).** A disease's data may name a
+carrier: a stock in each town and countryside that what feeds it caps, that grows and stops with the month's
+temperature of the place (Krauer and others 2021), dies of its own sickness, recovers over about a decade (Keeling
+and Gilligan 2000) and travels with named loads; people catch the sickness from the carriers of their part of a
+province and not from one another. On the globe it does what the crowd could not: the sweep takes years, not
+months, Africa south of the Sahara and South-East Asia are nearly spared, and the first wave takes a fifth of the
+world's people where it took two fifths. It is off because of what four seeds of the generated world show with it
+on: the first wave never reaches half the people and kills a quarter of those it does, 14% in all against the 35
+to 60% of the evidence; a place's wave is over in under three months; the sickness is back every three to six
+years; and seventeen measures that stood within the evidence leave it, the wages and rents after the plague among
+them. China and India are still struck as Europe is, and eight of its values have no source. Read as systems, not
+as numbers to move, this points at four things, which the next stage (under way) is to measure before it builds:
+the stock is counted for a place where the household that lives over its own grain is the unit, so a village
+meets fewer carriers than a city; spread among the carriers takes no account of how many are left, so a spent
+stock carries a new epizootic at once, where a threshold of density would give the years between returns without
+a gate; one carrier is doing the work of two routes that the literature keeps apart, a rodent stock that is slow
+and persists, and a vector that lives on people (Dean and others 2018), fast, whose numbers follow clothing worn
+day and night, cold, crowding and want, which may be the reason of climate and dress that spares hot lowlands,
+with the lungs as a third route in the cold; and a wave ends when the weather closes with the stock unspent. A
+burden of vermin on people would be one state shared by every disease that uses it, camp fever among them, and
+fed by armies, sieges and dearth, which is where war and famine would meet disease by mechanism.
+
 ### 5.5 Campaigning (sketch)
 
 Disease and desertion killed more soldiers than battle did. Each place can feed a number of men that depends on its
@@ -614,7 +636,7 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | design `settlement.md`; built after wages; climate over time building |
 | **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; first version built on `agent/money`; extended by §5.14 (one ledger, mines as the only source of coin) |
 | **How states grow** | Capacity as six things each held by someone (registers, collectors, consent, commissions, creditors, standing companies); the chain from taxpayer to treasury with each hand's share; offices sold, farmed or salaried; the war ratchet and where it fails; the nobility's stake in the state; how much the ruler weighs, by who holds each function | Without it 1737 is 1337 with larger numbers. The divergence between tax states, venal monarchies, noble republics, farmed empires and composite monarchies is the period's main political story; it must come from bargains priced at each crown's own borrowing rate, not from reforms that fire | design `state.md` |
-| **Ventures and the known world** | Who knows of what, how well and as of when (rumour, report, itinerary, chart; by region, sea zone and route; held by courts and trading communities, carried by people; learned by going, talking at shared markets, hiring pilots, buying, capturing and print; lost when not sailed or not written). Within regular contact a court's picture is as old as its couriers; beyond it news comes only when someone returns. A venture is an investment with named funders paid through the ledger, sailed leg by leg on the map's winds and currents, that brings back goods and knowledge or does not come back. Forced trade in people as flows with their dead; posts and colonies through frontiers, settlement and production | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `known_world.md` (stages KW0–KW5), `ventures.md` (revised 17 December) |
+| **Ventures and the known world** | Who knows of what, how well and as of when (rumour, report, itinerary, chart; by region, sea zone and route; held by courts and trading communities, carried by people; learned by going, talking at shared markets, hiring pilots, buying, capturing and print; lost when not sailed or not written). Within regular contact a court's picture is as old as its couriers; beyond it news comes only when someone returns. A venture is an investment with named funders paid through the ledger, sailed leg by leg on the map's winds and currents, that brings back goods and knowledge or does not come back. Forced trade in people as flows with their dead; posts and colonies through frontiers, settlement and production | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `known_world.md` (stages KW0–KW5), `ventures.md` (revised 17 December); the shadow and the stage where orders need knowledge are built, both off |
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
 | **Bureaucratic empires** | Rule by salaried, examined, rotating officials over a registered peasantry: a gentry whose cooperation collection needs, registers that go stale, fixed quotas, granaries as a duty; decay and recovery from mechanisms, never a clock; the tribute order and sea bans | the state, realm, harvests | design `bureaucracy.md` (officials as a body with oversight; clerks; the gentry as a body per region; registers and quotas that decay from visible causes; public stores; investiture on ties; sea bans); built after the state's first stage |
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
@@ -1216,6 +1238,32 @@ as a stock by kind, their products sold at their price, draught as ploughing day
 makes the price of grain (uses beyond bread, stocks carried and released, the cost of carriage), not a steeper
 curve.
 
+**Herds as built (17 December, later still; off, `production_herds`).** Ten kinds of beast by province, each with
+births and deaths, a carcass, a fleece, a hide, draught and dung. The land's carrying sets the herd and the year's
+feed, the worse of the grass's year and the winter's hay and straw, decides what is born, sold and killed. A team
+lost raises the days a hectare needs. The hungry eat pigs and sheep first and the team last. A herding hand's
+return counts the herd it rebuilds, the herd being both capital and the bad year's store. With that the land goes
+to grass after the plague and stays: famine after against before is 0.32 where crops alone gave 0.51 (evidence
+under 0.6), and livestock a head doubles as England's did (Campbell). It stays off for three things it shows.
+The wage 25 years on falls further, to 1.17 against 1.5 to 2, with more hands on the land, where grass in history
+needed a fraction of the plough's hands (being examined: herders a beast against the manorial accounts). Famine
+before the plague is worse, the herd being eaten in the crowded years; whether that is a start out of balance or
+the spiral of 1315 to 1322 (beasts eaten, teams short, harvests smaller) is being measured. And a kind with
+plentiful grass has no bound: 102 million llamas on the globe. **What the beasts make possible, to build on them
+(coordinator's additions, each to be researched before it is designed):**
+- *A murrain* is a disease whose hosts are beasts (the seam exists). The cattle plague of 1319 to 1320 killed
+  about three fifths of England's bovines (Newfield; Slavin), and the wet years of 1315 to 1317 brought sheep
+  murrain. Weather, then sickness of beasts, then teams and dung, then harvests and wool for export: a chain
+  through four systems with no event in it. It belongs to the disease system once its routes are settled (§5.4).
+- *Carriage.* Pack and cart beasts are what a caravan and a road's traffic are made of: camels for the desert
+  roads, oxen and horses for carts, mules for mountains. The cost of carrying goods overland, which the markets
+  now take from distance and terrain alone, should come from the beasts a region keeps and their feed on the way.
+- *War.* Mounts, remounts and baggage are herds: a steppe host is its horses a man, a chevauchée needs remounts,
+  a siege train needs oxen, and an army eats and takes the beasts of the country it crosses (the future work on
+  devastation, as directed, has its object here). Armies by source should draw horses from where they are bred.
+- *Wealth.* Beasts are the chief movable wealth of most households and peoples (bridewealth, tribute in head,
+  raiding for stock): the bands' ownership, ties paid in beasts, and raids as ventures all want this stock.
+
 ---
 
 ## 6. Roadmap
@@ -1313,10 +1361,21 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   in the right class) and its seas carry monsoons, currents and ice as data. It costs about half a minute a
   simulated year, the courts' decisions the largest share (being profiled). What a court lacks is knowledge of
   far places, not map: each realm has a known world that grows by people who went and came back (design:
-  `docs/design/known_world.md`; stages KW0–KW5; the first stage, a shadow, is built). What the rebuilt globe
-  showed is next: sea links that count zones reach 3,500 km of open ocean, so who sails where must come from the
-  ship, the wind, the season and a way home (under way); and farming systems follow climate alone, so rice grows
-  wherever it rains enough: a system needs crops that its people hold (§5.15, under way).
+  `docs/design/known_world.md`; stages KW0–KW5; the shadow and the second stage are built, off: under it a
+  court can declare on, embargo or send to only those it has a report or an itinerary of. Measured, no war is
+  refused, since the courts' candidates are neighbours; what goes is the alliance with a realm known by rumour,
+  180 of them in twenty years on the globe, and what still acts at a distance is trade, which is the markets' and
+  unfiltered). What the rebuilt globe showed: sea links that counted zones reached 3,500 km of open ocean, so who
+  sails where now comes from the ship, the wind, the season and a way home (**sea passages, built 17 December, on
+  where a world has sea climate**; `docs/design/sea_passages.md`): a people's sea tradition is data (how close to
+  the wind, how many days from land, how it finds its way), a passage is sailed leg by leg in the month's winds
+  and must have a way back within the season, and the 51 passages of 1337 that the research names are all met,
+  from the monsoon crossings to the Greenland run, with no ocean crossed that was not. Sea links fall from 22,353
+  to 2,857 and sea trade from 42% to 21% of trade between markets; 135 markets lose their only sea link. Next
+  there: a tradition as practice that improves by use and passes between peoples who meet (§5.7), which with
+  ventures and the known world is how an ocean crossing becomes possible without a date. And farming systems
+  followed climate alone, so rice grew wherever it rained enough: a system needs crops that its people hold
+  (§5.15, built, off).
 - What the whole Earth asks of the rules: crops, animals and diseases as data on places and peoples, carried only
   by people; seasons by true latitude; winds and currents as sea data; ventures (§5.9) revised from records
   beyond the map's edge to attempts on real seas and shores.
@@ -1505,8 +1564,14 @@ five are built and measured; nothing has been retired on the strength of them ye
   taken depends on where wealth lies (land and office, people, stock), broken ties start raids, and those who
   gain are not those who pay. So the design gives each party inside a realm its own stake, lets the court weigh
   them on an occasion, makes raids, feuds and tribute and punitive expeditions ventures that crowns license, buy
-  off, join or punish, and ends with the chance deleted. Seven stages, each in shadow first; the first (stakes and
-  occasions logged beside the present decision) is being built. Devastation and the mounted raid stop at a
+  off, join or punish, and ends with the chance deleted. Seven stages, each in shadow first. **The first is built
+  (17 December, a shadow, off):** stakes and occasions are logged beside the present decision. It found that a
+  fifth to a quarter of the courts' wars on the real maps open on no occasion at all; that a ruler's death raises
+  attacks by 1.29, under the evidence's doubling; that the forecast's "can be taken" is right in about seven
+  cases of ten; and that the stake as first built would begin eight to twelve times today's wars, because it
+  counts the war rate as income and defeat as free. So the second stage (under way) first makes the stake worth
+  deciding with (the war's cost against what it yields, a cost of defeat, the chance of winning from the record)
+  and only then lets a war begin on an occasion by those whose consent it needs, with the monthly chance gone. Devastation and the mounted raid stop at a
   designed seam, as directed. Coordinator's defaults on its open questions, the owner may overrule: a cultural
   majority stops being a justification and becomes a want that needs an occasion; lords begin ventures by their
   own will under any crown; a court ruined by stale reports is the simulation working, provided the player could

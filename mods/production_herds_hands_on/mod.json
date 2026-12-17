@@ -1,0 +1,5 @@
+{
+  "name": "Production with herds by kind and hands by return",
+  "version": "1.0",
+  "description": "Production on with stage P5a's herds by kind and stage P1d's hands by what a hand returns (production_herds and production_hands true): a herding hand's return counts the grass's food, its wool at its price and the beasts its care adds to a herd below its land's capacity."
+}

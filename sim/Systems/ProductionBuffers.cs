@@ -66,25 +66,7 @@ public sealed partial class Simulation
     /// month's herders, so a month's shuffle of hands neither breeds nor kills beasts). <paramref name="increase"/>: the
     /// herd's growth a year, weighted.
     /// </summary>
-    public double HerdNormal(int p, out double increase)
-    {
-        increase = 0;
-        if (!ProductionCropsOn || Map.Provinces[p].Sea) return 0;
-        if (!HoldsBeasts(p)) { increase = 0.15; return 0; } // P1c: a people without grazing beasts keeps none (ProductionCrops.cs)
-        double h = 0, inc = 0;
-        foreach (var c in CropYear(p, false, new List<CropClass>(4)))
-        {
-            double x = c.Area * c.System.Stock * c.Climate;
-            h += x; inc += x * c.System.Increase;
-        }
-        if (GrassClass(p, false, withHerd: false, capacity: true) is { } g)
-        {
-            double x = g.Workable * g.System.Stock * g.Climate;
-            h += x; inc += x * g.System.Increase;
-        }
-        increase = h > 1e-12 ? inc / h : 0.15;
-        return h;
-    }
+    public double HerdNormal(int p, out double increase) => HerdCarry(p, out _, out _, out increase); // stage P5a: the grass's with the pasture (ProductionHerds.cs)
 
     /// <summary>The herd against what its land carries (1 = full), at most 1: the grass's food follows it.</summary>
     internal double HerdFactor(int p)
@@ -104,6 +86,7 @@ public sealed partial class Simulation
     internal void HerdYear(int p)
     {
         if (!ProductionBuffersOn) return;
+        if (ProductionHerdsOn) { HerdsYear(p); return; } // stage P5a: beasts by kind (ProductionHerds.cs)
         EnsureHerd();
         var pr = Prod;
         var ps = State.Provinces[p];
@@ -150,6 +133,7 @@ public sealed partial class Simulation
         if (h <= 1e-12 || D.ProductionSlaughterRations <= 0) return 0;
         double want = (D.ProductionSeedEatenBelow * pop / 12.0 - eat) * LandShare(p);
         if (want <= 0) return 0;
+        if (ProductionHerdsOn) return EatHerds(p, want); // stage P5a: by kind, small stock first (ProductionHerds.cs)
         double keep = D.ProductionHerdKeep * HerdNormal(p, out _);
         double take = Math.Min(want, Math.Max(0, h - keep) * D.ProductionSlaughterRations);
         if (take <= 0) return 0;
@@ -282,6 +266,7 @@ public sealed partial class Simulation
         c.Climate = ClimateFit(p, sys);
         c.Weather = actual ? CropWeather(p, sys) : 1;
         EvaluateCrop(c);
+        if (!capacity && HerdsReady) { HerdGrassFood(p, c); return c; } // stage P5a: the herd its capital (ProductionHerds.cs)
         if (withHerd)
         {
             double f = HerdFactor(p);
@@ -322,7 +307,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>The grass's last hectare (rations of meat and dairy a year, a normal year, at the herd's strength).</summary>
-    public double GrassRent(int p) => GrassClass(p, false) is { } g ? MarginalHectare(g) * HerdFactor(p) : 0;
+    public double GrassRent(int p) => HerdsReady ? HerdGrassRent(p) : GrassClass(p, false) is { } g ? MarginalHectare(g) * HerdFactor(p) : 0;
 
     /// <summary>Kha of arable the days cannot work at the floor (they lie idle: settlement's abandonment reads it).</summary>
     public double IdleArable(int p)

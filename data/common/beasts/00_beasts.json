@@ -1,0 +1,153 @@
+// Beasts by kind (sim/Data/BeastDefs.cs; sim/Systems/ProductionHerds.cs; docs/design/production.md §14 P5a; research
+// production_and_works.md P§1.14). A province's herd is a stock of head by kind: which kinds it holds from its crops
+// record's animals (history/crops.json: the gazetteers'), "default" kinds on a world without records; how its livestock
+// units (the land's carrying capacity, P1b) divide among them by the kinds' weights (arable farms' and the grass's
+// herders' mixes); the draught kinds sized by the arable's draught need. Each year a kind is born, dies, is slaughtered
+// or sold, and shorn; a dead or slaughtered beast gives its hide and carcass (nothing comes from nothing).
+//
+// Units: head; lu livestock units a head (feed against an adult cow, Campbell 2000 via Broadberry et al. 2010 T4);
+// birth and death a share of the head a year at full feed and care; carcass rations of food (a ration a person's year,
+// about 0.73 Mkcal [calc]); wool kg a head a year; value_food and value_wool what a head yields a year in rations of
+// grain at English prices of the 1270s (Broadberry et al. 2010 T4 and T9: the herd's products are dearer than grain a
+// calorie, so the value is not the food); draught an ox's work = 1; dung tonnes a head a year.
+//
+// Tags: [R] read in the source; [N l] from memory of the literature, to be checked; [calc] derived here.
+{
+  "cattle": {
+    "name": "Cattle", "terms": ["cattle", "cow", "cows", "zebu", "mithan", "kine"],
+    "lu": 1.0, "birth": 0.25, "death": 0.06, "carcass": 0.28, "hide": 1, "wool": 0,
+    "value_food": 0.71, "value_wool": 0, "draught": 0, "dung": 5,
+    "weight_crop": 0.5, "weight_grass": 0.35, "grazes": true, "slaughter_order": 3, "group": "bovine", "default": true,
+    "sources": {
+      "lu": "[R] Campbell 2000 pp. 104–107 via Broadberry et al. 2010 T4 note: adult cattle 1.2, immature 0.8; England 1300: 1.29 M mature, 0.68 M calves [R] → 1.06 [calc]",
+      "birth": "[calc] from Broadberry et al. 2010 T4 (1300: 0.68 M calves to 1.29 M mature cattle, a calf a year from about half the cows)",
+      "death": "[R] Slavin 2020 p. 891: bovine mortality about 4% in normal years (adults); with calves 6% [calc l]",
+      "carcass": "[calc] Broadberry et al. 2010 T6: beef 169 lb (77 kg) a carcass c. 1300 × about 2,000 kcal a kg = 154,000 kcal, a ration being 1,500 kcal a day, 0.55 M kcal a year (research P§1 units): 0.28",
+      "value": "[calc] Broadberry et al. 2010 T9 (1270s, current prices: dairy 8.4%, beef 2.7%, hides 0.7% of farm output; arable 52.9% ≈ 6.3 M rations net, T3) over T4's 1.97 M cattle",
+      "weights": "[calc] Broadberry et al. 2010 T4: England 1300, cattle 55% of the non-working livestock units, sheep 42%, swine 2%; the grass's mix [N l]",
+      "dung": "PLACEHOLDER [N l]: about 5 t of dung a livestock unit a year (for the soil stage)"
+    }
+  },
+  "oxen": {
+    "name": "Draught oxen", "terms": ["oxen", "ox", "cattle", "zebu"], "needs_plough": true,
+    "lu": 1.2, "birth": 0.18, "death": 0.05, "carcass": 0.33, "hide": 1, "wool": 0,
+    "value_food": 0.1, "value_wool": 0, "draught": 1, "draught_weight": 2, "dung": 6,
+    "weight_crop": 0, "weight_grass": 0, "grazes": true, "slaughter_order": 5, "group": "bovine", "default": true,
+    "bred_from": "cattle", "bred_share": 0.5,
+    "sources": {
+      "lu": "[R] Campbell 2000 via Broadberry et al. 2010 T4 note: adult cattle 1.2",
+      "birth": "[calc] steers raised and trained from the cattle: an ox works a little over five years (Langdon 1986 as summarised in a review [N l]) → a sixth replaced a year; its own births only where no cattle are held",
+      "bred_from": "[N h] the ox is a castrated bull calf reared and broken to the yoke: half the cattle's calves at most (the males)",
+      "death": "[R] Slavin 2020 p. 891 (bovines 4% in normal years) [calc l]",
+      "carcass": "[calc] a worn-out ox fattened: as cattle × 1.2 (its livestock units)",
+      "value": "[calc] its work is the crop's (draught_head of the arable systems); a retired ox's beef and hide",
+      "draught_weight": "[N l] Langdon 1983 thesis (Birmingham eTheses): by the end of the 14th century oxen still outnumbered horses two to one as demesne draught; peasants used more horses",
+      "weights": "[calc] none: the draught kinds are sized by the arable's need (common/farming draught_head)",
+      "dung": "PLACEHOLDER [N l]"
+    }
+  },
+  "buffalo": {
+    "name": "Water buffalo", "terms": ["water buffalo", "buffalo"],
+    "lu": 1.2, "birth": 0.18, "death": 0.05, "carcass": 0.33, "hide": 1, "wool": 0,
+    "value_food": 0.6, "value_wool": 0, "draught": 1, "draught_weight": 2, "dung": 6,
+    "weight_crop": 0.2, "weight_grass": 0.1, "grazes": true, "slaughter_order": 4, "group": "bovine",
+    "sources": {
+      "lu": "[calc] as an adult ox", "birth": "PLACEHOLDER [N l]: a calf every two years from the cows", "death": "PLACEHOLDER [N l] as cattle",
+      "carcass": "[calc] as an ox", "value": "PLACEHOLDER [calc l]: milk and the paddy's ploughing",
+      "draught_weight": "[N l] the paddy's draught beast from South China to Bengal",
+      "weights": "PLACEHOLDER [calc l]", "dung": "PLACEHOLDER [N l]"
+    }
+  },
+  "yaks": {
+    "name": "Yaks", "terms": ["yak", "yaks"],
+    "lu": 0.8, "birth": 0.2, "death": 0.07, "carcass": 0.2, "hide": 1, "wool": 0.5,
+    "value_food": 0.45, "value_wool": 0.05, "draught": 0.6, "draught_weight": 1, "dung": 4,
+    "weight_crop": 0.3, "weight_grass": 0.3, "grazes": true, "slaughter_order": 3, "group": "bovine",
+    "sources": {
+      "lu": "PLACEHOLDER [calc l]: smaller than a cow", "birth": "PLACEHOLDER [N l]", "death": "PLACEHOLDER [N l]: the high plateau's winters",
+      "carcass": "[calc] as cattle, lighter", "value": "PLACEHOLDER [calc l]: milk, butter, hair", "draught_weight": "PLACEHOLDER [N l]: pack and plough in Tibet",
+      "weights": "PLACEHOLDER [calc l]", "dung": "PLACEHOLDER [N l]: dried, the plateau's fuel"
+    }
+  },
+  "horses": {
+    "name": "Horses, donkeys and mules", "terms": ["horses", "horse", "donkeys", "donkey", "mules", "mule", "ponies", "asses"],
+    "lu": 1.0, "birth": 0.12, "death": 0.06, "carcass": 0.28, "hide": 1, "wool": 0,
+    "value_food": 0.3, "value_wool": 0, "draught": 1.5, "draught_weight": 1, "dung": 5,
+    "weight_crop": 0.05, "weight_grass": 0.15, "grazes": true, "slaughter_order": 4, "group": "equine", "default": true,
+    "sources": {
+      "lu": "[N l] Campbell 2000: a horse 1.0", "birth": "PLACEHOLDER [N l]: mares foal one year in two or three",
+      "death": "[N l] a plough horse's life about as an ox's, a cart horse's about seven years (Langdon 1986 as summarised in a review)",
+      "carcass": "[calc] eaten on the steppe; in Christian Europe only in famine",
+      "value": "[calc l] breeding and sale (demesnes bought most of their horses: Claridge, LSE working paper [N l]); the steppe's mares' milk",
+      "draught": "[N l] Langdon 1986: a horse works about half as fast again as an ox, on dearer feed (oats)",
+      "draught_weight": "[N l] Langdon 1983: oxen two to one over horses on demesnes by c. 1400",
+      "weights": "PLACEHOLDER [calc l]: the steppe's herds about a sixth horses in livestock units", "dung": "PLACEHOLDER [N l]"
+    }
+  },
+  "sheep_goats": {
+    "name": "Sheep and goats", "terms": ["sheep", "goats", "goat", "ewes"],
+    "lu": 0.1, "birth": 0.35, "death": 0.1, "carcass": 0.045, "hide": 1, "wool": 0.68,
+    "value_food": 0.121, "value_wool": 0.103, "draught": 0, "dung": 0.5,
+    "weight_crop": 0.35, "weight_grass": 0.4, "grazes": true, "slaughter_order": 1, "group": "ovine", "default": true,
+    "sources": {
+      "lu": "[R] Campbell 2000 via Broadberry et al. 2010 T4 note: sheep and swine 0.1",
+      "birth": "[calc] Slavin 2020 T1 (demesne flocks: ewes a third of the head, lambs counted a fifth after losses); with deaths 0.10 it leaves Broadberry et al. 2010 T5's 26% slaughtered for mutton",
+      "death": "[R] Slavin 2020 p. 891: about 10% a year c. 1270–1350 in normal years (wethers 6%, rams and ewes 8%, yearlings 13%, lambs 16%)",
+      "carcass": "[calc] Broadberry et al. 2010 T6: mutton 22 lb (10 kg) a carcass c. 1300 × about 2,500 kcal a kg = 25,000 kcal, a ration being 1,500 kcal a day, 0.55 M kcal a year (research P§1 units): 0.045",
+      "wool": "[R] Broadberry et al. 2010 T6: 1.48 lb a fleece 1300–09 (Britnell's 1.4 lb benchmark, Stephenson's index); 90% shorn (T5)",
+      "value": "[calc] Broadberry et al. 2010 T9 (1270s: mutton 16.4%, wool 14.0% of farm output) over T4's 16.14 M sheep (1300–09)",
+      "weights": "[calc] Broadberry et al. 2010 T4: England 1300, sheep 42% of the non-working livestock units; the steppe's mix [N l]",
+      "dung": "PLACEHOLDER [N l]: folded on the fallow"
+    }
+  },
+  "pigs": {
+    "name": "Pigs", "terms": ["pigs", "pig", "swine", "hogs"], "not": ["guinea pig", "guinea pigs", "guinea_pigs"],
+    "lu": 0.1, "birth": 0.65, "death": 0.15, "carcass": 0.16, "hide": 0, "wool": 0,
+    "value_food": 0.56, "value_wool": 0, "draught": 0, "dung": 0.5,
+    "weight_crop": 0.05, "weight_grass": 0, "grazes": false, "slaughter_order": 0, "group": "porcine", "default": true,
+    "sources": {
+      "lu": "[R] Campbell 2000 via Broadberry et al. 2010 T4 note: swine 0.1",
+      "birth": "[calc] with deaths 0.15 it leaves Broadberry et al. 2010 T5's 49% slaughtered for pork",
+      "death": "PLACEHOLDER [N l]",
+      "carcass": "[calc] Broadberry et al. 2010 T6: pork 64 lb (29 kg) a carcass × about 3,000 kcal a kg = 87,000 kcal, a ration being 1,500 kcal a day, 0.55 M kcal a year (research P§1 units): 0.16",
+      "value": "[calc] Broadberry et al. 2010 T9 (1270s: pork 4.3%) over T4's 0.92 M swine",
+      "weights": "[calc] Broadberry et al. 2010 T4: swine 2.4% of England's non-working livestock units in 1300 (a peasant's beast: the same density as the demesnes', ibid. §II.2)",
+      "dung": "PLACEHOLDER [N l]"
+    }
+  },
+  "camels": {
+    "name": "Camels", "terms": ["camels", "camel", "dromedary", "dromedaries"],
+    "lu": 1.0, "birth": 0.12, "death": 0.05, "carcass": 0.47, "hide": 1, "wool": 0.5,
+    "value_food": 0.8, "value_wool": 0.03, "draught": 0.7, "draught_weight": 0.5, "dung": 4,
+    "weight_crop": 0.1, "weight_grass": 0.2, "grazes": true, "slaughter_order": 4, "group": "camelid",
+    "sources": {
+      "lu": "[N l] the tropical livestock unit: a camel 1.0 (FAO)",
+      "birth": "[N l] Dahl and Hjort 1976 as summarised by ODI: camel herds grow far more slowly than small stock",
+      "death": "PLACEHOLDER [N l]", "carcass": "[calc l]", "value": "PLACEHOLDER [calc l]: milk and carriage",
+      "draught_weight": "PLACEHOLDER [N l]", "weights": "PLACEHOLDER [calc l]", "dung": "PLACEHOLDER [N l]"
+    }
+  },
+  "llamas": {
+    "name": "Llamas and alpacas", "terms": ["llama", "llamas", "alpaca", "alpacas", "chilihueque"],
+    "lu": 0.2, "birth": 0.11, "death": 0.06, "carcass": 0.067, "hide": 1, "wool": 1.0,
+    "value_food": 0.05, "value_wool": 0.06, "draught": 0, "dung": 1,
+    "weight_crop": 0.3, "weight_grass": 0.6, "grazes": true, "slaughter_order": 2, "group": "camelid",
+    "sources": {
+      "lu": "PLACEHOLDER [calc l]",
+      "birth": "[S, the abstract] Quimsachata camelid station (Puno), 2021: real birth rates 20.8% (alpacas) and 22.3% (llamas) of the breeding females; breeding females about half the herd [calc]",
+      "death": "[S] ibid.: mortality 6.8% (alpacas) and 4.8% (llamas) against the breeding females; a station herd, a household's higher [calc l]",
+      "carcass": "[calc l] ch'arki", "wool": "PLACEHOLDER [N l]: an alpaca's fleece about 2 kg in two years",
+      "value": "PLACEHOLDER [calc l]: fibre, meat and the pack trains", "weights": "PLACEHOLDER [calc l]", "dung": "PLACEHOLDER [N l]: the puna's fuel"
+    }
+  },
+  "reindeer": {
+    "name": "Reindeer", "terms": ["reindeer"],
+    "lu": 0.3, "birth": 0.3, "death": 0.12, "carcass": 0.11, "hide": 1, "wool": 0,
+    "value_food": 0.25, "value_wool": 0, "draught": 0, "dung": 1,
+    "weight_crop": 0.3, "weight_grass": 0.8, "grazes": true, "slaughter_order": 2, "group": "cervid",
+    "sources": {
+      "lu": "PLACEHOLDER [calc l]", "birth": "PLACEHOLDER [N l]", "death": "PLACEHOLDER [N l]: the winter's ice",
+      "carcass": "PLACEHOLDER [calc l]", "value": "PLACEHOLDER [calc l]", "weights": "PLACEHOLDER [calc l]", "dung": "PLACEHOLDER [N l]"
+    }
+  }
+}

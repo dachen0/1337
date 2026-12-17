@@ -933,7 +933,7 @@ public sealed partial class Simulation
                 }
                 if (slot.Good < 0 || slot.Food > 0) continue;
                 if (double.IsNaN(eff)) eff = Math.Max(0, 1 + ProvinceMod(p, ModKeys.ProductionEfficiency) + DevastationOutputFactor(p) - 1);
-                double u = f.Workers * slot.Output * OutputSat(p, slot, sat[f.Class]) * eff * (slot.Origin == JobOrigin.Land ? lf : 1); // production: land output without satisfaction or efficiency
+                double u = f.Workers * slot.Output * OutputSat(p, slot, sat[f.Class]) * eff * (slot.Origin == JobOrigin.Land ? lf * HerdGoodsFactor(p, slot) : 1); // production: land output without satisfaction or efficiency; P5a: the herd's goods (ProductionHerds.cs)
                 int i = m * ng + slot.Good;
                 if (t != null && t.Input >= 0)
                 {
