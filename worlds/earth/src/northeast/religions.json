@@ -1,0 +1,10 @@
+// NORTHEAST gazetteer for 1 January 1337: Japan, Goryeo and the Yuan's north-east, the Ryukyus, the Jurchen lands and the Amur, Sakhalin, Ezo, and Asia east of 150 E (Kamchatka, Chukotka, the Kurils). Schema: docs/design/earth.md, with the stage-2 fields of docs/design/orders.md and docs/design/bureaucracy.md.
+// Written from general historical knowledge and cited reference works; see NOTES.md. Generated from compact lists by scripts kept outside the repository.
+// Religions of the northeast region; siberian_shamanism is shared with inner_asia.
+[
+  {"id": "japanese_buddhist", "name": "Japanese Buddhism with the kami cults (the exoteric-esoteric schools, Zen, Pure Land and Nichiren)", "group": "dharmic", "color": "#e0b0c0"},
+  {"id": "korean_buddhist", "name": "Korean Buddhism (Seon and the doctrinal schools)", "group": "dharmic", "color": "#b0b8e0"},
+  {"id": "ryukyuan_native", "name": "Ryukyuan religion (the utaki and the noro priestesses)", "group": "pagan", "color": "#d8b070"},
+  {"id": "ainu_religion", "name": "Ainu religion (the kamuy)", "group": "pagan", "color": "#80a898"},
+  {"id": "siberian_shamanism", "name": "Siberian shamanism", "group": "pagan", "color": "#8a7d5a"}
+]
