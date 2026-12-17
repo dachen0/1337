@@ -45,7 +45,15 @@ public sealed class WorldFixture
         return m;
     }
 
-    GameData? dataNoWages, dataNoMarketsNoWages;
+    GameData? dataNoWages, dataNoMarketsNoWages, dataNoMarketsNoWagesNoRoundTwo;
+
+    /// <summary>
+    /// Disease round two's switches, all off (docs/design/disease.md "Round two"). The golden hashes were taken
+    /// before it, and the lesser epidemic is endemic from the start, so its stages move every state from day one.
+    /// </summary>
+    public const string RoundTwoOff =
+        "{ \"cohort_immunity\": false, \"present_numbers\": false, \"contact_return\": false, " +
+        "\"controls_by_place\": false, \"own_random_stream\": false }";
 
     /// <summary>The same world with wages off (wages_enabled false): jobs v1's output and the realm's fixed rent share.
     /// Armies by source are off too (armies_enabled false): the golden hashes predate them.
@@ -78,6 +86,7 @@ public sealed class WorldFixture
         ("armies", "\"armies_enabled\": false"),
         ("money", "\"money_enabled\": false"),
         ("settlement", "\"settlement_enabled\": false"),
+        ("disease_round_two", "\"disease_round_two_enabled\": false"),
         ("war_rate", "\"war_rate_ends_with_peace\": false"),
     };
 
@@ -93,6 +102,24 @@ public sealed class WorldFixture
         int i = System.Array.FindIndex(Landed, x => x.Name == name);
         if (i < 0) throw new System.ArgumentException($"no system '{name}' in WorldFixture.Landed");
         return string.Join(", ", Landed.Skip(i).Select(x => x.Off));
+    }
+
+    /// <summary>
+    /// DataNoMarketsNoWagesNoAssemblies with disease round two off as well: the world the markets golden hashes were
+    /// taken from. Every system that came after those hashes is off here — markets, the sea, the climate over time,
+    /// wages, assemblies, persons and round two — so the values stay exactly as they were pinned.
+    /// </summary>
+    public GameData DataNoMarketsNoWagesNoRoundTwo => dataNoMarketsNoWagesNoRoundTwo ??= GameData.Load(
+        NoPersons(WithFile(WithDefines(Source,
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, " + LaterOff + " }"),
+            "common/assemblies/99_test_off.json", AssembliesOff)));
+
+    /// <summary>The source with one more disease_defines file merged last.</summary>
+    public static MemoryDataSource WithDiseaseDefines(IDataSource src, string json)
+    {
+        var m = new MemoryDataSource(src);
+        m.Put("common/disease_defines/99_test.json", System.Text.Encoding.UTF8.GetBytes(json));
+        return m;
     }
 
     /// <summary>The source with one more defines file merged last.</summary>

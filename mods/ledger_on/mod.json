@@ -1,0 +1,5 @@
+{
+  "name": "The ledger on",
+  "version": "1.0",
+  "description": "Every holder's coin by metal, moved only by transfers between named holders (docs/design/money.md \"The ledger\"). For comparing runs; the ledger is off in the base data until it is accepted."
+}

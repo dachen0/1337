@@ -309,9 +309,7 @@ public sealed partial class Simulation
             double paid = Math.Min(owed, Math.Max(0, payer.Treasury));
             if (paid > 0)
             {
-                payer.Treasury -= paid;
-                payee.Treasury += paid;
-                Book(MoneyCause.PeaceGold, CrownKind(c.From), CrownKind(c.Grantor), paid); // money account (MoneyAccount.cs): counting only
+                Pay(Holder.Crown(c.From), Holder.Crown(c.Grantor), MoneyCause.PeaceGold, paid); // the ledger (MoneyLedger*.cs): off, as the plain transfer
                 c.Delivered += paid;
                 cs.Counts.PaymentsPaid += paid;
             }

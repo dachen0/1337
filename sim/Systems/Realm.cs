@@ -548,7 +548,7 @@ public sealed partial class Simulation
     void EndLord(Lord l, LordEnd why)
     {
         if (!l.Alive) return;
-        Book(MoneyCause.Fallen, HolderKind.Lord, HolderKind.Hoard, l.Treasury); // money account (MoneyAccount.cs): counting only
+        ChestOfEndedLord(l); // the ledger (MoneyLedgerBooks.cs): the chest passes with the lands to the crown; off, booked as before
         foreach (int p in HoldingsOf(l.Id).ToList()) State.Provinces[p].Holder = -1;
         l.End = why;
         l.EndDay = State.Day;
@@ -729,14 +729,13 @@ public sealed partial class Simulation
         double target = TargetRetinue(l, income);
         l.Retinue += (target - l.Retinue) * (1 - Math.Pow(1 - RR.RetinueGrowth, m));
         double retinue = l.Retinue * RR.RetinueCostPerMan;
-        l.Treasury += (income - household - retinue - upkeep) * m;
+        LordHalfYear(l, income, household, retinue, upkeep, m); // the ledger (MoneyLedgerBooks.cs): off, the chest takes the half-year's net as before
         BookLordMonths(l, income * m, household * m, retinue * m, upkeep * m, (income - household - retinue - upkeep) * m); // money account (MoneyAccount.cs): counting only
         if (l.Treasury < 0)
         {
             // In debt: men are let go.
             l.Retinue *= 0.8;
-            Book(MoneyCause.LordDebtsForgiven, HolderKind.None, LordKind(l), Math.Max(l.Treasury, -income * 6) - l.Treasury); // money account (MoneyAccount.cs): counting only
-            l.Treasury = Math.Max(l.Treasury, -income * 6);
+            LordDebtFloor(l, income); // the ledger (MoneyLedgerBooks.cs): off, floored at six months' income as before
         }
         l.LastIncome = income;
         l.LastHousehold = household;
@@ -796,8 +795,7 @@ public sealed partial class Simulation
             if (score > bestScore) { bestScore = score; bestB = b; bestP = p; }
         }
         if (bestB == null) return;
-        l.Treasury -= bestB.Cost;
-        Book(MoneyCause.LordBuilding, LordKind(l), HolderKind.None, bestB.Cost); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Lord(l.Id), MarketAt(bestP), MoneyCause.LordBuilding, bestB.Cost); // the ledger (MoneyLedger*.cs): off, as before
         var ps = State.Provinces[bestP];
         ps.Constructing = bestB.Id;
         ps.ConstructionDone = State.Day + bestB.Months * 30;

@@ -244,11 +244,146 @@ it. Under the ledger (step 3), these all become transfers:
 - a company's purse passes to its captain's estate (W2) or stays a chest;
 - masters and arms are paid to the market they come from.
 
+## Step 3: the ledger on (`ledger_enabled`, mod `ledger_on`)
+
+Built at a569802 and after (docs/design/money.md "The ledger", L13 for what was built). Off by default; with it off
+every state hash is that of main (`LedgerOffChangesNothing`, pinned at main 8d2ebd1 with everything on and with
+settlement off; `validate` on both worlds and `run --years 12 --seed 4` give main's F8E2523D6AA1C237,
+8AF032BE00DF7DDA and 14E7F988FB6A1F47).
+
+**The books.** With the ledger on, `CheckInvariants` holds every month over 100 years on seeds 1 and 2 of the
+generated world and over 30 years of Earth (on the tree merged with main 8d2ebd1: 89648C3F7F7BF936,
+D9A36D3D0AFA7E9A and 72E2FC4F8E5D770F; before it, 98BC948965D7832B, E73DD2789859412A, 8BFE0F350C9E34E3): per metal, the
+holders' coin equals opening + struck + landed − worn − lost − paid beyond; no balance below zero; no transfer to or
+from no one; every treasury, chest and purse equal to what the ledger last wrote. The account: made from nothing 0,
+paid to no one 0, largest residual 8e-10 (generated) and 3e-9 (Earth) gold in a year.
+
+**What moved** (generated seed 1 before the structures merge, gold a year over 100 years, metal at 11:1; the merged
+tree gives the same lines within a few percent):
+
+| Line | Payer → payee | Gold a year |
+|---|---|---|
+| lords' income (coin part) | markets → lords | 16,443 |
+| lords' households, retinues, upkeep, building | lords → markets | 7,854 + 2,805 + 150 + 981 |
+| crown land, lords' dues, customs (coin part) | markets → crowns | 2,508 + 690 + 1,239 |
+| largesse, fees, administration, army, building | crowns → markets | 2,112 + 1,282 + 850 + 638 + 821 |
+| army pay of free companies | crowns → companies | 171 |
+| loans (towns and bankers, forced) | markets, banking houses → crowns | 483 + 89 + 130 |
+| interest and principal | crowns → markets, banking houses | 376 + 48 + 264 + 27 |
+| chests of fallen realms and ended lordships (defect 1) | crowns → crowns; lords → crowns | 665; 2,375 |
+| rebel lords' chests to their crown; a rebel crown's chest back (defect 2) | lords → crowns; crowns → lords | 1,126; 243 |
+| grain bought abroad (defect 4) | crowns → foreign markets; → the East node | 138; 0.2 |
+| silver mined and struck | ground → markets | 1,611 |
+| paid beyond the map (the East) | markets → beyond | 323 |
+| wear | markets → wear | 128 |
+| banking houses' capital | markets ↔ banking houses | 283 / 259 |
+
+Defect 3 (an expense only against coin that exists): every expense is a transfer of at most the payer's coin; the
+rest is owed and passes to a loan or to arrears. Dues not collected for want of coin: 3,740 gold in 100 years; kind
+eaten on the spot: 3.47 million.
+
+**Where the coin ends** (generated seed 1; metal at 11:1):
+
+| 1 January | crowns | lords | markets | banking houses | companies |
+|---|---|---|---|---|---|
+| opening | 10,071 | 45,351 | 93,300 | (drawn from markets) | 3 |
+| 1347 | 7,381 | 113,545 | 32,733 | 896 | 2,026 |
+| 1367 | 3,749 | 163,655 | 22,579 | 546 | 957 |
+| 1397 | 1,900 | 186,143 | 46,669 | 847 | 831 |
+| 1437 | 6,872 | 192,639 | 64,122 | 979 | 104 |
+
+Earth (30 years): lords 149,807 → 671,882, markets 489,155 → 78,082; the world silver level 1.00 → 0.43 (1347) →
+0.25 (1367), against 0.99 → 0.84 with the ledger off; gold's price in silver 11.3 on the mean (4.0–17.9, the guards).
+
+The lords save. Each half-year a lord takes his share of his lands' output and spends a household share, his
+retinue and upkeep; the rest goes to his chest, and he builds once a year at most, one estate at a time, only what
+pays for itself (`Realm.cs`, the steward's reckoning and `ConsiderLordBuilding`). Nothing spends the rest. Under v1
+that chest was a number (43,666 → 247,642 in 30 years, reported with the account); under the ledger it is coin taken
+from the markets, so after 30 years two thirds of the world's metal is in lords' chests and the markets keep a
+quarter of their coin. It comes back only as lordships end and crowns spend their chests, and as the deflation
+raises the chests' real value until lords build.
+
+**Prices, crown revenue and war budgets** (plausibility, seeds 1–4, 100 years, ledger off → on, on the tree merged
+with main 8d2ebd1 (structures); the mean of seeds):
+
+| 1 January | 1347 | 1357 | 1367 | 1377 | 1397 | 1417 | 1427 |
+|---|---|---|---|---|---|---|---|
+| world silver level, off | 1.08 | 1.08 | 0.99 | 1.05 | 1.15 | 1.26 | 1.28 |
+| world silver level, on | 0.42 | 0.33 | 0.29 | 0.35 | 0.59 | 0.81 | 0.95 |
+| markets' coin against the start, on | 37% | 22% | 29% | 41% | 63% | 78% | 86% |
+| crown revenue (gold a month, real), off | 1,790 | 1,595 | 1,417 | 1,131 | 799 | 619 | 559 |
+| crown revenue, on | 2,330 | 2,104 | 2,030 | 1,857 | 1,302 | 839 | 715 |
+| men under arms against population, off | 0.059% | 0.073% | 0.057% | 0.060% | 0.043% | 0.049% | 0.040% |
+| men under arms, on | 0.059% | 0.086% | 0.10% | 0.073% | 0.060% | 0.038% | 0.028% |
+
+Targets: 159 ok on against 153 off; 38 closer, 36 further. Now in range: the crown's share of output in war (2.4% →
+3.2%), war spending with loans (3.6% → 5.1%), the world's silver level at the end (1.33 → 1.01). Money's own
+targets look better for the wrong reason: the coin is in the chests, not gone. (Before the merge, on bb16497, the same
+comparison gave the same picture: levels 0.51, 0.42, 0.30 in 1347–67, 158 ok against 159.)
+
+Out of range, with owners:
+- **Prices fall by about 70% in 30 years** (0.29 in the 1360s; England's prices rose after 1350 and fell about a
+  third from the 1370s to the 1440s). Owner: `Realm.cs`, the lords' half-year and building (no use for a lord's
+  surplus); the ledger only makes the saving real. W1's family estates need a rule for it (land, plate, lending,
+  display).
+- **Crown revenue up 30–90% in real terms** from the 1340s to the 1390s. The revenue is reckoned as before; customary
+  rents and fixed dues are in money and follow prices over 20 years (money v1's sticky rents, `Finance.cs`
+  `RealRents` = rents / prices), so a fall in prices raises their real value. That is the right response to a
+  deflation; the cause is the deflation above. The crown's share of output in peace rises 2.1% → 2.7% (7% above its
+  range).
+- **More men under arms in the 1350s–60s** (0.10% against 0.06%; `war.army_share_war` 0.44% → 0.52%, high;
+  `war.army_share_peak` 1.0% → 1.1%, now above its range). A chest of silver buys more when prices fall, and the
+  revenue above is larger: in seed 1 the crowns' treasuries in 1347 are worth 0.73 years of revenue against 0.46. The
+  ledger is right to revalue them (L2); the cause is the deflation.
+- **Gold's price in silver** (output-weighted) rises from 11 to 16.5 by the 1360s and 19.4 by 1437, with markets that
+  run out of gold at the guard (20); Europe's mint ratios stayed about 10–12. Owner: money's quantity rule for each
+  metal (L3, elasticity 1 [estimate]) applied to each market's own stock, with only silver mined in the generated
+  world and the markets' stocks shrinking (the lords' chests above), so each strike of silver moves the ratio more.
+- **The lords' income per province of their land** falls further (`chain.lord_income_ratio` 0.44 → 0.30,
+  `wages.lord_income_low` 0.32 → 0.27, both low), and `war.independence_land_share` rises 54% → 57% (high). Not
+  traced; the likely path is the same rents rule (the shares a lord keeps against fixed money dues move with
+  `RealRents`). The cause is the deflation either way.
+
+**Cost** (`run --profile`, 30 years, seed 1; Earth 10 years; ms a month): monthly economy 10.5 → 14.4 (Earth 16.4 →
+22.2), markets 4.8 → 6.4 (Earth 8.8 → 13.4), money 1.0 → 1.6 (Earth 2.1 → 3.1), lords +0.01 a lord a half-year; the
+whole run +11% to +25% (the ledger's runs also have more wars). The crown's month first recomputed every province's
+crown revenue (+12 ms a month on Earth); the dues are now noted while `CountryIncome` runs (one line in
+`Economy.cs`, same result). What remains is the expense lines recomputed per crown and one transfer per due, line
+and trade flow.
+
+**The globe** (`--world globe`, 5 years, seed 1, main ffc9c5f merged).
+- Ledger off (as on main): the books balance (largest residual 5.2e-9 gold in a year); made from nothing 10.8% of
+  output, by the same causes as on the other worlds (lords' income 84%, crown land 13%, ...). Nothing is made from
+  nothing there that is not elsewhere. Two things are the globe's own: the first month's calibration takes back 6% as
+  much as is made from nothing (the opening coin set against the first reckoned output; 0.2% on the generated world),
+  and the coinless regions open with v1's coin: about 105,000 gold of silver, 9% of the world's coin.
+- Ledger on, with the coinless regions declared (`55_money_globe.json`): invariants clean every month, made from
+  nothing 0, paid to no one 0, residual 5.3e-9. 1,337 of 2,930 markets are coinless (11% of output); they open with no
+  coin and hold 2,244 gold by 1342, all of it paid in by transfers (crowns' spending where their men stand). Dues not
+  collected for want of coin: 88,000 in five years against 2.7 million of kind eaten (the surplus kind of coinless
+  crowns finds no buyer). The same lords' saving: lords 540,645 → 789,753, the world level 0.65 by 1342 (east 0.51)
+  against 1.05 off. Gold's price in silver 9.5 on the mean (4.0–14.2).
+- The globe's 82 ore fields, 24 unknown in this game: unknown fields are unworkable until found (`MoneyMines.cs`),
+  and in unheld country are never found (prospecting needs an owner).
+
+**What W1 (pop wealth) needs from here.**
+- The market holder split into the bands' balances (wealth §3.3), so that the payer of a due is the peasants', the
+  burghers' or the carriers' coin, and P* reads only circulating holders.
+- Stocks for kind (a granary for crowns and lords; `Deliver`), so that kind is not eaten on the spot.
+- `Labour`: settlement's reclamation (`Settlement.cs`, `Days[p]`, thousands of labour-days, no payment) and labour
+  services in villeinage (`MoneySerfdom`) are days recorded with no payment.
+- A spending rule for family estates (the lords' surplus above), or the ledger's deflation stays.
+- Claims between any holders (`MoneyClaims.cs`); today only the crown's loans have a creditor holder.
+- Its causes appended after `LenderCapital` (69).
+
 ## Reproduce
 
 ```
 dotnet run -c Release --project tools/Cli -- run --years 50 --seed 1 --check --moneyaccount acc.csv [--mods money_off]
 dotnet run -c Release --project tools/Cli -- run --world earth --years 30 --seed 1 --check --moneyaccount acc.csv
+dotnet run -c Release --project tools/Cli -- run --years 100 --seed 1 --check --mods ledger_on --moneyaccount acc.csv
+dotnet run -c Release --project tools/Cli -- money --years 100 --every 10 --mods ledger_on   # with the ledger's line
+dotnet run -c Release --project tools/Cli -- plausibility --mods ledger_on --compare off.json
 ```
 
 The CSV has one row per year, cause, payer and payee (`flow`), each kind's balance and unexplained residual, and the
