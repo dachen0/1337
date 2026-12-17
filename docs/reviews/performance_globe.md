@@ -4,7 +4,8 @@ Where the time goes when the whole Earth of 1337 runs (`--world globe`: about 15
 1,530 countries and peoples, 2,930 markets, 40,000 living characters), and what was done about it under one rule:
 **the simulation computes exactly what it computed before** (the state hash after a run is unchanged, bit for bit).
 
-Branch `agent/perf`, from `main` at a854036. Machine: 32 cores, 125 GB, .NET 10.0.16 (system build), server GC (the
+Branch `agent/perf`, from `main` at a854036, merged with `main` three times (last at a1d1095, whose globe is larger:
+18,496 provinces and 2,194 countries; section 2 starts with the comparison on that tree). Machine: 32 cores, 125 GB, .NET 10.0.16 (system build), server GC (the
 CLI's setting). Other agents share the machine: wall-clock times move by up to a third from one run to the next
 (the same globe run took 88 s and 119 s an hour apart), so every comparison below is of runs made side by side.
 
@@ -212,7 +213,40 @@ unchanged, and the stream writer's file is byte for byte the old one.
 
 ### After: side by side with `main`
 
-**The globe, five years with the invariant checks, on the final tree** (`main` c069018 against this branch at its last
+**The globe's seconds per simulated year on the final merged tree.** `main` moved once more before the report
+(a1d1095: the whole Earth rebuilt from fourteen gazetteers, 18,496 provinces, 2,194 countries, 46,000 characters).
+`main` at a1d1095 against this branch merged with it, every reference run at once, side by side (load average about
+40):
+
+| | `main` a1d1095 | after | |
+|---|---:|---:|---:|
+| **Globe, 5 years, seed 1** (profiler) | **213.6 s: 42.7 s a year** | **108.7 s: 21.7 s a year** | **1.97×** |
+| **Globe, 5 years, seed 2** | **207.6 s: 41.5 s a year** | **103.9 s: 20.8 s a year** | **2.00×** |
+| &nbsp;&nbsp;the AI (s a year) | 22.1 | 7.9 | 2.8× |
+| &nbsp;&nbsp;of which quarantine (the ports' sailings), sea strategy, wages, founding (untimed on `main`) | 7.9 | 0.7 | |
+| &nbsp;&nbsp;events (lords, crowns, birthdays) | 3.9 | 2.8 | |
+| &nbsp;&nbsp;campaigning | 2.6 | 1.4 | |
+| &nbsp;&nbsp;succession's month | 2.1 | 0.18 | |
+| &nbsp;&nbsp;the yearly structures | 1.8 | 0.8 | |
+| &nbsp;&nbsp;disease | 0.9 | 0.4 | |
+| &nbsp;&nbsp;markets, wages, economy, population, harvest (others' monthly passes) | 4.5 | 4.1 | |
+| &nbsp;&nbsp;new game set up | 67.7 s | 32.6 s | 2.08× |
+| &nbsp;&nbsp;allocated a year; gen-2 collections in 5 years | 6.85 GB; 77 | 4.29 GB; 32 | |
+| Earth, 12 years, seed 2 | 76.8 s | 66.1 s | 1.16× |
+| Generated, 25 years, seed 4 | 70.5 s | 62.2 s | 1.13× |
+| Generated, 100 years, seed 1 | 287.5 s | 253.7 s | 1.13× |
+
+The hashes on this tree, `main`'s and the merged branch's alike: globe seed 1 `F5A9824D5C80D78A`, seed 2
+`E8FDEE18D866D262`; generated 25 years `07C625D9AD814890`, 100 years `25C14F33ECE65A14`; Earth `964AE8B8C71514A5`;
+the new games at seed 1 `042F3ECF…`, `B3D69BB5…`, `B5B56ECB…`; `validate`'s start hashes generated
+`A4E1F8BC5A5590F5`, Earth `98B835A33139289D`, globe `3856DBFD42698489`.
+
+With `--check` on this tree the globe's five years end on the same hash, every monthly check clean; the checks took
+27.5 s of the 266 s (a heavily loaded half hour: load average 50).
+
+The rest of this section was measured on the tree before that merge (`main` c069018, 15,700 provinces).
+
+**The globe, five years with the invariant checks, on the tree before the last merge** (`main` c069018 against this branch at its last
 commit, run side by side at a load average of about 20, while the test suite ran; profiler on):
 
 | | `main` | after | |
@@ -231,7 +265,7 @@ commit, run side by side at a load average of about 20, while the test suite ran
 
 Without the checks the globe's year is about 29.3 s on `main` and 17.6 s after, at that load.
 
-**The globe's seconds per simulated year, on the merged tree** (`main` c069018 against this branch merged with it,
+**The globe's seconds per simulated year, before the last merge** (`main` c069018 against this branch merged with it,
 the same five-year runs that gave the hashes above, run at the same time; no profiler):
 
 | | `main` | after | |
@@ -423,9 +457,18 @@ makes it one step per loan, the same sums in the same order. Measured after it, 
 more than off (31.7 against 25.2), of which the AI's asks for credit are still the largest part (`CreditOffers` builds
 every bank's offer with its name, for a sum: the `texts: false` path under "Measured, and left").
 
+### Checks before the report (on the tree merged with `main` a1d1095)
+
+The CLI in Release and the game (`dotnet build game/Project1337.csproj`) build without errors (the game's five
+warnings are in others' files); `P1337_SLOW=1 dotnet test sim.tests -c Release`: 498 passed, 1 skipped (the attrition
+test skipped on `main` too), the new `GlobeSaveAndLoadContinuesIdentically` among them; `validate` on the generated
+world, Earth and the globe clean, with the start hashes above; the globe's five years with `--check` clean.
+
 ## 3. The thin peoples as polities: what each decides, and at what cost (a proposal, nothing built)
 
-The globe makes 773 `tribal` polities of 715 peoples outside every realm (`worlds/globe/history/report.txt`). Each
+Measured on the globe as it stood before `main`'s rebuild from fourteen gazetteers (1,530 countries; it now has
+2,194, most of the new ones peoples of the Americas and Oceania, so the thin polities' share has grown). The globe made
+773 `tribal` polities of 715 peoples outside every realm (`worlds/globe/history/report.txt`). Each
 runs the whole of a realm's decisions. The gazetteers now record how a people was ruled (`"order":
 "bands|villages|chiefdoms|lordships"` on a place with a `people`, earth.md; 351, 281, 398 and 224 places in the
 gazetteers' sources), though the assembled globe does not yet carry it to the polity. What follows lists every
