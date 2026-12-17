@@ -833,7 +833,12 @@ herding hand's last addition return alike against what each returned in 1337 (`R
 and shows what is not modelled: the calendar, risk, the wool). Limits: the land each use has (settlement's), the herd
 (the grass's food follows it). Where 1337's grass was worked past its ceiling (its last hand returned nothing) the split
 stays as the jobs have it. Code: `sim/Systems/ProductionHands.cs`; hooks: `CropYear` and `GrassClass` take the
-allocation's hands; `Settlement.cs` `MonthlySettlement` calls `HandsYear`. Mod `production_no_hands` measures without.
+allocation's hands; `Settlement.cs` `MonthlySettlement` calls `HandsYear`. **Off by default** (`production_hands`
+false; mod `production_hands_on`): measured against P1c alone (generated, seeds 1 and 4, 100 years) the wage 25 years
+after is 1.22 against 1.23, the share of famine years after the pandemic 0.073 against 0.050 (`famine_after_to_before`
+0.72 against 0.55, out of its range), the arable at 60 years 0.72 against 0.73; rows in range 172 against 179. The
+hands that leave the grass leave the herd, which is the bad year's store (P1b's slaughter): its worth as a store is in
+1337's allocation (custom) but not in a hand's return. It goes on when P5 values the herd.
 **Measured** (seed 1): the grass's food eleven years after the pandemic 1.29 M rations against 0.87 M without (3.65 M in
 1337), but thirty years after 0.71 M against 0.83 M; the wage 25 years after 1.17 against 1.25 without. Most grass is
 worked below its floor (its days spread over more pasture than they can work, output in proportion to days): its last
