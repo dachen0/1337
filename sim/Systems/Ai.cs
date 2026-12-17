@@ -110,6 +110,7 @@ public sealed partial class Ai
     {
         if (meanRealmValueDay != St.Day)
         {
+            s.FillRealmValues(); // every realm's value for the day, in parallel; the mean is then summed in id order
             double sum = 0; int n = 0;
             foreach (var x in St.Countries) if (x.Alive) { sum += s.RealmValue(x.Id); n++; }
             meanRealmValue = sum / Math.Max(1, n);

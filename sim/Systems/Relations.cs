@@ -216,6 +216,21 @@ public sealed partial class Simulation
         return valueCache[c];
     }
 
+    /// <summary>
+    /// Fills the day's <see cref="RealmValue"/> of every living realm not yet asked today, in parallel: each is what
+    /// the first call would compute now (the realm's own provinces, read only), so a later call returns the same.
+    /// </summary>
+    internal void FillRealmValues()
+    {
+        EnsurePower();
+        EnsureOwned();
+        var cache = valueCache;
+        ParallelFor(State.Countries.Count, c =>
+        {
+            if (State.Countries[c].Alive && double.IsNaN(cache[c])) cache[c] = CountryValue(c);
+        });
+    }
+
     int[] conquestCount = Array.Empty<int>();
     int[] unjustCount = Array.Empty<int>();
     List<int>[] lostClaims = Array.Empty<List<int>>();
