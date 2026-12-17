@@ -73,6 +73,8 @@ public enum MoneyCause : byte
     OpeningCoin = 47, Struck = 48, FromBeyond = 49, ToBeyond = 50, Worn = 51, CoinForNewMarket = 52, CoinFloor = 53,
     // --- the account's own residual inside one booked sum (rounding)
     Rounding = 54,
+    // --- coin moving between markets (money v1): gross, each a transfer from market to market
+    TradeSettled = 55, PurseSpent = 56, BullionCarried = 57, GoodCoinLeft = 58, CoinMoved = 59, MarketsReformed = 60,
 }
 
 /// <summary>
@@ -195,6 +197,12 @@ public sealed class MoneyAccount
         MoneyCause.CoinForNewMarket => ("coin given to a market with no past when markets re-form", "no one"),
         MoneyCause.CoinFloor => ("a market's coin kept above zero", "no one"),
         MoneyCause.Rounding => ("rounding inside a booked sum", "no one"),
+        MoneyCause.TradeSettled => ("trade settled in coin between markets", ""),
+        MoneyCause.PurseSpent => ("the purse: taxes taken from one market, spent in another (v1)", ""),
+        MoneyCause.BullionCarried => ("bullion carried between markets", ""),
+        MoneyCause.GoodCoinLeft => ("good coin leaving a debased realm", ""),
+        MoneyCause.CoinMoved => ("coin moved by other systems (MoveCoin)", ""),
+        MoneyCause.MarketsReformed => ("coin passed on when markets re-form", ""),
         _ => (c.ToString(), ""),
     };
 }
@@ -270,6 +278,20 @@ public sealed partial class Simulation
         Book(MoneyCause.Justices, k, HolderKind.None, justices);
         double lines = own + dues + customs + tolls + grants + mint - (army + buildings + fleets + court + patronage + admin + garrisons + interest + justices);
         Book(MoneyCause.Rounding, HolderKind.None, k, income - expenses - lines);
+    }
+
+    /// <summary>
+    /// A market's month of coin to and from other markets (money v1): what arrived by each internal flow, booked as
+    /// a transfer between markets (gross; the payers' side is in the other markets' negative flows, so the net is zero).
+    /// </summary>
+    void BookMarketMonth(MarketMoney mk)
+    {
+        Book(MoneyCause.TradeSettled, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.TradeIn]));
+        Book(MoneyCause.PurseSpent, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Spending]));
+        Book(MoneyCause.BullionCarried, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Carried]));
+        Book(MoneyCause.GoodCoinLeft, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Gresham]));
+        Book(MoneyCause.CoinMoved, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Transfers]));
+        Book(MoneyCause.MarketsReformed, HolderKind.Market, HolderKind.Market, Math.Max(0, mk.Last[(int)CoinFlow.Reformed]));
     }
 
     /// <summary>Gold a crown shares among lords (each gets cost / n; with none, it goes to no one).</summary>

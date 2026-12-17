@@ -492,6 +492,7 @@ public sealed partial class Simulation
             var mk = mm.Markets[m];
             double add = 0;
             for (int k = 0; k < nf; k++) { add += mk.Last[k] - applied[m * nf + k]; mm.WorldFlows[k] += mk.Last[k]; }
+            if (MoneyAcct != null) BookMarketMonth(mk); // money account (MoneyAccount.cs): counting only
             double after = Math.Max(1e-9, mk.Coin + add);
             if (MoneyAcct != null)
             {

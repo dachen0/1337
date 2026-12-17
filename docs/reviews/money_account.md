@@ -1,0 +1,214 @@
+# The money account on the present code (PLAN §5.14, order of work item 1)
+
+Agent `agent/money`, 16 December 2026, on `realism` 4eee812 merged with money v1 (`99a48ff` and the commit that adds
+this file). This is the measurement the owner's rule is judged by: how much coin the present code makes from nothing
+and pays to no one, by cause, against everything else that moves.
+
+## Method
+
+`sim/Systems/MoneyAccount.cs` books every change of a balance of coin that the code keeps, by cause
+(`MoneyCause`), payer kind and payee kind (`HolderKind`): one `Book(...)` line beside each change (41 lines in 18
+files), counting only, no state. A flow from `None` into a balance is coin **made from
+nothing**; a flow from a balance to `None` is coin **paid to no one**. Balances kept today: crowns' treasuries
+(`Country.Treasury`), lords' chests (`Lord.Treasury`), markets' coin (money v1, `MarketMoney.Coin`), and the chests of
+fallen realms and ended lordships, which stay in the state but nothing reads them again (`Hoard`). For each kind,
+balance now − balance at the reset − (in − out) is the unexplained residual: **zero in every run** (largest 3 × 10⁻⁹
+gold in a year, no month with a residual; test `MoneyAccountChangesNothingAndExplainsEveryBalance` also shows the
+account leaves the state hash unchanged, money on and off). `run --check` was clean in all six runs.
+
+Runs (`run --years N --seed S --check --moneyaccount file.csv`, money off with `--mods money_off`): generated world,
+seeds 1 and 2, 50 years; earth, seed 1, 30 years; each with money v1 on and off. Units: gold a year. Treasuries and
+lords' chests are in gold at 1337 prices; markets' coin in gold of silver (11.2 kg); the ledger will make them one.
+
+## Headline
+
+| | gen 1 on | gen 1 off | gen 2 on | gen 2 off | earth on | earth off |
+|---|---:|---:|---:|---:|---:|---:|
+| made from nothing | 86,694 | 99,507 | 89,317 | 95,213 | 423,481 | 432,101 |
+| paid to no one | 77,456 | 90,544 | 79,814 | 86,758 | 369,034 | 379,958 |
+| between balances (incl. markets' trade) | 78,938 | 1,172 | 76,314 | 811 | 483,368 | 7,030 |
+| struck from the ground or landed | 1,287 | 0 | 1,213 | 0 | 3,523 | 0 |
+| worn, sent beyond, frozen in the fallen's chests | 5,001 | 3,355 | 4,609 | 3,078 | 19,516 | 14,035 |
+| output | 611,212 | 719,041 | 626,322 | 673,148 | 3,275,393 | 3,427,719 |
+| made from nothing, % of output | 14.2% | 13.8% | 14.3% | 14.1% | 12.9% | 12.6% |
+
+- **About 70 gold is made from nothing for every gold struck from a mine** (generated world; 120 on earth). Coin made
+  from nothing is 13–14% of output each year; it is half of all coin booked with money off and a third with money on
+  (where markets' trade adds the transfers between markets).
+- **Nine-tenths of it is paid to no one again within the year**; the rest piles up: lords' chests grow from 43,666 to
+  328,567 in 50 years (generated, seed 1) and from 149,807 to 1,243,746 in 30 years on earth, which is 2.6 times all
+  the coin in earth's markets; the chests of the fallen reach 185,809 (twice the markets' coin) and 484,145.
+- **Money v1 is closed inside the markets** (struck, landed, worn and drained are its only external flows, and its
+  purse moves coin between markets) **but the treasuries and chests sit outside it**: with money on, the numbers above
+  barely change.
+
+## By cause (gold a year, averaged over the run)
+
+| cause | payer → payee | gen 1 on | gen 1 off | gen 2 on | gen 2 off | earth on | earth off |
+|---|---|---:|---:|---:|---:|---:|---:|
+| LordIncome | none → lord | 69,896 | 80,743 | 73,334 | 78,174 | 326,707 | 329,139 |
+| CrownLand | none → crown | 7,741 | 9,325 | 7,532 | 7,819 | 57,591 | 63,223 |
+| Customs | none → crown | 2,693 | 3,108 | 2,651 | 2,937 | 14,894 | 16,609 |
+| LordsDues | none → crown | 3,032 | 3,402 | 2,930 | 3,082 | 14,027 | 13,981 |
+| Borrowed | none → crown | 1,389 | 1,339 | 1,123 | 1,501 | 4,764 | 4,047 |
+| Tolls | none → crown | 312 | 375 | 314 | 354 | 2,051 | 2,249 |
+| Grants | none → crown | 779 | 788 | 759 | 875 | 1,256 | 1,213 |
+| RebelTerms | none → lord | 392 | 121 | 267 | 109 | 780 | 746 |
+| MintFees | none → crown | 184 |  | 181 |  | 800 |  |
+| ForcedLoan | none → crown | 97 | 77 | 76 | 94 | 178 | 188 |
+| LeftUnpaid | none → crown | 99 | 75 | 71 | 67 | 147 | 247 |
+| Plunder | none → crown | 41 | 48 | 35 | 45 | 155 | 157 |
+| Seigniorage | none → crown | 39 | 104 | 43 | 156 | 131 | 303 |
+| LordHousehold | lord → none | 41,938 | 48,446 | 44,000 | 46,904 | 196,024 | 197,483 |
+| LordRetinue | lord → none | 15,072 | 17,406 | 15,984 | 17,001 | 67,350 | 68,508 |
+| Household | crown → none | 4,359 | 5,052 | 4,325 | 4,452 | 27,607 | 29,404 |
+| ArmyPay | crown → none | 2,880 | 2,877 | 2,321 | 2,858 | 19,326 | 20,716 |
+| Patronage | crown → none | 2,644 | 3,155 | 2,653 | 2,753 | 16,446 | 17,559 |
+| Administration | crown → none | 1,770 | 2,041 | 1,725 | 1,809 | 10,869 | 11,667 |
+| LordBuilding | lord → none | 3,149 | 5,349 | 3,353 | 5,321 | 7,858 | 10,676 |
+| Construction | crown → none | 1,412 | 1,545 | 1,338 | 1,315 | 6,467 | 7,170 |
+| GrainAbroad | crown → none | 165 | 239 | 165 | 176 | 3,760 | 4,605 |
+| Largesse | crown → none | 681 | 742 | 725 | 536 | 3,130 | 2,703 |
+| Interest | crown → none | 834 | 854 | 745 | 967 | 2,740 | 2,408 |
+| Repaid | crown → none | 384 | 526 | 354 | 439 | 1,816 | 1,475 |
+| Garrisons | crown → none | 743 | 798 | 720 | 718 | 1,437 | 1,534 |
+| Recruitment | crown → none | 202 | 231 | 178 | 214 | 1,254 | 1,116 |
+| BuildingUpkeep | crown → none | 300 | 390 | 278 | 285 | 1,047 | 1,140 |
+| Justices | crown → none | 693 | 651 | 710 | 723 | 645 | 610 |
+| Quarantine | crown → none | 60 | 57 | 75 | 73 | 677 | 657 |
+| Fleets | crown → none | 28 | 22 | 25 | 22 | 229 | 148 |
+| LordUpkeep | lord → none | 41 | 45 | 40 | 32 | 160 | 168 |
+| LordGrants | lord → none | 60 | 59 | 59 | 68 | 82 | 83 |
+| Recoinage | crown → none | 17 | 37 | 17 | 60 | 45 | 35 |
+| Hospitality | crown → none | 18 | 20 | 18 | 23 | 43 | 39 |
+| ArrearsPaid | crown → none | 8 | 3 | 5 | 8 | 14 | 50 |
+| GalleysReleased | crown → none |  |  |  |  | 7 | 5 |
+| TradeSettled | market → market | 37,967 |  | 37,471 |  | 230,861 |  |
+| BullionCarried | market → market | 21,668 |  | 20,499 |  | 142,893 |  |
+| PurseSpent | market → market | 17,832 |  | 17,093 |  | 100,607 |  |
+| RebelChest | lord → crown | 1,275 | 920 | 1,077 | 634 | 6,926 | 4,988 |
+| GiftToLord | crown → lord | 122 | 159 | 120 | 115 | 975 | 1,068 |
+| Homage | crown → crown | 20 | 48 | 11 | 29 | 772 | 712 |
+| PeaceGold | crown → crown | 30 | 43 | 22 | 28 | 187 | 226 |
+| Tribute | crown → crown | 10 | 3 | 6 | 5 | 107 | 35 |
+| GoodCoinLeft | market → market | 14 |  | 14 |  | 41 |  |
+| Struck | ground → market | 1,287 |  | 1,213 |  | 3,523 |  |
+| Fallen | lord → hoard | 3,178 | 3,041 | 2,919 | 2,863 | 13,597 | 12,144 |
+| Fallen | crown → hoard | 538 | 314 | 419 | 215 | 2,542 | 1,891 |
+| ToBeyond | market → beyond | 1,009 |  | 995 |  | 1,927 |  |
+| Worn | market → wear | 275 |  | 275 |  | 1,451 |  |
+
+Not booked as flows because no balance moves, but they are the economy's largest incomes and they are held by no
+one: of output, the classes keep about 82% (generated, seed 1, money on: 498,036 a year), the holders' take is 14%
+(84,519; the lords' chests get their part of it, booked above as LordIncome), the tithe 2.8% (16,924) and the crown's
+share 1.9% (11,803) (wages' `Division`, summed monthly).
+
+## By year (generated seed 1 and earth, money on; every five years)
+
+| year | made from nothing | paid to no one | between balances | struck | worn, beyond, frozen | output | from nothing / output | balances at year end (crowns, lords, markets, hoards) |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 1337 | 111,224 | 99,544 | 86,795 | 1,195 | 2,648 | 953,183 | 11.7% | 8,433, 60,343, 92,999, 1,165 |
+| 1342 | 102,126 | 99,845 | 98,276 | 1,143 | 4,612 | 655,108 | 15.6% | 8,397, 101,603, 91,730, 10,607 |
+| 1347 | 107,231 | 97,045 | 90,138 | 1,371 | 2,837 | 652,471 | 16.4% | 9,563, 130,080, 90,541, 19,376 |
+| 1352 | 108,420 | 96,666 | 82,503 | 1,266 | 4,663 | 683,899 | 15.9% | 10,134, 168,510, 89,645, 30,677 |
+| 1357 | 97,977 | 85,393 | 77,725 | 1,500 | 7,046 | 633,309 | 15.5% | 8,533, 204,493, 90,152, 51,755 |
+| 1362 | 84,109 | 76,205 | 74,571 | 1,365 | 5,025 | 595,196 | 14.1% | 10,281, 228,768, 91,301, 70,406 |
+| 1367 | 77,575 | 68,381 | 80,080 | 1,233 | 3,679 | 561,285 | 13.8% | 15,839, 244,911, 91,880, 94,882 |
+| 1372 | 70,424 | 61,483 | 77,450 | 1,243 | 6,200 | 525,521 | 13.4% | 9,966, 270,919, 92,000, 123,700 |
+| 1377 | 66,203 | 58,034 | 71,114 | 1,372 | 6,575 | 503,101 | 13.2% | 8,614, 290,199, 92,594, 147,262 |
+| 1382 | 62,486 | 53,890 | 71,775 | 1,249 | 3,468 | 498,527 | 12.5% | 8,105, 322,224, 93,264, 159,006 |
+| 1386 | 59,425 | 51,439 | 64,984 | 1,163 | 8,954 | 491,033 | 12.1% | 5,762, 328,567, 93,422, 185,809 |
+
+| earth | made from nothing | paid to no one | between balances | struck | worn, beyond, frozen | output | from nothing / output | balances at year end |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 1337 | 402,204 | 337,382 | 466,161 | 4,635 | 11,480 | 3,829,705 | 10.5% | 27,378, 202,708, 479,215, 6,430 |
+| 1342 | 426,264 | 382,704 | 542,762 | 4,066 | 12,655 | 3,600,724 | 11.8% | 43,212, 393,623, 480,240, 40,736 |
+| 1347 | 464,613 | 417,429 | 547,016 | 3,713 | 23,268 | 3,701,527 | 12.6% | 51,651, 601,297, 482,163, 91,599 |
+| 1352 | 468,107 | 409,153 | 512,428 | 3,425 | 38,451 | 3,550,475 | 13.2% | 55,313, 816,857, 484,163, 179,369 |
+| 1357 | 400,689 | 341,629 | 459,358 | 3,169 | 33,477 | 2,856,854 | 14.0% | 54,444, 949,399, 485,267, 319,332 |
+| 1362 | 409,546 | 355,944 | 415,247 | 2,938 | 16,037 | 3,014,315 | 13.6% | 56,947, 1,141,046, 484,738, 406,160 |
+| 1366 | 371,649 | 324,934 | 383,672 | 2,767 | 22,765 | 2,783,229 | 13.4% | 77,188, 1,243,746, 483,974, 484,145 |
+
+Opening stock (day 1): generated, crowns 14,595, lords 43,666 (six months of each lord's income, `InitRealm`),
+markets 98,708 (money v1: three months of monetised output); earth, crowns 21,887, lords 149,807, markets 489,155.
+None of the first two is estimated from sources.
+
+## Holders: kept as balances today, and implied
+
+- **Kept:** crowns' treasuries; lords' chests; markets' coin (money on); the fallen's chests (kept, never read).
+- **Named but holding nothing** (the payers and payees of the flows above): the domain's tenants and taxpayers, and
+  every class's earnings (pops); the lords' tenants; merchants and carriers (customs, tolls); the church (tithe);
+  towns; lenders (towns, banking houses, forced lenders: their capital, `Bank.Capacity`, `TownCapacity`,
+  `ForcedCapacity`, is recomputed each month from trade and never debited or credited); soldiers, garrisons, crews;
+  the household, officials, pensioners and annuitants; masons, workers and sellers of materials; collectors; mine
+  owners and the mint; grain sellers beyond the map. Debts and arrears are claims kept in `CrownFinance`, not coin.
+
+## What the account found, with the system that owns each
+
+1. **The purse is open** (finance and economy): every line of `CountryIncome` is made from nothing and every line of
+   `CountryExpenses` is paid to no one; the treasury is the difference (`Economy.cs` MonthlyEconomy). Step 3 closes it.
+2. **Lords' income and spending** (realm, `Realm.cs` lord months): the largest flow of all (LordIncome is 80% of all
+   coin made from nothing); lords keep about 17% of it and their chests grow without limit (earth: 1.24 million gold in
+   30 years). In a closed ledger that is coin withdrawn from circulation at a rate that would empty the markets: the
+   lords' spending rule needs a reason to spend or lend (realm) once the ledger is on.
+3. **The fallen's chests are frozen** (diplomacy `Annex`, realm `EndLord`): a realm's treasury and a lord's chest stay
+   with no one when the realm falls or the lordship ends (gen 3,500 a year, earth 16,000). They should pass to the
+   annexer, the escheating crown or the heir.
+4. **A rebel's chest is copied** (realm, `RealmConflict.cs`): when a rising is ended by terms, the new lord gets the
+   fallen rebel crown's treasury while the fallen realm keeps its own (120–780 a year). A bug in the books: the
+   transfer should move it.
+5. **Loans are made from nothing and repaid to no one** (finance): lenders' capital is not a balance. Interest
+   likewise goes to no one.
+6. **Expenses are paid before the coin is known** (finance, `CoverShortfall`): the month's expenses take the treasury
+   below zero, then loans fill it, then what is left is undone into arrears (LeftUnpaid, 70–250 a year).
+7. **Lords pay grants into nothing** (assemblies): the lords' contribution leaves their chests; the crown receives the
+   net, made from nothing; what collectors keep is paid to no one.
+8. **Mint fees are counted twice with money on** (money v1, mine): the struck silver goes to the market and the
+   crown's fee is made from nothing beside it. My bug: the fee must come out of the struck silver.
+9. **Grain bought abroad is paid beyond the map** (harvest): 3,800–4,600 a year on earth; with the whole Earth on the
+   map it becomes a purchase in a market.
+10. Small: the treasury floor and the lords' debt floor (make a little), succession gifts with no lords (would pay no
+    one; none occurred), plunder (taken from no one: the plundered province's people hold nothing).
+
+Money v1 itself: within the markets every flow is accounted (struck, landed, drained and worn are its only external
+flows; the coin given to a market with no past when markets re-form and the coin floor did not occur in these runs).
+Its purse moves the crown's income between markets (taxes taken where revenue is raised, spent where the armies stand
+and at the capital) but does not touch the treasury.
+
+## Gold and silver: should the ledger carry two metals?
+
+**Yes: carry the metal on every balance and transfer from the start; keep prices and the money of account in silver.**
+
+- *The ratio differed, and the difference moved bullion.* In medieval Europe gold was worth about 12 times its weight
+  in silver, ranging from 14:1 down to 9.5:1 (Munro, lecture notes on money in the pre-industrial world, University of
+  Toronto, `economics.utoronto.ca/munro5/03MONEY.pdf`, fetched 16 December 2026: the range is his; the dates of the
+  extremes I did not verify). In China a given weight of silver bought about twice as much gold as in Europe in the
+  sixteenth century (Flynn and Giráldez, "Born with a silver spoon", *Journal of World History* 6:2, 1995, pp.
+  201–221: their arbitrage example of 11 oz of silver for an ounce of gold in Amsterdam against about 5.5 in China, as
+  summarised in a 2018 critique in the *Open Economies Review*, `link.springer.com/article/10.1007/s11079-018-9506-z`;
+  the exact Chinese ratios for the fourteenth century I could not verify). Older literature puts India near 8:1 in the
+  thirteenth century and disputes it (a nineteenth-century history of currency, Gutenberg 38381; not reliable). Silver
+  went east and gold came west because each was dearer where it went: a single metal can show the silver drain (my
+  v1 does, as a lower silver price level in the East) but not the gold coming back the other way, nor the ratio
+  converging when American silver arrives (Flynn and Giráldez date the Chinese and world ratios meeting near 1640 and
+  1750, per the same summary).
+- *The metals had different users.* Gold coin (florins, ducats) for great payments, banking, ransoms and the papacy's
+  remittances; silver and billon for wages and markets; debasement fell on the silver and billon coins. Credit (wealth
+  design) and the church's payments will want gold.
+- *What it costs.* Two numbers per balance and per market (and a gold:silver ratio per market that follows its two
+  stocks); every `Transfer` names a metal (silver unless said); bullion carriage arbitrages both price levels and
+  ratios. The price level stays in silver. With no gold field and no gold node declared, gold balances stay zero and
+  the cost is the second number.
+- *What I could not verify:* the fourteenth-century ratios in India and China, and how much gold reached Europe from
+  the Sahel against Hungary. The decision does not depend on the exact numbers, only on the ratios having differed by a
+  factor of about two between the ends of Eurasia, which every source above agrees on.
+
+## Reproduce
+
+```
+dotnet run -c Release --project tools/Cli -- run --years 50 --seed 1 --check --moneyaccount acc.csv [--mods money_off]
+dotnet run -c Release --project tools/Cli -- run --world earth --years 30 --seed 1 --check --moneyaccount acc.csv
+```
+
+The CSV has one row per year, cause, payer and payee (`flow`), each kind's balance and unexplained residual, and the
+wages division's incomes held by no one (`implied`).
