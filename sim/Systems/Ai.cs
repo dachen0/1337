@@ -145,6 +145,7 @@ public sealed partial class Ai
             double score = (0.5 + 0.25 * Math.Min(ratio, 2)) * Math.Sqrt(gain) * (just ? 1 : D.AiUnjustWarFactor) * (truce ? 0.2 : 1)
                            * (1 - s.Opinion(c.Id, n) / 100) * (overSea ? D.AiSeaWarFactor : 1);
             if (score > bestScore) { bestScore = score; best = n; bestAim = aim; bestProvinces = provinces; }
+            s.Prospects?.Scored(c.Id, n, score); // the shadow log of conquest prospects (Prospect.cs)
         }
         // Armies by source: the lords are asked first (the same preview the player sees); a war they oppose is put off.
         if (best >= 0 && !s.AiLordsWillFollow(c.Id, best, bestAim, bestProvinces)) return;
@@ -152,6 +153,13 @@ public sealed partial class Ai
     }
 
     (WarAimKind, int[]) ChooseAim(Country c, int n)
+    {
+        var chosen = ChooseAimFor(c, n);
+        s.Prospects?.Considered(c.Id, n, chosen.Item1, chosen.Item2); // the shadow log of conquest prospects (Prospect.cs)
+        return chosen;
+    }
+
+    (WarAimKind, int[]) ChooseAimFor(Country c, int n)
     {
         var claimed = s.ClaimableProvinces(c.Id, n);
         if (claimed.Count > 0 && claimed.Count == s.ProvincesOf(n).Count && claimed.Count <= D.MaxAimProvinces)
