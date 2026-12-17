@@ -540,7 +540,7 @@ not the test: each item of C names the problem it solves.
      visible.
 4. **"The store owns derived values; saved-or-derived; conservation."**
    - *Agreed on saved-or-derived and on conservation.*
-   - *Disagreed on a general memo engine* (Salsa-like): our derived values are read in hot loops, and the bench (A.10)
+   - *Disagreed on a general memo engine* (Salsa-like): our derived values are read in hot loops, and the bench (C.6)
      shows per-access bookkeeping doubles a loop's cost.
    - Instead: per-module version counters, and caches declared with the modules they read, invalidated by those
      modules' versions (C.4). A save/load lockstep test per module checks what the declarations cannot.
@@ -575,7 +575,7 @@ not the test: each item of C names the problem it solves.
 
 | option | what it stops | cost | verdict |
 |---|---|---|---|
-| Hand each step only the handles it declared (`Reader<Climate>`, `Writer<Harvest>`) | Nothing, unless the module cannot otherwise reach `GameState`; in one assembly it always can | Every signature changes; a handle per access is slow if checked per access (A.10: ×2) | No |
+| Hand each step only the handles it declared (`Reader<Climate>`, `Writer<Harvest>`) | Nothing, unless the module cannot otherwise reach `GameState`; in one assembly it always can | Every signature changes; a handle per access is slow if checked per access (C.6: ×2) | No |
 | The analyser checks each step's measured access against the declaration (stage 0 now, a build-time Roslyn analyzer later) | Any undeclared cross-module read or write, transitively, including through cascades | Approximate in both directions (A.1); a run of 25–45 s, or an incremental analyzer in the build | **Yes, for every module** |
 | Separate assemblies, members `internal` | Compile-time: another module cannot name private state at all | Assemblies cannot be cyclic. The 66-method recursive cluster spans 15 systems, so only modules outside it can be split. | **Yes, later, for leaves** (climate, known world, persons, disease's sailing), once the analyser shows they have no cycle back |
 
@@ -656,7 +656,8 @@ batch can see past it.
 - Effects are delayed from the middle of a step to its end. For example, a commander who dies in the battle step now
   dies before the sieges step reads armies; deferred, he would die after the battles step's other battles. Results
   change, so hashes move.
-- Each cascade is one stage with one re-pin. `Kill` goes first: it has the fewest call sites and the widest reach.
+- Each cascade is one stage with one re-pin. `Kill` goes first: it has few call sites (7), and it is the cascade the most
+  steps and handlers reach first (6, tied with `RaiseBusiness`).
 - `Execute` from the AI comes last. The AI already decides through commands (`Execute[HireMastersCmd]` and the rest),
   so for the AI "deferred" means "applied at the end of the AI's step", which is close to today.
 
@@ -724,9 +725,15 @@ spoilage, the world beyond.
 **Check.** A residual test per family, as `MoneyAccount` does for coin: holdings at the end equal holdings at the start,
 plus sources, minus sinks. Run it in debug and in CI, not in release.
 
-**Why.** This is the Solana balance check (B), placed where our quantities are. It solves P8 without an order. Transfers
-commute when applied in a fixed order, so two steps that only transfer between holders need not be ordered with respect
-to each other's transfers (C.2 check 2).
+**Why.** This is the Solana balance check (B), placed where our quantities are. It solves P8 without an order.
+
+**When transfers commute.** A transfer that does not read the balances it changes commutes with others in exact
+arithmetic. Applied in a fixed order (step order, then item index), it also gives the same bits. Two steps whose only
+writes to a module are such transfers need not be ordered with respect to each other (C.2 check 2). A payment that first
+checks the payer can afford it reads its balance, so it is not such a transfer and must be ordered. Today's coin moves
+are of that kind: `MoveValue` pays at most what the payer holds, in proportion to its silver and gold
+(`MoneyLedger.cs:227`–`246`), and `Pay` records the rest as owed. Making coin transfers commute would need payments
+to be claimed first and settled at a sync point (deterministic reservations, B). That changes results.
 
 **Scope.**
 
@@ -742,12 +749,13 @@ countries).
 
 **The setup.**
 
-- The inner loop of population's month (`Economy.cs:196`–`236`) is copied with its arithmetic intact: growth, famine
-  deaths, the drift of satisfaction.
+- The inner loop of population's month (`Economy.cs:196`–`236`) is copied: growth against capacity and unemployment,
+  famine deaths, the drift of satisfaction. Two terms are replaced by simple stand-ins of the same shape: the
+  satisfaction target, and wages' term in the growth rate.
 - The per-province terms are computed once beforehand and shared by every version, so only the way the groups' fields
   are reached differs.
 - Both versions give identical results (famine sums equal; largest difference in a group 0).
-- Run alongside two other long jobs, load ~25 on 32 cores; 300 repetitions each, order rotated.
+- Run alongside other long jobs, load ~25 on 32 cores; 300 repetitions each, order rotated.
 
 | version | median ms a pass | 10th–90th percentile |
 |---|---:|---:|
