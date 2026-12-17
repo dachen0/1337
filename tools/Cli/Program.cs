@@ -43,6 +43,7 @@ try
         "persons" => PersonsReport.Command(opts, LoadData),
         "known-world" => KnownWorldReport.Command(args, opts, LoadData, root), // the known world (KnownWorldReport.cs)
         "production" => ProductionReport.Command(opts, LoadData), // production (ProductionReport.cs): crops by farming system
+        "towns" => TownsReport.Command(opts, LoadData), // towns stage 1 (TownsReport.cs): the town record, its flows and the urban share
         _ => Help(),
     };
 }

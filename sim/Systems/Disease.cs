@@ -397,6 +397,7 @@ public sealed partial class Simulation
     double KillPops(Outbreak o, int p, double dead, int part = 0)
     {
         if (dead <= 0) return 0;
+        if (part != 0 && UrbanOn) return KillUrbanPart(o, p, dead, part); // towns (Urban.cs): the town's people are the record's
         var pops = State.Provinces[p].Pops;
         var cm = classMortality[o.Disease];
         // part: 0 all of them, 1 the town's (trading classes), 2 the country's (DiseaseSplit.cs).

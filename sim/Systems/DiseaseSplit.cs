@@ -41,14 +41,44 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>Thousands of people living as townspeople: the trading classes' pops.</summary>
+    /// <summary>Thousands of people living as townspeople: the trading classes' pops, or the town record's people
+    /// where towns are on (Urban.cs).</summary>
     public double TownPeople(int p)
     {
+        if (UrbanOn) return UrbanPeople(p);
         if (tradeWeight.Length != Data.PopClasses.Count) EnsureDiseases();
         double t = 0;
         foreach (var g in State.Provinces[p].Pops)
             if (tradeWeight[g.Class] > 0) t += g.Size;
         return t;
+    }
+
+    /// <summary>
+    /// With the town record on (Urban.cs): the part's dead from each pop by its people in that part (the class's town
+    /// share, or the rest) and the class's mortality, at most 95% of the pop's people in the part.
+    /// </summary>
+    double KillUrbanPart(Outbreak o, int p, double dead, int part)
+    {
+        var pops = State.Provinces[p].Pops;
+        var cm = classMortality[o.Disease];
+        double In(PopGroup g) { double s = UrbanClassShare(p, g.Class); return g.Size * (part == 1 ? s : 1 - s); }
+        double w = 0;
+        foreach (var g in pops) w += In(g) * cm[g.Class];
+        if (w <= 0) return 0;
+        double k = dead / w, total = 0;
+        if (o.DeathsByClass.Length < cm.Length) o.DeathsByClass = Resized(o.DeathsByClass, cm.Length, 0.0);
+        foreach (var g in pops)
+        {
+            double inPart = In(g);
+            if (inPart <= 0) continue;
+            double x = Math.Min(inPart * 0.95, inPart * cm[g.Class] * k);
+            g.Size -= x;
+            o.DeathsByClass[g.Class] += x;
+            total += x;
+        }
+        PopAccount?.AddDisease(o.Disease, p, -total);
+        if (FamilyOn) FamilyEpidemicKill(o, p, total);
+        return total;
     }
 
     /// <summary>Smallest town (thousands) that is a part of its own; below it everyone is country.</summary>
@@ -82,7 +112,9 @@ public sealed partial class Simulation
         var dd = Data.DiseaseDefines;
         double reference = ReferenceUsedDensity(def);
         double want = 1 + dd.PovertyTransmission * Math.Clamp(Want(p), 0, 1);
-        double fT = Math.Clamp(Math.Pow(Math.Max(1e-6, dd.TownDensityPerKm2 / reference), def.DensityExponent), def.DensityMin, def.DensityMax);
+        // towns (Urban.cs): the record's derived density (town_density_fixed_km2 above zero holds it, for comparison)
+        double townDensity = !UrbanOn ? dd.TownDensityPerKm2 : D.TownDensityFixedKm2 > 0 ? D.TownDensityFixedKm2 : UrbanDensityKm2(p);
+        double fT = Math.Clamp(Math.Pow(Math.Max(1e-6, townDensity / reference), def.DensityExponent), def.DensityMin, def.DensityMax);
         double dC = nCountry * 1000 / CountryKm2(p);
         double fC = Math.Clamp(Math.Pow(Math.Max(1e-6, dC / reference), def.DensityExponent), def.DensityMin, def.DensityMax);
         return (fT * want, fC * want);

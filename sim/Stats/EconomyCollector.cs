@@ -11,6 +11,7 @@ public sealed class EconomyCollector : StatsCollector
     int months;
     int samples;
     double outputSum, popSum, workersSum, nonFarmWorkersSum, unemployedSum, urbanSum, landownerSum;
+    bool urbanRecord;
     // Sectors by index (0 = unclassified); job name → sector index, filled as jobs are met.
     readonly List<string> sectors = new() { "unclassified" };
     readonly Dictionary<string, int> sectorOfJob = new(StringComparer.Ordinal);
@@ -85,12 +86,14 @@ public sealed class EconomyCollector : StatsCollector
             var ps = st.Provinces[p];
             buildings += ps.Buildings.Count;
             if (ps.Pops.Count == 0) continue;
+            bool record = urbanRecord = sim.UrbanOn; // towns (Urban.cs): the town record's people, not the urban classes
             foreach (var g in ps.Pops)
             {
                 pop += g.Size;
-                if (urban[g.Class]) urbanPop += g.Size;
+                if (!record && urban[g.Class]) urbanPop += g.Size;
                 if (landowner[g.Class]) landownerPop += g.Size;
             }
+            if (record) urbanPop += sim.UrbanPeople(p);
             double o = sim.ProvinceOutput(p);
             output += o;
             if (ps.Owner >= 0 && ps.Owner < countryOutput.Length) countryOutput[ps.Owner] += o;
@@ -209,7 +212,7 @@ public sealed class EconomyCollector : StatsCollector
             result.Metrics["econ.sector.unclassified"].Note = "jobs without a sector in settings.job_sectors: " + string.Join(", ", unclassifiedJobs);
         result.Set("econ.nonfarm_workers", Ratio(nonFarmWorkersSum, workersSum));
         result.Set("econ.unemployment", Ratio(unemployedSum, popSum));
-        result.Set("econ.urban_share", Ratio(urbanSum, popSum), "classes: " + string.Join(", ", Ctx.Settings.UrbanClasses));
+        result.Set("econ.urban_share", Ratio(urbanSum, popSum), urbanRecord ? "the town record's people (towns_enabled)" : "classes: " + string.Join(", ", Ctx.Settings.UrbanClasses));
         result.Set("econ.landowner_share", Ratio(landownerSum, popSum), "classes: " + string.Join(", ", Ctx.Settings.LandownerClasses));
         result.Set("econ.crown_share_peace", Ratio(peaceIncome, peaceOutput), $"{peaceSamples} country-samples at peace");
         if (warSamples > 0) result.Set("econ.crown_share_war", Ratio(warIncome, warOutput), $"{warSamples} country-samples at war");

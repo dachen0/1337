@@ -77,6 +77,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WagesState? Wages;
     /// <summary>Land stocks and villages (Settlement.cs); null, and not saved, while settlement is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SettlementState? Settlement;
+    /// <summary>The town record (Urban.cs, towns stage 1); null, and not saved, while towns are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public UrbanState? Urban;
     /// <summary>Production (Production.cs): the seed reserve, the area sown and the running ration; null, and not saved, while production_crops is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ProductionState? Production;
     /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
