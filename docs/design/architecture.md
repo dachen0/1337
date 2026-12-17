@@ -1230,8 +1230,9 @@ read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps
 - At run time nothing is written. The three lags it adds (succession, known_world and ai on KnownWorld) are declared
   Unread.
 - This is not a lazy initialiser: every reader passes `create: false` (`KnownWorldViews.cs:337`, `:464`). Splitting
-  the accessor into a finder and a creator would remove the three lags and change no hash. It is on the list for the
-  step before stage 3, with the initialisers.
+  the accessor into a finder and a creator would remove the three lags and change no hash. *Done in stage 2:*
+  `KwFindHolder` reads, `KwHolder` adds. Three false writes went (ai, war_stakes and succession on KnownWorld) and nine
+  lags by `deps check`'s count, two at module grain (ai and known_world on KnownWorld); no hash moved.
 
 ### E.6 Merging a branch across this change
 
