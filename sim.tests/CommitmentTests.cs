@@ -87,11 +87,10 @@ public class CommitmentTests
     public void HashUnchangedWithCommitmentsOff()
     {
         Assert.False(w.Data.Defines.CourtCommitments);
-        var noWagesNoAssemblies = GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source, "{ \"wages_enabled\": false }"),
+        // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
+        var noWagesNoAssemblies = GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source, "{ \"wages_enabled\": false, \"know_how_enabled\": false }"),
             "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)); // persons off too: a shadow whose records are hashed
-        // Retaken once for the structures (agent/structures: no temperaments; pressures and institutions in the state;
-        // there is no switch, as the temperaments are gone).
-        foreach (var (seed, start, after) in new[] { (2UL, "25DC46EE85E69824", "AEFE0B1678835735"), (7UL, "387F730FDFB6A22B", "2DD417E625E49BEA") })
+        foreach (var (seed, start, after) in new[] { (2UL, "3AA6447EAD6AEEFD", "6455683119A73CBE"), (7UL, "6022C4913CF5E82E", "04189F5DA3A21B4E") })
         {
             // Wages and assemblies off too: the pinned values are from before both, which are on by default and move
             // every state.

@@ -194,7 +194,8 @@ public class CampaignTests
         // falls short in 11 (7.7k against 8.7k) and 12 (6.6k against 11.1k).
         var sim = Simulation.NewGame(w.DataNoMarkets, 13);
         // 30 years: with armies sized by the crown's budget (Finance.cs) the small test world sees few campaigns, and
-        // over 15 years a single bloody battle can outweigh them (seeds 11–14 all hold over 30).
+        // over 15 years a single bloody battle can outweigh them (seeds 11–14 all held over 30 before know-how; with
+        // it seed 12 holds with and without know-how, 11 and 13–16 go either way on this small world).
         Run(sim, 30 * 365);
         var st = sim.CampaignStats;
         Assert.True(st.BattleLosses > 0);

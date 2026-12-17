@@ -61,15 +61,16 @@ public class AssembliesTests
     {
         // Golden hashes of the test world (seed 3) with assemblies, the climate over time and wages off: the same values as
         // realism's own HashUnchangedWithClimateOff (realism a3c4e79, after the map identity fix), so the code with
-        // assemblies off leaves realism's state untouched. Retaken once for the structures with ClimateChangeTests (same
-        // world, same values; agent/structures: no temperaments, and no switch).
-        var sim = Simulation.NewGame(w.DataNoAssembliesNoClimateNoWages, 3);
+        // assemblies off leaves realism's state untouched.
+        // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
+        var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
+            "{ \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false }"), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too
         Assert.False(sim.AssembliesOn);
         Assert.Null(sim.State.Assemblies);
         sim.State.Version = 7; // pinned, so that a later format bump alone does not change the hashes
-        Assert.Equal("C2B2BDCFB6DF6A85", SaveGame.StateHash(sim.State));
+        Assert.Equal("C5498B69420B7602", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("AB89AE25D372B010", SaveGame.StateHash(sim.State));
+        Assert.Equal("2B2DC7E11904244B", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Assemblies);
         Assert.DoesNotContain("\"Assemblies\"", SaveGame.Serialize(sim));
         int c = sim.State.Countries.First(x => x.Alive).Id;

@@ -46,6 +46,9 @@ public sealed partial class GameData
     /// <summary>Kinds of ship (common/ships; sim/Systems/Sea.cs).</summary>
     public readonly Registry<ShipKindDef> Ships = new("ship");
     public DiseaseDefines DiseaseDefines = new();
+    public readonly Registry<PracticeDef> Practices = new("practice");
+    public readonly Registry<AdvanceDef> Advances = new("advance");
+    public PracticeDefines PracticeDefines = new();
     public MapData Map = new();
     public ScenarioDef Scenario = new();
     /// <summary>Wars and ties at the start date (history/diplomacy.json, optional).</summary>
@@ -89,6 +92,9 @@ public sealed partial class GameData
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);
         ReportNulls(g.DiseaseDefines, "common/disease_defines", errors);
+        LoadRegistry(src, "common/practices", g.Practices, errors);
+        LoadRegistry(src, "common/advances", g.Advances, errors);
+        g.PracticeDefines = PracticeData.LoadDefines(src, errors);
         if (errors.Count > 0) throw new DataException(errors);
 
         g.Map = MapLoader.Load(src, errors);
@@ -117,6 +123,7 @@ public sealed partial class GameData
         HistorySetupData.Validate(g.StartDiplomacy, g.Lordships, g.Scenario, g.Map, errors);
         HistorySetupData.ValidateRealms(g.RealmStart, g.Scenario, g.RealmTypes.All.Select(t => t.Id).ToList(), g.Map, errors);
         g.ValidateSea(errors);
+        PracticeData.Validate(g, errors);
         if (errors.Count > 0) throw new DataException(errors);
         g.ComputeTravelTimes();
         return g;
