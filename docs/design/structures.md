@@ -368,7 +368,7 @@ people with a background (village notable, artisan, clergy, gentry, master, merc
 child rises under its strongest grown lord that is itself past the revolt line (`FactionLeader`); a rebel realm whose
 leader dies without heirs is led by a man of its own gentry (`RebelSuccessor`).
 
-**Calibration and departures** (four seeds, 100 years, against realism at 08b3a6a; the report is
+**Calibration and departures** (four seeds, 100 years, against realism at 2b481e5; the report is
 `docs/reviews/plausibility_after_structures.md`). Every constant is the design's value or a definition: none was
 turned to fit a row. Rows the change moves out of range are left there with their causes (the report). Departures
 from the design: "Squeezed" is not counted while the lord's lands are occupied in a war he has left (the squeeze is
