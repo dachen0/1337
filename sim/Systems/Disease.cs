@@ -786,8 +786,11 @@ public sealed partial class Simulation
                 var ar = Data.DiseaseDefines.OwnRandomStream && Epi.Own != null ? ArrivalRng(d) : State.Rng;
                 if (ar.Chance(def.ArrivalChanceYearly))
                 {
-                    int day = State.Day + ar.Next(365);
+                    // Off, the draws keep their old order (the site first, then the day) so the shared stream is as it was.
+                    bool own = ReferenceEquals(ar, State.Rng) == false;
+                    int day = own ? State.Day + ar.Next(365) : 0;
                     int site = ArrivalSite(d);
+                    if (!own) day = State.Day + ar.Next(365);
                     if (site >= 0) Schedule(day, EventKind.DiseaseIntroduction, d + 256 * (int)OutbreakRoute.Outside, site);
                 }
             }

@@ -447,4 +447,26 @@ public class DiseaseRoundTwoTests
         // what the harbours carry. It is the timing that confounded the experiments.
         Assert.NotEqual(a.DiseaseStateOf(d).FirstArrivalProvince, b.DiseaseStateOf(d).FirstArrivalProvince);
     }
+
+    /// <summary>
+    /// A ship from beyond the map lands where it lands (the first arrival must not move with the season or the
+    /// trade); a return by contact from a place that still holds the disease does depend on who there can catch it.
+    /// </summary>
+    [Fact]
+    public void OnlyTheArrivalFromOutsideIsSureToLand()
+    {
+        int d = w.Data.Diseases.IndexOf(Plague);
+        Assert.True(w.Data.DiseaseDefines.OwnRandomStream);
+        bool Lands(OutbreakRoute route)
+        {
+            var sim = Simulation.NewGame(w.Data, 5);
+            int p = BusyProvince(sim);
+            sim.DiseaseStateOf(d).Immune[p] = sim.TotalPop(p);   // nobody there can catch it
+            sim.Schedule(sim.State.Day + 1, EventKind.DiseaseIntroduction, d + 256 * (int)route, p);
+            Run(sim, 3);
+            return sim.YearsSinceOutbreak(d, p) >= 0;
+        }
+        Assert.True(Lands(OutbreakRoute.Outside), "a ship from outside lands even where the trade and the season would have refused it");
+        Assert.False(Lands(OutbreakRoute.Reservoir), "a return by contact needs people who can catch it");
+    }
 }

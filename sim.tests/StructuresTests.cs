@@ -214,7 +214,8 @@ public class StructuresTests
     [Fact]
     public void WithArmiesBySourceLordsWhoseMenServeFightOn()
     {
-        var sim = Simulation.NewGame(w.Data, 8);
+        // Seed 10: seed 8 had no lord's contingent serving once disease round two reshuffled the small world.
+        var sim = Simulation.NewGame(w.Data, 10);
         Assert.True(sim.ArmiesOn);
         Run(sim, 400);
         int c = FeudalRealm(sim);
