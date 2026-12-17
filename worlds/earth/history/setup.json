@@ -2209,6 +2209,36 @@
       ]
     },
     {
+      "tag": "DIA",
+      "name": "Kingdom of Diara",
+      "color": "#bd64db",
+      "capital": 3309,
+      "culture": "soninke",
+      "religion": "african_traditional",
+      "treasury": 57,
+      "provinces": [
+        3259,
+        3260,
+        3261,
+        3292,
+        3293,
+        3296,
+        3297,
+        3303,
+        3305,
+        3306,
+        3307,
+        3309,
+        3310
+      ],
+      "armies": [
+        {
+          "location": 3309,
+          "regiments": 2
+        }
+      ]
+    },
+    {
       "tag": "DIT",
       "name": "Dithmarschen",
       "color": "#8fdb55",
@@ -3209,6 +3239,43 @@
         {
           "location": 1168,
           "regiments": 6
+        }
+      ]
+    },
+    {
+      "tag": "GAO",
+      "name": "Kingdom of Gao (Songhay)",
+      "color": "#7166d1",
+      "capital": 2950,
+      "culture": "songhay",
+      "religion": "sunni",
+      "treasury": 68,
+      "provinces": [
+        2894,
+        2899,
+        2901,
+        2930,
+        2942,
+        2944,
+        2945,
+        2947,
+        2948,
+        2949,
+        2950,
+        2951,
+        2952,
+        2953,
+        2954,
+        2955,
+        2956,
+        2957,
+        2962,
+        3356
+      ],
+      "armies": [
+        {
+          "location": 2950,
+          "regiments": 3
         }
       ]
     },
@@ -4597,6 +4664,34 @@
       ]
     },
     {
+      "tag": "JLF",
+      "name": "Jolof",
+      "color": "#8ead4c",
+      "capital": 3272,
+      "culture": "wolof",
+      "religion": "african_traditional",
+      "treasury": 76,
+      "provinces": [
+        3210,
+        3211,
+        3212,
+        3213,
+        3214,
+        3215,
+        3217,
+        3271,
+        3272,
+        3274,
+        3275
+      ],
+      "armies": [
+        {
+          "location": 3272,
+          "regiments": 4
+        }
+      ]
+    },
+    {
       "tag": "JMU",
       "name": "Rajas of Jammu and Rajauri",
       "color": "#3ea83c",
@@ -5690,28 +5785,9 @@
       "capital": 3326,
       "culture": "malinke",
       "religion": "sunni",
-      "treasury": 197,
+      "treasury": 159,
       "provinces": [
-        2894,
-        2899,
-        2901,
-        2930,
-        2942,
-        2944,
-        2945,
         2946,
-        2947,
-        2948,
-        2949,
-        2950,
-        2951,
-        2952,
-        2953,
-        2954,
-        2955,
-        2956,
-        2957,
-        2962,
         2963,
         2964,
         2965,
@@ -5721,17 +5797,6 @@
         2971,
         3187,
         3191,
-        3210,
-        3211,
-        3212,
-        3213,
-        3214,
-        3215,
-        3216,
-        3217,
-        3218,
-        3219,
-        3220,
         3221,
         3229,
         3230,
@@ -5741,10 +5806,6 @@
         3235,
         3236,
         3237,
-        3238,
-        3239,
-        3240,
-        3241,
         3242,
         3243,
         3244,
@@ -5762,51 +5823,15 @@
         3256,
         3257,
         3258,
-        3259,
-        3260,
-        3261,
-        3262,
-        3263,
-        3264,
-        3265,
-        3266,
-        3267,
-        3268,
-        3269,
-        3270,
-        3271,
-        3272,
-        3273,
-        3274,
-        3275,
         3282,
         3284,
         3285,
-        3286,
         3287,
         3288,
-        3289,
-        3290,
         3291,
-        3292,
-        3293,
         3294,
         3295,
-        3296,
-        3297,
-        3298,
-        3299,
-        3300,
-        3301,
-        3302,
-        3303,
-        3304,
-        3305,
-        3306,
-        3307,
         3308,
-        3309,
-        3310,
         3311,
         3312,
         3313,
@@ -5847,11 +5872,9 @@
         3349,
         3350,
         3351,
-        3352,
         3353,
         3354,
         3355,
-        3356,
         3357,
         3358,
         3360,
@@ -5890,7 +5913,7 @@
       "armies": [
         {
           "location": 3326,
-          "regiments": 12
+          "regiments": 9
         }
       ]
     },
@@ -6329,6 +6352,27 @@
         {
           "location": 1339,
           "regiments": 6
+        }
+      ]
+    },
+    {
+      "tag": "MEM",
+      "name": "Mema",
+      "color": "#75d8b4",
+      "capital": 3289,
+      "culture": "soninke",
+      "religion": "sunni",
+      "treasury": 49,
+      "provinces": [
+        3286,
+        3289,
+        3290,
+        3352
+      ],
+      "armies": [
+        {
+          "location": 3289,
+          "regiments": 2
         }
       ]
     },
@@ -8888,17 +8932,41 @@
       ]
     },
     {
+      "tag": "SNE",
+      "name": "Sine and Saloum",
+      "color": "#6857b2",
+      "capital": 3219,
+      "culture": "serer",
+      "religion": "african_traditional",
+      "treasury": 60,
+      "provinces": [
+        3216,
+        3218,
+        3219,
+        3220,
+        3238,
+        3239
+      ],
+      "armies": [
+        {
+          "location": 3219,
+          "regiments": 3
+        }
+      ]
+    },
+    {
       "tag": "SNH",
       "name": "Sanhaja of the western desert",
       "color": "#68d1b5",
-      "capital": 3276,
+      "capital": 3263,
       "culture": "zenaga",
       "religion": "sunni",
-      "treasury": 30,
+      "treasury": 33,
       "provinces": [
         3206,
         3207,
         3209,
+        3263,
         3276,
         3277,
         3278,
@@ -8906,7 +8974,7 @@
       ],
       "armies": [
         {
-          "location": 3276,
+          "location": 3263,
           "regiments": 1
         }
       ]
@@ -9358,6 +9426,34 @@
         {
           "location": 359,
           "regiments": 1
+        }
+      ]
+    },
+    {
+      "tag": "TKR",
+      "name": "Kingdom of Takrur",
+      "color": "#ba805e",
+      "capital": 3273,
+      "culture": "toucouleur",
+      "religion": "sunni",
+      "treasury": 67,
+      "provinces": [
+        3240,
+        3241,
+        3262,
+        3264,
+        3265,
+        3266,
+        3267,
+        3268,
+        3269,
+        3270,
+        3273
+      ],
+      "armies": [
+        {
+          "location": 3273,
+          "regiments": 3
         }
       ]
     },
@@ -9866,6 +9962,29 @@
       "armies": [
         {
           "location": 1470,
+          "regiments": 2
+        }
+      ]
+    },
+    {
+      "tag": "WGD",
+      "name": "Wagadu",
+      "color": "#6cb55c",
+      "capital": 3299,
+      "culture": "soninke",
+      "religion": "sunni",
+      "treasury": 44,
+      "provinces": [
+        3298,
+        3299,
+        3300,
+        3301,
+        3302,
+        3304
+      ],
+      "armies": [
+        {
+          "location": 3299,
           "regiments": 2
         }
       ]
@@ -110661,31 +110780,25 @@
           "class": "nobles",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.238
+          "size": 0.28
         },
         {
           "class": "clergy",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.298
+          "size": 0.35
         },
         {
           "class": "burghers",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.595
+          "size": 0.701
         },
         {
           "class": "peasants",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 18.716
-        },
-        {
-          "class": "peasants",
-          "culture": "serer",
-          "religion": "sunni",
-          "size": 3.503
+          "size": 22.019
         }
       ],
       "buildings": []
@@ -110733,31 +110846,25 @@
           "class": "nobles",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.233
+          "size": 0.274
         },
         {
           "class": "clergy",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.291
+          "size": 0.343
         },
         {
           "class": "burghers",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.583
+          "size": 0.685
         },
         {
           "class": "peasants",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 18.314
-        },
-        {
-          "class": "peasants",
-          "culture": "serer",
-          "religion": "sunni",
-          "size": 3.427
+          "size": 21.546
         }
       ],
       "buildings": []
@@ -110769,31 +110876,25 @@
           "class": "nobles",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.404
+          "size": 0.475
         },
         {
           "class": "clergy",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 0.505
+          "size": 0.594
         },
         {
           "class": "burghers",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 1.01
+          "size": 1.189
         },
         {
           "class": "peasants",
           "culture": "serer",
           "religion": "african_traditional",
-          "size": 31.76
-        },
-        {
-          "class": "peasants",
-          "culture": "serer",
-          "religion": "sunni",
-          "size": 5.943
+          "size": 37.364
         }
       ],
       "buildings": []
@@ -112287,31 +112388,25 @@
           "class": "nobles",
           "culture": "toucouleur",
           "religion": "sunni",
-          "size": 0.07
+          "size": 0.1
         },
         {
           "class": "clergy",
           "culture": "toucouleur",
           "religion": "sunni",
-          "size": 0.088
+          "size": 0.125
         },
         {
           "class": "burghers",
           "culture": "toucouleur",
           "religion": "sunni",
-          "size": 0.176
+          "size": 0.251
         },
         {
           "class": "peasants",
           "culture": "toucouleur",
           "religion": "sunni",
-          "size": 5.523
-        },
-        {
-          "class": "peasants",
-          "culture": "toucouleur",
-          "religion": "african_traditional",
-          "size": 2.51
+          "size": 7.889
         }
       ],
       "buildings": []

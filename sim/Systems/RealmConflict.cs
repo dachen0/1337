@@ -358,6 +358,7 @@ public sealed partial class Simulation
         if (reigns.Count > 0 && reigns[^1].How == HowRising) reigns[^1].How = "Independence";
         Post(MessageKind.Major, $"{CountryName(rebelId)} has won its independence from {CountryName(crown)}.", crown, rebelId);
         ChronicleTag("revolt", Importance.Major, ProvincesOf(rebelId).ToArray());
+        if (RealmTiesOn) RebelTributary(rebelId, crown); // ties (Ties.cs): independence as tributary
     }
 
     /// <summary>

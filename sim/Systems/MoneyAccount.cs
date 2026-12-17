@@ -94,6 +94,8 @@ public enum MoneyCause : byte
     LoanInterest = 77, LandSale = 78, BandArrearsPaid = 79, KindSold = 80, Wages = 81,
     // --- the lords living to their estate (WealthLords.cs)
     PlateMade = 82, PlateMelted = 83, Alms = 84, PiousBequest = 85, ShowBuilding = 86, GoldsmithWork = 87,
+    // --- ties between rulers (Ties*.cs): dues in kind bought at the payer's market and sold at the overlord's; gifts and counter-gifts
+    TieGoodsBought = 88, TieGoodsSold = 89, TieGifts = 90, TieReturn = 91,
 }
 
 /// <summary>
@@ -261,6 +263,10 @@ public sealed class MoneyAccount
         MoneyCause.PiousBequest => ("pious bequests at a lord's death", ""),
         MoneyCause.ShowBuilding => ("lords' building for show", ""),
         MoneyCause.GoldsmithWork => ("the goldsmiths' work on plate", ""),
+        MoneyCause.TieGoodsBought => ("dues in kind: goods bought in the payer's market (ties)", "the sellers of the payer's market"),
+        MoneyCause.TieGoodsSold => ("dues in kind: goods sold in the overlord's market (ties)", "the buyers of the overlord's market"),
+        MoneyCause.TieGifts => ("gifts on a tie of recognition", ""),
+        MoneyCause.TieReturn => ("counter-gifts given back on a tie of recognition", ""),
         _ => (c.ToString(), ""),
     };
 }

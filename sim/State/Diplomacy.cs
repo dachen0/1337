@@ -335,4 +335,7 @@ public sealed class DiplomacyState
     /// and not saved, in a world that has none (the fictional world), so its saves and hashes are unchanged.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public List<ProvinceClaim>? ProvinceClaims;
+    /// <summary>Ties between rulers (orders.md §1; sim/Systems/Ties*.cs); null, and not saved, while ties_enabled is off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TiesState? Ties;
 }

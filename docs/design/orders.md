@@ -542,6 +542,74 @@ invented worlds run the same rules.
 6. **Contact fields** on the American shores (needs the ventures stage with waves).
 7. **Stage-2 data**: seasia and africa_south circles, ties and lineages from the new gazetteers.
 
+### As built: ties (v1 item 1, December 2026)
+
+Behind `ties_enabled` (data/common/defines/07_ties.json; mods `ties_on`, `ties_off`), off by default. Code in
+sim/State/Ties.cs, sim/Systems/Ties.cs, TiesKind.cs, TiesStart.cs; UI in game/src/UI/TiesUi.cs; rows in
+data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what they rest on:
+- **The record.** `Diplomacy.Ties` (`Tie`: subject or a people's province, overlord, grade, payment and good, share,
+  interval, end date, arrears, open state, the pair of rulers, courier days, origin and record id). Homage stays as the
+  view of the service ties that are not open, so every reader of homage is unchanged; a peace's years of tribute become
+  a tribute tie with an end date; `TributesOf` stays empty with ties on. The hordes design's `Tribute` record is not on
+  main: when it lands it should become a `Tie` (decision 3).
+- **Reach** uses the messenger's days as the grip counts them, searched to `tie_max_days` (150); beyond, no reach.
+  `CourierDays` is the seam for orders and news.
+- **The new ruler.** A tie standing at the start counts as renewed by the present rulers (the start rulers' reigns
+  begin on the start date). "Until he wins a battle" is not built.
+- **Arrears.** Tribute and gifts lapse after a year in arrears (tribute's rule before ties); service stands in
+  arrears, as homage did.
+- **Dues in kind and in labour** (allowed by the owner), both ways. With wealth W1 on, a tie in labour is worked for
+  the overlord (`Labour`) and a tie in kind with no named good, or grain, is grain from the bands of the payer's seat
+  into the overlord's granary (`Deliver`: the grain leaves that province's food and joins the capital's). With W1 off
+  there are no bands to pay from, and kind goes through the markets: the payer's crown buys the goods in its market,
+  they travel to the overlord's market (`Arriving`) and that market buys them from the overlord's crown; a people sends
+  its own. What a path does not carry falls to the next (bands, markets, coin). Each payment records the paths it took
+  (`Tie.LastPaidBy`, shown in the panels and `run --ties`), the counts keep each path's value, and goods sent and
+  arrived must agree (an invariant). A record's `sent` chooses: a named good, coin, labour, or grain and "in kind".
+- **War between the two ends.** A tie does not outlast a war between its subject and its overlord (one begun while
+  it stood open at a death, when the service tie is not a homage and `CannotDeclareWar` does not stop it, or a
+  tributary drawn in as another's ally): the month they are at war the tie ends (`TieCounts.BrokenByWar`), and the
+  peace makes whatever bond follows. Found on stage-1 Earth: Jolof fought Mali in 1355 and kept its tribute.
+- **Ends gone.** A tie whose end has ceased to be, or a people's whose province someone now holds, ends at the next
+  due, renewal or month, whichever comes first, unpaid: a people whose land was taken does not pay once more. Ties read
+  no frontier posts; a post stands up to 30 days after its province changes hands (Founding.cs drops it at its next
+  pay, unpaid), and nothing of ties depends on that.
+- **Commitments.** With `court_payment_promises` on, each tie's year is a closed `CommitmentKind.TieDue`, kept or
+  broken, counted by `PromisesOn`.
+- **The founding account** (Founding.cs's two hooks): a people pays a court what a tie yields (0.8 of its sum), post
+  or no post, and the tie is the alternative counted against those receipts; what remains is settlers against the
+  post's cost.
+- **Peoples.** An AI court demands a tie of tribute of the people of each known unheld province next to it once a
+  year when the ask is worth `tie_min_due`; the player may demand one from the province panel. "Known" is one function,
+  `TieKnows` (today the founding's `KnowsOf`, true everywhere), which becomes `Knows(court, province) >=
+  KnownGrade.Report` at the known world's next stage.
+- **Not built:** men sent by a tie (no Musters source: a service subject is called as homage is), a subject calling
+  any overlord, the peace term `Tie {grade, due}` beyond homage and years of tribute, lineage (item 2).
+- **Measured** (December 2026, ties on, main 1051ba3). Four seeds of 100 generated years: due share 10.1% (ok); far
+  service 0% (ok); a secure heir's ring kept 62.4% after 20 years (low against 70–100%, 18 rings: tribute lapsing after
+  a year's arrears, refusals by distant subjects and wars between the two ends lose them; lineage and the "wins a
+  battle" clause are item 2); a contested heir's 66.7% (2 rings); punishment 0 of 1 refusal under a pull above 0.5: a
+  subject refuses only when half the pull times its income is below the due, which almost never happens above a pull
+  of 0.5, so the row has almost no sample (structural, not tuned). The rebuilt globe (2,201 countries with Mali's
+  kings), seed 1: ties off, 86 posts and claims of possession on unheld land by 1338, 144 by 1339, 152 by 1340 and
+  159 posts with 178 claims by 1362; on, 3, 6 and 7, and 4 posts with 7 claims by 1362, because a people's tie is worth
+  more to a court than a post. In five years 1,191 ties made, 1,050 of them on peoples, 1,016 standing, 816 paid in
+  kind, goods sent and arrived equal for every good. With wealth W1 on, one globe year paid 1,673 in coin, 168 in
+  market goods, 260 in grain from the bands and 6 in labour. Five globe years run side by side, off and on, take the
+  same time within the noise. Stage-1 Earth, 20 years: Ragusa paying Serbia; Mali, its mansa deposed in 1339 (seed
+  1), absorbed Wagadu and Mema, took Sine by war and kept none of its kings. Saves at ten points over 30 years on the
+  generated world, seeds 1 and 2, ties alone and with the ledger, the court and wealth, and at six points over 12
+  years on stage-1 Earth, seeds 1 and 2: every loaded game ran 200 (Earth 120) days in lockstep with the one that ran on.
+- **What the globe's start reads.** diplomacy.json carries the gazetteers' homages and tributes without their grades.
+  The globe's assembler also writes history/records.json (every gazetteer record with what the built world made of
+  it); the start reads its tie records (110: 63 tributary, 46 vassalage, 1 tribute; 64 say more, 7 of them of peoples) for what diplomacy.json lacks:
+  a record with a grade, what was sent, an interval or a people becomes a tie record of the start and stands instead
+  of the plain homage or tribute between the same two (a homage graded tribute or gifts is dropped as a homage); a
+  people's record ties the polities the people became and its provinces nobody holds. Dropped: disputed homages,
+  records naming no overlord in this world, and the investiture fields (form, insignia received, hostages, depositions,
+  offices, missions, marriages), which wait for the bureaucracy design. Stage-1 Earth has no records file: its ties
+  are its homages and tributes. A `ties` list in diplomacy.json, in `TieSetup` form, still wins over a record.
+
 ## Polity kinds in the south and east gazetteers
 
 Every (realm type, succession) pair the two files use, with the order each should get and what this design adds. The

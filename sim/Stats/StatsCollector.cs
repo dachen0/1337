@@ -269,6 +269,7 @@ public static class StatsCollectors
         new ProductionCollector(), // production (Production.cs)
         new FamilyCollector(), // family (Family.cs)
         new SuccessionCollector(),
+        new TiesCollector(), // ties between rulers (Ties.cs)
         new PerformanceCollector(),
     };
 }

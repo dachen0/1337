@@ -1,0 +1,62 @@
+// Ties between rulers: graded, weighed and renewed at deaths (sim/Systems/Ties*.cs; docs/design/orders.md §1, v1 item 1;
+// research in docs/research/other_orders.md, cited as R§n). Merged after 06_*.json; a mod can override single keys
+// (mods/ties_on, mods/ties_off). Every number is an estimate unless a source is given: the research gives cases, not series.
+{
+  "ties_enabled": false,              // false: homage and tribute as before (Relations.cs); nothing saved for ties; hashes as before
+
+  // Reach r = 1 / (1 + (d / tie_half_days)^2), d the courier days from the overlord's court to the subject's. The
+  // realm's grip on its own lords halves at 10 days; a tie asks only a payment at intervals and a campaign when refused,
+  // so it fades more slowly. Calibrated on R§1-2: Mali held Takrur, Jolof and Sine about 900 km from Niani and Gao
+  // 1,050 km (20-30 courier days at 40 km a day) for a century under strong rulers; Majapahit's outer ring was nominal.
+  "tie_half_days": 25,
+  "tie_max_days": 150,                // no courier search beyond (r < 0.03)
+
+  // Pull P = r x min(1, F / tie_full_strength) x N x (1 + standing / 200); F = the overlord's free strength / the subject's.
+  // Fear = tie_punish_rate x P x the subject's income a year: the loss a punitive campaign brings (devastation, a lost
+  // battle, a ruler deposed: Ifat under Amda Seyon, R§3).
+  "tie_punish_rate": 0.5,
+  "tie_full_strength": 1.5,
+  "tie_war_free": 0.5,                // share of an overlord's strength free for punishment while it fights a war
+  // N: a new ruler's pull until he has reigned tie_new_ruler_years or half his tied people renewed; a contested one's.
+  // Sukhothai and Toungoo lost their outer rings within about twenty years of a founder's death (R§1).
+  "tie_new_ruler_factor": 0.5,
+  "tie_contested_factor": 0.25,
+  "tie_new_ruler_years": 3,
+  "tie_renewed_share": 0.5,
+  // Name: recognition by a great overlord is worth this share of income to a usurper, a minor or a contested ruler
+  // (investiture, the diploma: the sharifs of Mecca from Cairo, R§4).
+  "tie_name_share": 0.1,
+  "tie_name_standing": 25,
+  // What a Service subject pays besides its due: its men follow the overlord's wars.
+  "tie_service_cost": 0.05,
+  // A Gifts tie: the gift is this share of the tie's due, and the overlord gives back this share of the gift (the
+  // Chinese order and Cairo's exchanges gave back as much or more; Mali's gold to Cairo, R§2, R§6).
+  "tie_gifts_share": 0.25,
+  "tie_return_share": 0.5,
+  // An overlord asks this share of the subject's sum when it sets a due (as the hordes design's khan does).
+  "tie_ask_share": 0.8,
+  // Standing gained on a tie's making and lost at its lapse: tie_standing x grade weight x ln(1 + people / 100k).
+  "tie_standing": 2,
+  "tie_grade_weight_gifts": 1,
+  "tie_grade_weight_tribute": 2,
+  "tie_grade_weight_service": 3,
+  // Renewal: every tie of a dead ruler opens; it is renewed, lowered or lapses this many months later.
+  "tie_renew_months": 6,
+  // A lapse: the overlord's grievance (UnpaidTribute; a just cause for war while it holds).
+  "tie_lapse_grievance": -25,
+  "tie_lapse_years": 10,
+  // Punishment of a refusal: only with pull above tie_punish_pull and within tie_punish_days, when tie_punish_due_years
+  // of the due exceed tie_punish_war_months of the overlord's war budget. Beyond, a lower grade is accepted.
+  "tie_punish_pull": 0.3,
+  "tie_punish_days": 40,
+  "tie_punish_due_years": 10,
+  "tie_punish_war_months": 12,
+  // The subject's lords while their king pays another (realm loyalty): a tie; a tie to another faith.
+  "tie_loyalty": -3,
+  "tie_loyalty_faith": -8,
+  // A people without a state: the share of its output its headmen could hand over; the share of its people who fight.
+  "tie_people_income_share": 0.1,
+  "tie_people_men_share": 0.05,
+  "tie_min_due": 0.5,                 // gold a year: no court sends for less
+  "tie_kind_stock_max": 0.5           // a payer in kind sends at most half the good's stock in its market
+}

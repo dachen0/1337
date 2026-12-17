@@ -480,6 +480,7 @@ public sealed partial class Simulation
             if (h.Overlord == r) obligations += D.HomageShare * Math.Max(0, State.Countries[h.Subject].LastIncome);
             if (h.Subject == r) obligations -= D.HomageShare * Math.Max(0, country.LastIncome);
         }
+        if (RealmTiesOn) obligations += TieObligations(r); // ties (TiesStart.cs): tribute and gifts ties
         o.Net = country.LastIncome - country.LastExpenses + obligations;
         void Base(List<CounselFigure> l)
         {
@@ -764,6 +765,7 @@ public sealed partial class Simulation
             if (td.Payer == r) o.Notes.Add($"We already pay {CountryName(td.Receiver)} {Breakdown.Num(td.Monthly, 1)} a month until {new Date(td.Until).ToShort()}");
             if (td.Receiver == r) o.Notes.Add($"{CountryName(td.Payer)} already pays us {Breakdown.Num(td.Monthly, 1)} a month until {new Date(td.Until).ToShort()}");
         }
+        if (RealmTiesOn) TieNotes(r, o.Notes); // ties (TiesStart.cs)
         if (OverlordOf(r) is int ov && ov >= 0) o.Notes.Add($"We owe homage to {CountryName(ov)}");
         o.Lasting = lasting;
         o.Prefers = lasting > 0.5 ? CounselPath.Accept : lasting < -0.5 ? CounselPath.Continue : null;

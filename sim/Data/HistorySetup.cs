@@ -18,6 +18,67 @@ public sealed class DiplomacySetup
     public List<AllianceSetup> Alliances = new();
     public List<TruceSetup> Truces = new();
     public List<ClaimSetup> Claims = new();
+    /// <summary>Ties with their grade, what was sent and how often (docs/design/orders.md "What a gazetteer must record"),
+    /// read only with ties on (sim/Systems/TiesStart.cs). A tie given here is not also read from homages and tributes.</summary>
+    public List<TieSetup> Ties = new();
+}
+
+/// <summary>
+/// A tie of the start (orders.md "What a gazetteer must record"): a subject realm, or the people of unheld provinces,
+/// owes an overlord gifts, tribute or service. Read only with ties_enabled on.
+/// </summary>
+public sealed class TieSetup
+{
+    /// <summary>The gazetteer's record id (e.g. "south:mali_jolof").</summary>
+    public string Id = "";
+    public string Overlord = "";
+    /// <summary>The subject's tag; empty for a people without a state, whose provinces are then named.</summary>
+    public string? Subject;
+    public List<int> Provinces = new();
+    /// <summary>The people's name, for messages (a people without a state).</summary>
+    public string? People;
+    /// <summary>gifts, tribute or service.</summary>
+    public string Grade = "tribute";
+    /// <summary>What was sent ("gold", "furs", "cloth", "horses", "men for war", ...): a named market good makes the due paid in it.</summary>
+    public string? Sent;
+    /// <summary>The due as a share of the payer's income a year (none: the homage or tribute share, or the overlord's ask for a people).</summary>
+    public double? Share;
+    /// <summary>Years between payments (none: every year).</summary>
+    public double? Every;
+    public string Since = "";
+    /// <summary>The year the present pair of rulers renewed it, if known.</summary>
+    public string? Renewed;
+}
+
+/// <summary>
+/// One record of history/records.json, which the globe's assembler writes (earthgen history, globe_rules): every
+/// gazetteer record with what the built world makes of it. Ties (TiesStart.cs) read the tie records for what
+/// diplomacy.json does not carry: grade, what was sent, the interval and the peoples (as the polities they became and
+/// their provinces).
+/// </summary>
+public sealed class GazetteerRecordSetup
+{
+    public string Id = "";
+    public string Type = "";
+    public string? Region;
+    /// <summary>Whether diplomacy.json carries it (as a war, homage, tribute, alliance, truce or claim).</summary>
+    public bool Carried;
+    /// <summary>Its countries as built, and the tags it names that are none.</summary>
+    public List<string> Countries = new(), NotCountries = new();
+    public List<RecordPeopleSetup> Peoples = new();
+    /// <summary>Its lordships, guests and places as the built world placed them (not read).</summary>
+    public JsonElement Lordships, Guests, Places;
+    /// <summary>The record as the gazetteer wrote it.</summary>
+    public JsonElement Record;
+}
+
+/// <summary>A people a record names: the polities it became in this world and its places' provinces.</summary>
+public sealed class RecordPeopleSetup
+{
+    public string People = "";
+    public string? Region;
+    public List<string> Polities = new();
+    public List<int> Provinces = new();
 }
 
 public sealed class WarSetup
@@ -126,6 +187,10 @@ public sealed class RealmStartSetup
 public static class HistorySetupData
 {
     public const string DiplomacyPath = "history/diplomacy.json", LordshipsPath = "history/lordships.json", RealmsPath = "history/realms.json";
+    public const string RecordsPath = "history/records.json";
+
+    /// <summary>history/records.json (optional; the globe's): the gazetteer's records with what the built world made of them.</summary>
+    public static List<GazetteerRecordSetup> LoadRecords(IDataSource src, List<string> errors) => Load<List<GazetteerRecordSetup>>(src, RecordsPath, errors) ?? new();
 
     public static Dictionary<string, RealmStartSetup> LoadRealms(IDataSource src, List<string> errors) =>
         Load<Dictionary<string, RealmStartSetup>>(src, RealmsPath, errors) ?? new();
