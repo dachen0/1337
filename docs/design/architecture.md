@@ -1338,35 +1338,35 @@ order, removed when climate runs first (stage 2), as a one-day-a-year re-pin.
 
 ### E.8 Verified
 
-`main` was built at ee79b06, which has the disease carrier (save format 17) and production herds, beside this branch
-merged with it. Each run was done with each binary, side by side; every state hash was equal. The default values are
-the coordinator's references for `main` at 2bd82b6; herds, which is off, left them unchanged.
+`main` was built at 9b13de9, which has the disease carrier (save format 17), production herds and family moves,
+beside this branch merged with it. Each run was done with each binary, side by side; every state hash was equal. The default values are
+the coordinator's references for `main` at 2bd82b6; herds and family moves, both off, left them unchanged.
 
 | run | switches | hash (both) |
 |---|---|---|
 | validate, generated | defaults | DB66B57724C7D1B4 |
 | validate, Earth | defaults | BCF3BBF308F3176B |
 | validate, globe | defaults | F3DA35FBC610BC86 |
-| validate, generated | every `*_on` mod | A9D74C42825B4B8C |
+| validate, generated | every `*_on` mod | AB456C3158C3FEAD |
 | `run --years 25 --seed 4` | defaults | 36771EAD4C30F13D |
 | `run --years 100 --seed 1` | defaults | 677875F21637960D |
 | `run --years 12 --seed 2 --world earth` | defaults | ED9518C7A1DC69A0 |
 | `run --years 5 --seed 1 --world globe` | defaults | AE3704552E728C80 |
-| `run --years 15 --seed 1` | every `*_on` mod | 8E49930150C13D41 |
-| `run --years 6 --seed 2 --world earth` | every `*_on` mod | A9CB4524B2749921 |
-| `run --years 2 --seed 1 --world globe` | every `*_on` mod | 66591CADC0380470 |
+| `run --years 15 --seed 1` | every `*_on` mod | 01B7A5E9D2404216 |
+| `run --years 6 --seed 2 --world earth` | every `*_on` mod | 84EEAC7B4BBEAA43 |
+| `run --years 2 --seed 1 --world globe` | every `*_on` mod | 9B5B940B17411B56 |
 
 "Every `*_on` mod" means:
 
-- `court_on`, `disease_carrier_on`, `family_on`, `geography_on`;
+- `court_on`, `disease_carrier_on`, `family_on`, `family_moves_on`, `geography_on`;
 - `known_world_on`, `known_world_orders_on`, `ledger_on`;
 - `production_crops_on`, `production_hands_on`, `production_herds_on`;
 - `ties_on`, `war_stakes_shadow_on`, `wealth_bands_on`.
 
 `production_herds_hands_on` is the last two production mods together. The same runs were also equal on both sides at
-ddc5b4b and at 33b045b, before herds.
+ddc5b4b, at 33b045b and at ee79b06.
 
-Speed is the same within noise: 100 years took 219 s on `main` and 227 s here. `deps check` passes. The full suite was
+Speed is the same within noise: 100 years took 139 s on `main` and 138 s here. `deps check` passes. The full suite was
 run with `P1337_SLOW=1`.
 
 ## Decisions for the owner
