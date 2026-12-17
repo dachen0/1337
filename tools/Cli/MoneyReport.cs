@@ -146,5 +146,18 @@ static class MoneyReport
         Console.WriteLine($"        ledger: crowns {M(Sum(lg.Crown))}, lords {M(Sum(lg.Lord))}, markets {M(Sum(lg.Market))}, banking houses {M(Sum(lg.Lender))}, " +
                           $"companies {M(co)}; owed {lg.Owed.Sum(o => o.Gold):F0} ({lg.Owed.Count}); since 1337: dues not collected {lg.DuesUncollected:F0}, " +
                           $"kind eaten {lg.KindConsumed:F0}; gold:silver {rMin:F1}-{rSum / Math.Max(1e-9, ySum):F1}-{rMax:F1}");
+        // Coinless markets (L9): how many, their share of output, the coin that has reached them since by transfers.
+        int nc = 0;
+        double yc = 0, cc = 0, open = 0;
+        for (int m = 0; m < mm.Markets.Count; m++)
+        {
+            if (sim.MetalRegionAt(mm.Markets[m].Town).CoinUse) continue;
+            nc++;
+            yc += mm.Markets[m].Output;
+            cc += mm.Markets[m].Coin;
+            if (m * 2 + 1 < lg.Opening.Length) open += lg.Opening[m * 2] + lg.Opening[m * 2 + 1];
+        }
+        if (nc > 0)
+            Console.WriteLine($"        coinless: {nc} markets, {yc / Math.Max(1e-9, ySum) * 100:F1}% of output; opened with {open:F0}, hold {cc:F0} now");
     }
 }

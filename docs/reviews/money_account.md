@@ -351,6 +351,21 @@ crown revenue (+12 ms a month on Earth); the dues are now noted while `CountryIn
 `Economy.cs`, same result). What remains is the expense lines recomputed per crown and one transfer per due, line
 and trade flow.
 
+**The globe** (`--world globe`, 5 years, seed 1, main ffc9c5f merged).
+- Ledger off (as on main): the books balance (largest residual 5.2e-9 gold in a year); made from nothing 10.8% of
+  output, by the same causes as on the other worlds (lords' income 84%, crown land 13%, ...). Nothing is made from
+  nothing there that is not elsewhere. Two things are the globe's own: the first month's calibration takes back 6% as
+  much as is made from nothing (the opening coin set against the first reckoned output; 0.2% on the generated world),
+  and the coinless regions open with v1's coin: about 105,000 gold of silver, 9% of the world's coin.
+- Ledger on, with the coinless regions declared (`55_money_globe.json`): invariants clean every month, made from
+  nothing 0, paid to no one 0, residual 5.3e-9. 1,337 of 2,930 markets are coinless (11% of output); they open with no
+  coin and hold 2,244 gold by 1342, all of it paid in by transfers (crowns' spending where their men stand). Dues not
+  collected for want of coin: 88,000 in five years against 2.7 million of kind eaten (the surplus kind of coinless
+  crowns finds no buyer). The same lords' saving: lords 540,645 → 789,753, the world level 0.65 by 1342 (east 0.51)
+  against 1.05 off. Gold's price in silver 9.5 on the mean (4.0–14.2).
+- The globe's 82 ore fields, 24 unknown in this game: unknown fields are unworkable until found (`MoneyMines.cs`),
+  and in unheld country are never found (prospecting needs an owner).
+
 **What W1 (pop wealth) needs from here.**
 - The market holder split into the bands' balances (wealth §3.3), so that the payer of a due is the peasants', the
   burghers' or the carriers' coin, and P* reads only circulating holders.

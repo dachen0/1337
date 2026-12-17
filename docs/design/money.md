@@ -632,7 +632,11 @@ null and not written while off, so no format bump); data `ledger_enabled`, `lend
   treasuries, both split by the region's gold share at its ratio; a treasury below zero is owed to its market.
 - *Coinless markets* (L9): a region with `coin_use: false` (with the ledger on) gives its markets μ = 0, no opening
   coin, no level of their own (1) and no coin paid on their trade links (`TradeUnitSilver`, the one line in
-  `Markets.cs`); a chest there opens with none. No present world declares one; the map agent's regions do.
+  `Markets.cs`); a chest there opens with none. The globe declares them (`worlds/globe/common/defines/
+  55_money_globe.json`: the Americas, Kongo and the Lakes, the Guinea forest, Africa south of the Limpopo, Australia,
+  New Guinea and the Pacific, from the gazetteers' money records), 1,337 of its 2,930 markets and 11% of its output.
+  Where a gazetteer records metal by weight (gold dust, silver ingots) the region counts as using coin. With the
+  ledger off nothing reads the flag (v1 gives those markets coin, about 9% of the globe's).
 - *Ore fields*: v1 already treats a field with `known: false` as unworkable (no mine stands, nothing is extracted)
   until prospectors find it (`MoneyMines.cs`); the gazetteers' deposits with `known: false` enter as such.
 
