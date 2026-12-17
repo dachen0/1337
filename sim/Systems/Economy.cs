@@ -25,6 +25,15 @@ public sealed partial class Simulation
             Total += v;
             if (b != null) { if (flat) b.Add(source, v); else b.Pct(source, v); }
         }
+
+        public readonly string Key => key;
+        public readonly bool Explaining => b != null;
+        public void AddValue(string source, double v)
+        {
+            if (v == 0) return;
+            Total += v;
+            if (b != null) { if (flat) b.Add(source, v); else b.Pct(source, v); }
+        }
     }
 
     /// <summary>
@@ -39,6 +48,7 @@ public sealed partial class Simulation
         sum.Add(terrain.Name, terrain.Modifiers);
         foreach (var id in ps.Buildings)
             if (Data.Buildings.TryGet(id, out var bd)) sum.Add(bd.Name, bd.Modifiers);
+        TechniqueProvinceSources(p, ref sum);
         if (ps.Owner >= 0)
         {
             if (State.Countries[ps.Owner].Capital == p) sum.Add("Capital", Static("capital"));
@@ -64,6 +74,7 @@ public sealed partial class Simulation
         sum.Add("Base", Static("country_base"));
         if (AtWarAny(c)) sum.Add("At war", Static("at_war"));
         RulerModSources(c, ref sum);
+        TechniqueCountrySources(c, ref sum);
         FinanceCountryMods(c, ref sum);
     }
 
@@ -177,6 +188,7 @@ public sealed partial class Simulation
         t += WagesSatisfaction(p, g, b); // wages: living standard against what people expect, and want (Wages.cs)
         t += SeaSatisfaction(p, g.Class, b); // the sea (Sea.cs): the port's ships held by the crown
         t += double.IsNaN(provinceMod) ? ProvinceMod(p, ModKeys.Satisfaction, b) : provinceMod;
+        t += TechniqueSatisfaction(p, g, b);
         return Math.Clamp(t, 0, 1);
     }
 
@@ -357,7 +369,7 @@ public sealed partial class Simulation
         }
         b?.Add("Army upkeep", army);
         if (buildings > 0) b?.Add("Building upkeep", buildings);
-        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b) + WagesExpenses(c, b); // fleets: Sea.cs; wages: justices (WagesPolicy.cs)
+        return army + buildings + FleetExpenses(c, b) + FinanceExpenses(c, b) + WagesExpenses(c, b) + TechniqueExpenses(c, b); // fleets: Sea.cs; wages: justices (WagesPolicy.cs); know-how: Technique.cs
     }
 
     /// <summary>The most men the realm can raise: each province's (by class, with its modifiers), occupied ones giving none.</summary>
@@ -418,6 +430,7 @@ public sealed partial class Simulation
         if (b.MarketsOnly && !MarketsOn) return "Needs markets (markets_enabled)";
         if (b.SeaOnly && !SeaOn) return "Needs the sea (sea_enabled)";
         if (b.Terrain.Count > 0 && !b.Terrain.Contains(pd.Terrain)) return $"Requires terrain: {string.Join(", ", b.Terrain)}";
+        if (TechniqueBuildingBlock(p, b) is { } lacking) return lacking;
         if (checkMoney && State.Countries[c].Treasury < BuildCost(c, b)) return $"Not enough gold (need {BuildCost(c, b):F0})";
         return RealmCannotBuild(c, p, b);
     }

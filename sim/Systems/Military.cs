@@ -6,7 +6,7 @@ namespace Sim;
 /// <summary>Armies: movement, pathfinding, battles, sieges, recovery.</summary>
 public sealed partial class Simulation
 {
-    public double MaxMorale(Army a) => D.BaseMorale * Math.Max(0.1, 1 + CountryMod(a.Owner, ModKeys.ArmyMorale));
+    public double MaxMorale(Army a) => D.BaseMorale * Math.Max(0.1, 1 + CountryMod(a.Owner, ModKeys.ArmyMorale) + ArmyTechniqueMod(a, ModKeys.ArmyMorale));
     public double MaxMorale(int country) => D.BaseMorale * Math.Max(0.1, 1 + CountryMod(country, ModKeys.ArmyMorale));
     public int FortLevel(int p) => (int)Math.Round(Math.Max(0, ProvinceMod(p, ModKeys.FortLevel)));
 
@@ -330,8 +330,8 @@ public sealed partial class Simulation
         double menA = att.Sum(a => a.Men), menD = def.Sum(a => a.Men);
         double defence = Math.Max(0, ProvinceMod(b.Province, ModKeys.Defence));
         // Modifiers below -100% must not turn casualties into reinforcements (floor as for MaxMorale, so battles still end).
-        double combatA = Math.Max(0.1, 1 + CountryMod(b.Attacker, ModKeys.CombatAbility) + SideCommanderBonus(att, ModKeys.CombatAbility));
-        double combatD = Math.Max(0.1, 1 + CountryMod(b.Defender, ModKeys.CombatAbility) + SideCommanderBonus(def, ModKeys.CombatAbility));
+        double combatA = Math.Max(0.1, 1 + CountryMod(b.Attacker, ModKeys.CombatAbility) + SideCommanderBonus(att, ModKeys.CombatAbility) + SideTechniqueMod(att, ModKeys.CombatAbility));
+        double combatD = Math.Max(0.1, 1 + CountryMod(b.Defender, ModKeys.CombatAbility) + SideCommanderBonus(def, ModKeys.CombatAbility) + SideTechniqueMod(def, ModKeys.CombatAbility));
         // A commander's steadiness (army_morale) reduces the morale his side loses.
         double steadyA = Math.Max(0.5, 1 + SideCommanderBonus(att, ModKeys.ArmyMorale));
         double steadyD = Math.Max(0.5, 1 + SideCommanderBonus(def, ModKeys.ArmyMorale));
@@ -466,7 +466,7 @@ public sealed partial class Simulation
             foreach (var a in here)
                 if (a.Owner != besieger && !a.Retreating && a.Path.Count == 0 && SameSide(a.Owner, besieger) && AtWar(a.Owner, ps.Controller)) best += a.Men;
             if (best < D.MinSiegeMen) continue;
-            ps.SiegeProgress += Math.Max(0.1, 1 + CountryMod(besieger, ModKeys.SiegeAbility));
+            ps.SiegeProgress += Math.Max(0.1, 1 + CountryMod(besieger, ModKeys.SiegeAbility) + SiegeTechniqueMod(p, besieger));
             ps.SiegeProgress += SiegeStarvation(p);
             if (ps.SiegeProgress < ps.SiegeRequired) continue;
 

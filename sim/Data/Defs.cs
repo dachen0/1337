@@ -186,12 +186,23 @@ public static class ModKeys
     public const string BuildCost = "build_cost";
     /// <summary>Change in the harvest's yield (devastation, sieges, improvements).</summary>
     public const string Harvest = "harvest";
+    /// <summary>Change in how much the harvest varies from year to year (husbandry: drainage, more crops, stall-feeding).</summary>
+    public const string HarvestVariability = "harvest_variability";
+    /// <summary>Change in the interest the crown pays on its debt (credit: bills, public debt, banks).</summary>
+    public const string Interest = "interest";
+    /// <summary>Added to the share of infected ships a port quarantine stops (medicine: health boards, lazarettos).</summary>
+    public const string Quarantine = "quarantine";
+    /// <summary>Change in how fast know-how is learned from others (letters: readers, printed manuals, schools).</summary>
+    public const string TechniqueSpread = "technique_spread";
+    /// <summary>Change in how much a port learns and trades by sea (shipbuilding, navigation).</summary>
+    public const string Shipping = "shipping";
 
     public static readonly HashSet<string> All = new()
     {
         TaxEfficiency, ProductionEfficiency, Manpower, PopGrowth, PopCapacity, Satisfaction,
         Assimilation, Conversion, FortLevel, Defence, ArmyMorale, ArmyMaintenance, CombatAbility,
         SiegeAbility, BuildCost, Harvest,
+        HarvestVariability, Interest, Quarantine, TechniqueSpread, Shipping,
     };
 
     /// <summary>Keys shown as absolute numbers rather than percentages.</summary>

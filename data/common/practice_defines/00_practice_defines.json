@@ -1,0 +1,36 @@
+// Know-how (docs/design/technique.md). Depth in a practice grows by doing, is learned from deeper places in contact,
+// moves with masters and is lost when practitioners die, flee or go idle. Rates are per year.
+{
+  "step_months": 12,             // every practice is stepped every this many months (on 1 January)
+  "border_factor": 0.6,          // learning across a realm border, relative to within it
+  "culture_factor": 0.8,         // learning from neighbours of another majority culture
+  "sea_hops": 3,                 // a port learns from the best port on its sea and on seas up to this many zones away
+  "sea_hop_loss": 0.4,           // ... less this much depth for each zone crossed
+  "absorb_base": 0.25,           // share of catching up that happens even with nobody practising (imports, travellers)
+  "reference_crowding": 0.75,    // people per unit of land capacity where wages are normal (index 1)
+  "wage_elasticity": 0.5,        // wage index = (reference_crowding / crowding)^elasticity, clamped
+  "wage_min": 0.6, "wage_max": 1.8,
+  "guild_burghers": 2.0,         // thousands of burghers at which guilds are at full strength
+  "pop_loss_threshold": 0.02,    // a fall in people beyond this share in a quarter takes know-how with it (fragility)
+  "occupation_loss": 0.06,       // yearly loss of depth above the floor while occupied (workshops sacked, masters fled)
+  "idle_below": 0.25,            // a practice is forgotten only where its activity share is below this (busy places keep what they know)
+  "master_km_per_day": 30,       // masters travel at this pace
+  "master_range_km": 1200,       // masters rarely go farther than this
+  "master_share": 0.3,           // travelling masters close this share of the gap at their new home
+  "refugee_push": 4,             // masters leave besieged, occupied, plague-struck or forbidding places this much more readily
+  "hire_base": 15, "hire_per_gap": 25,   // gold to hire masters: base + per unit of depth they bring
+  "hire_share": 0.5,             // hired masters close this share of the gap
+  "hire_grievance": -0.05, "hire_grievance_years": 10,  // local burghers resent favoured foreigners
+  "patent_years": 10,            // a patent's term
+  "patent_doing": 1.5,           // the patentee's workshops learn this much faster by doing
+  "patent_spread": 0.5,          // ... but the rest of the realm learns from them this much more slowly (monopoly)
+  "patent_grievance": -0.02,     // burghers of the realm resent a monopoly
+  "back_guild_satisfaction": 0.04, "break_guild_satisfaction": -0.08,   // burghers' satisfaction, times guild strength
+  "back_guild_resistance": 1.5, "break_guild_resistance": 0.4,          // guilds' resistance to new practice, times
+  "back_guild_forget": 0.5, "break_guild_forget": 1.5,                  // forgetting of burghers' crafts, times
+  "ban_loss": 0.08,              // yearly loss of depth above the floor while a practice is forbidden
+  "ban_angers": -0.06,           // satisfaction of the practitioners where it was practised (times depth above the floor, up to 1)
+  "ban_pleases": 0.03,           // satisfaction of the class the ban pleases
+  "common_share": 0.5,           // an advance is "common practice" in a realm once this share of the people it applies to have it
+  "lose_margin": 0.15            // a realm loses an advance only when no place in it is within this much of the depths it needs
+}

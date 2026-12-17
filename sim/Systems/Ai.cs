@@ -434,6 +434,7 @@ public sealed partial class Ai
             double revenue = double.NaN, room = 0;
             foreach (var b in s.Data.Buildings.All)
             {
+                if (s.IsKnowHowBuilding(b)) continue; // weighed in ConsiderKnowHow (TechniqueLevers.cs)
                 if (s.CannotBuild(c.Id, p, b, checkMoney: false) != null) continue;
                 double cost = s.BuildCost(c.Id, b);
                 if (c.Treasury - cost < reserve * 0.5) continue;
