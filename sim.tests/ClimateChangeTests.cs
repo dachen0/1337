@@ -28,7 +28,7 @@ public class ClimateChangeTests
     }
 
     GameData? off, zonal;
-    GameData Off => off ??= Load("""{ "climate_enabled": false }""");
+    GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false }"""); // wages off: the hashes predate them
 
     /// <summary>
     /// The test world with a geography in which every province has the zonal climate of its latitude (sea level, 700 mm
