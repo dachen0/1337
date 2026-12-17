@@ -17,4 +17,17 @@ public sealed partial class Defines
     /// <summary>Months an opening stands after the change that made it: a ruler's death, a war begun elsewhere, a wrong
     /// done, a truce run out, a cession (R§1.2: Kokkonen and Sundell measure the year of a death).</summary>
     public int WarOccasionMonths = 12;
+
+    /// <summary>
+    /// The record of the AI's wars (stage 2, WarReckoning.cs), measured by <c>p1337 war-stakes --record</c>: by the
+    /// forecast's Take answer ("Yes", "Doubtful", "No") and by answer and the attacker's realm type ("Yes/feudal"),
+    /// [wars, share won, share lost, mean months, months of the forecast's war footing the war cost]; by the forecast's
+    /// Keep answer ("keep/Yes"), [province-months followed, share still held]. Empty: stage 1's 1, ½, 0.
+    /// </summary>
+    public Dictionary<string, double[]> WarRecord = new();
+    /// <summary>Wars of the pooled record a kind's own record is drawn toward (a kind with few wars reads mostly the pool).</summary>
+    public double WarRecordPrior = 30;
+    /// <summary>The years the stake's land and losses run over: "ten_years" (the forecast's) or "reign" (the ruler's and
+    /// his heir's expected lives, WarReckoning.ReignHorizonYears). Both are computed; this one decides the shadow's go.</summary>
+    public string WarStakesHorizon = "ten_years";
 }

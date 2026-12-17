@@ -40,6 +40,7 @@ static class WarStakesReport
 
     public static int Command(Dictionary<string, string> opts, Func<GameData> load, string? worldPath)
     {
+        if (opts.TryGetValue("pool", out var pool)) return Pool(pool);
         int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 100;
         var seeds = (opts.TryGetValue("seeds", out var s) ? s : opts.TryGetValue("seed", out var s1) ? s1 : "1,2,3,4")
             .Split(',', StringSplitOptions.RemoveEmptyEntries).Select(ulong.Parse).ToList();
@@ -87,8 +88,58 @@ static class WarStakesReport
             Councils(o, runs);
             Stakes(o, runs);
         }
+        if (!off) Bar(o, runs);
         if (csv != null) WriteCsv(csv, runs);
         return 0;
+    }
+
+    // ------------------------------------------------------------------ (7) the bar
+
+    /// <summary>
+    /// Stage 2's bar before anything decides by the stake: its go's win at least as often as the forecast's "can be
+    /// taken"; its expected money right in level (section 4's level lines); what it would begin within a factor of two of
+    /// what realms of that kind began.
+    /// </summary>
+    static void Bar(TextWriter o, SeedRun[] runs)
+    {
+        o.WriteLine();
+        o.WriteLine("(7) The bar. (a) Do WeighWar's go's win at least as often as the forecast's \"can be taken\"? (declared wars that ended)");
+        var declared = runs.SelectMany(r => r.Log.Wars.Where(w => w.Candidate != null && w.End >= 0)).ToList();
+        string Won(IEnumerable<WarStakesCollector.WarRec> ws)
+        {
+            var l = ws.ToList();
+            return $"{P(Share(l.Count(w => w.AttackerWon), l.Count))} of {l.Count} (record's chance {P(l.Count > 0 ? l.Average(w => w.Candidate!.Weighing.WinChance) : double.NaN)})";
+        }
+        o.WriteLine($"    take Yes: won {Won(declared.Where(w => w.Candidate!.Weighing.Prospect.Take.Verdict == ProspectVerdict.Yes))}");
+        o.WriteLine($"    go (ten years): won {Won(declared.Where(w => w.Candidate!.Weighing.GoTen))}; no: {Won(declared.Where(w => !w.Candidate!.Weighing.GoTen))}");
+        o.WriteLine($"    go (the reign): won {Won(declared.Where(w => w.Candidate!.Weighing.GoReign))}; no: {Won(declared.Where(w => !w.Candidate!.Weighing.GoReign))}");
+        o.WriteLine($"    go (stage 1):   won {Won(declared.Where(w => w.Candidate!.Weighing.ConsentGiven && w.Candidate.Weighing.Stake1 > 0))}");
+        var council = runs.SelectMany(r => r.Log.Councils.Where(c => c.Day >= r.Log.GraceDay).SelectMany(c => c.Weighed)).ToList();
+        string Chance(Func<WarWeighing, bool> f)
+        {
+            var l = council.Where(f).ToList();
+            return $"{l.Count}, the record's chance of winning {P(l.Count > 0 ? l.Average(w => w.WinChance) : double.NaN)}, of losing {P(l.Count > 0 ? l.Average(w => w.LoseChance) : double.NaN)}";
+        }
+        o.WriteLine($"    the councils' go's (ten years): {Chance(w => w.GoTen)}; (the reign): {Chance(w => w.GoReign)}");
+        o.WriteLine("  (b) The level: section (4), expected / realized.");
+        o.WriteLine("  (c) What it would begin against what realms of that kind began, a world-year (after the AI's grace): the councils' go's,");
+        o.WriteLine("      a court and target counted once a year, against the present AI's declarations; within a factor of two?");
+        double worldYears = runs.Sum(r => (r.Log.EndDay - Math.Max(r.Log.StartDay, r.Log.GraceDay)) / 365.0);
+        var kinds = runs.SelectMany(r => r.Log.Wars.Where(w => w.Candidate != null).Select(w => w.Kind))
+            .Concat(council.Select(w => w.Kind)).Distinct().OrderBy(k => k).ToList();
+        o.WriteLine($"    {"kind",-16} {"declared",9} {"go, ten years",14} {"ratio",6} {"go, the reign",14} {"ratio",6} {"go, stage 1",12} {"ratio",6}");
+        void Line(string label, Func<string, bool> inKind)
+        {
+            int dec = runs.Sum(r => r.Log.Wars.Count(w => w.Candidate != null && inKind(w.Kind) && w.Start >= r.Log.GraceDay));
+            int Go(Func<WarWeighing, bool> f) => runs.Sum(r => r.Log.Councils.Where(c => c.Day >= r.Log.GraceDay)
+                .SelectMany(c => c.Weighed.Where(w => inKind(w.Kind) && f(w)).Select(w => (c.Country, w.Target, c.Day / 365))).Distinct().Count());
+            int g10 = Go(w => w.GoTen), gr = Go(w => w.GoReign), g1 = Go(w => w.ConsentGiven && w.Stake1 > 0);
+            double d = dec / Math.Max(1e-9, worldYears);
+            string R(int g) => F(dec > 0 ? g / (double)dec : double.NaN, 2);
+            o.WriteLine($"    {label,-16} {F(d, 2),9} {F(g10 / Math.Max(1e-9, worldYears), 2),14} {R(g10),6} {F(gr / Math.Max(1e-9, worldYears), 2),14} {R(gr),6} {F(g1 / Math.Max(1e-9, worldYears), 2),12} {R(g1),6}");
+        }
+        foreach (var k in kinds) Line(k, x => x == k);
+        Line("all", _ => true);
     }
 
     // ------------------------------------------------------------------ polity kinds
@@ -181,7 +232,7 @@ static class WarStakesReport
                     {
                         if (x.Kind != k) continue;
                         any = true; targets++;
-                        if (x.Since >= 0 && c.Day - x.Since < period) arising++;
+                        if (x.Since >= 0 && c.Day - Math.Max(x.Since, sim0.GameStartDay) < period) arising++;
                     }
                     if (any) listing++;
                 }
@@ -354,35 +405,62 @@ static class WarStakesReport
 
     // ------------------------------------------------------------------ (4) the crown's stake against the present decision
 
+    /// <summary>A war's money over the war, against the attacker's course in the year before (months of its income at
+    /// the start): its treasury less debt, the peace's gold either way included. NaN when not followed.</summary>
+    static double WarMoney(WarStakesCollector.WarRec w) =>
+        double.IsNaN(w.WorthEnd) || double.IsNaN(w.Drift) ? double.NaN : (w.WorthEnd - w.WorthStart - w.Drift * (w.End - w.Start) / 30.0) / w.IncomeStart;
+
+    /// <summary>What WeighWar expects over the war on the same footing: the spoils of a won peace, the gold and tribute
+    /// of a lost one (tribute as a lump: it is paid over years), the war's cost less the war rate, the occupation.</summary>
+    static double ExpectedWarMoney(WarWeighing w) =>
+        w.WinChance * w.Spoils - w.LoseChance * w.LostGold - (w.Campaign - w.WarRate) - w.Occupation;
+
     sealed class Outcomes
     {
         public int N, Won, Lost, White, Ongoing;
         public double Ceded, Worth, Forecast, Realized, Excess, ExcessForecast;
         public int WorthN, FollowedN, ExcessN;
+        // Stage 2: the level of what WeighWar expects against what came, on the same wars.
+        public double ExpWin, ExpLose, ExpWar, RealWar, ExpBooks, RealBooks, ExpLand, RealLand, ExpLost, RealLost;
+        public int WarN, BooksN, LandN, LostN;
         public void Add(WarStakesCollector.WarRec w)
         {
             N++;
             if (w.End < 0) { Ongoing++; return; }
+            var ww = w.Candidate?.Weighing;
             if (w.AttackerWon) Won++;
             else if (w.Outcome == WarResult.DefendersWon) Lost++;
             else White++;
             Ceded += w.Ceded;
+            if (ww != null)
+            {
+                ExpWin += ww.WinChance; ExpLose += ww.LoseChance;
+                LostN++; ExpLost += ww.LoseChance * LostProvincesExpected(ww); RealLost += w.LostProvinces;
+                if (!double.IsNaN(w.IncomeBefore) && w.MonthsBooked > 0)
+                {
+                    BooksN++;
+                    ExpBooks += ww.Campaign - ww.WarRate + ww.Occupation;
+                    RealBooks += (w.ExtraExpenses - w.ExtraIncome) / w.IncomeStart;
+                }
+            }
             if (double.IsNaN(w.WorthEnd)) return;
             double worth = (w.WorthEnd - w.WorthStart) / w.IncomeStart;
             Worth += worth; WorthN++;
+            if (ww != null && !double.IsNaN(WarMoney(w))) { WarN++; ExpWar += ExpectedWarMoney(ww); RealWar += WarMoney(w); }
             // Followed to the forecast's horizon (ten years after the peace, or no land received): the realized money
             // against WeighWar's stake for the same war.
             if (w.Received.Length == 0 || w.MonthsFollowed >= WarStakesCollector.FollowMonths)
             {
                 FollowedN++;
                 Realized += worth + w.Receipts / w.IncomeStart;
-                Forecast += w.Candidate?.Weighing.Stake ?? 0;
+                Forecast += ww?.Stake ?? 0;
+                if (ww != null && ww.Provinces.Length > 0) { LandN++; ExpLand += ww.WinChance * ww.KeepChance * ww.Land; RealLand += w.NetReceipts / w.IncomeStart; }
                 // Against the attacker's course in the year before (what its treasury would have gained without the war).
                 if (!double.IsNaN(w.Drift))
                 {
                     ExcessN++;
-                    Excess += worth - w.Drift * (w.End - w.Start) / 30.0 / w.IncomeStart + w.Receipts / w.IncomeStart;
-                    ExcessForecast += w.Candidate?.Weighing.Stake ?? 0;
+                    Excess += worth - w.Drift * (w.End - w.Start) / 30.0 / w.IncomeStart + w.NetReceipts / w.IncomeStart;
+                    ExcessForecast += ww?.Stake ?? 0;
                 }
             }
         }
@@ -391,10 +469,22 @@ static class WarStakesReport
             int ended = N - Ongoing;
             return $"{N,5} wars, ended {ended}: attackers won {P(Share(Won, ended)),4}, lost {P(Share(Lost, ended)),4}, white or nothing {P(Share(White, ended)),4}; " +
                    $"provinces ceded a war {F(ended > 0 ? Ceded / ended : double.NaN, 2)}; the attacker's treasury less debt over the war {F(WorthN > 0 ? Worth / WorthN : double.NaN, 1)} months of income; " +
-                   $"followed ten years {FollowedN}: realized {F(FollowedN > 0 ? Realized / FollowedN : double.NaN, 1)}, against the course of the year before {F(ExcessN > 0 ? Excess / ExcessN : double.NaN, 1)} " +
+                   $"followed ten years {FollowedN}: realized {F(FollowedN > 0 ? Realized / FollowedN : double.NaN, 1)}, against the course of the year before with the land net of holding {F(ExcessN > 0 ? Excess / ExcessN : double.NaN, 1)} " +
                    $"({ExcessN}; WeighWar's stake for them {F(ExcessN > 0 ? ExcessForecast / ExcessN : double.NaN, 1)}) months";
         }
+        /// <summary>The level: expected against realized, each a mean over the same wars (months of income).</summary>
+        public string Level()
+        {
+            int ended = N - Ongoing;
+            string M(double a, double b, int n) => n > 0 ? $"{F(a / n, 1)} / {F(b / n, 1)}" : "–";
+            return $"won {P(ended > 0 ? ExpWin / ended : double.NaN)} / {P(Share(Won, ended))}, lost {P(ended > 0 ? ExpLose / ended : double.NaN)} / {P(Share(Lost, ended))}; " +
+                   $"the war on the books {M(-ExpBooks, -RealBooks, BooksN)} ({BooksN}); over the war against the course, the peace's gold in {M(ExpWar, RealWar, WarN)} ({WarN}); " +
+                   $"the land won, net, ten years {M(ExpLand, RealLand, LandN)} ({LandN}); provinces lost at the peace {M(ExpLost, RealLost, LostN)}";
+        }
     }
+
+    /// <summary>The provinces a lost peace would take, as WeighWar reckoned them (0 when it reckoned no land).</summary>
+    static double LostProvincesExpected(WarWeighing w) => w.LostLandProvinces;
 
     static void Disagreements(TextWriter o, SeedRun[] runs)
     {
@@ -424,12 +514,25 @@ static class WarStakesReport
         o.WriteLine($"    WeighWar go:                 {go.Line()}");
         o.WriteLine($"    WeighWar no (stake):         {no.Line()}");
         o.WriteLine($"    WeighWar no (lords refuse):  {noConsent.Line()}");
+        o.WriteLine("  The level, expected / realized (means over the same wars, months of the attacker's income):");
+        o.WriteLine($"    WeighWar go:                 {go.Level()}");
+        o.WriteLine($"    WeighWar no (stake):         {no.Level()}");
+        o.WriteLine($"    WeighWar no (lords refuse):  {noConsent.Level()}");
         o.WriteLine("  By the forecast's take answer (the chance WeighWar reads):");
         foreach (var v in new[] { ProspectVerdict.Yes, ProspectVerdict.Doubtful, ProspectVerdict.No, ProspectVerdict.NotEvaluated })
         {
             var oc = new Outcomes();
             foreach (var w in declared.Where(w => w.Candidate!.Weighing.Prospect.Take.Verdict == v)) oc.Add(w);
             if (oc.N > 0) o.WriteLine($"    take {v,-13} {oc.Line()}");
+            if (oc.N > 0) o.WriteLine($"      level              {oc.Level()}");
+        }
+        o.WriteLine("  By the attacker's kind of realm (the record's kind):");
+        foreach (var g in declared.GroupBy(w => w.Kind).OrderBy(g => g.Key))
+        {
+            var oc = new Outcomes();
+            foreach (var w in g) oc.Add(w);
+            o.WriteLine($"    {g.Key,-18} {oc.Line()}");
+            o.WriteLine($"      level              {oc.Level()}");
         }
         o.WriteLine("  By the occasion (wars with the kind on the list; a war may count under several):");
         foreach (var k in Kinds)
@@ -448,7 +551,7 @@ static class WarStakesReport
     static void Councils(TextWriter o, SeedRun[] runs)
     {
         o.WriteLine();
-        o.WriteLine("(5) The councils' weighings (occasions new since the last council, and every target once a year; courts at peace and");
+        o.WriteLine("(5) The councils' weighings (occasions new since the last council: openings, and standing occasions from the day they began to hold; courts at peace and");
         o.WriteLine("    under no overlord), and what followed within a year: did the present AI declare on that target, did anyone?");
         int n = 0, go = 0, goDeclared = 0, goAnyone = 0, noDeclared = 0, refused = 0;
         var byKind = new Dictionary<WarOccasionKind, (int N, int Go, int Declared)>();
@@ -484,7 +587,7 @@ static class WarStakesReport
         o.WriteLine($"  of the go: the present AI declared on the target within a year {goDeclared} ({P(Share(goDeclared, go))}); anyone did {goAnyone} ({P(Share(goAnyone, go))})");
         {
             var pairs = new HashSet<(ulong, int, int, int)>();
-            int goNo = 0, goPays = 0, goAll = 0, goOut = 0;
+            int goNo = 0, goPays = 0, goAll = 0, goOut = 0, go1 = 0, goReign = 0;
             double worldYears = 0;
             foreach (var r in runs)
             {
@@ -492,19 +595,22 @@ static class WarStakesReport
                 foreach (var c in r.Log.Councils)
                     foreach (var ww in c.Weighed)
                     {
+                        if (ww.ConsentGiven && ww.Stake1 > 0) go1++;
+                        if (ww.GoReign) goReign++;
                         if (!ww.Go) continue;
                         pairs.Add((r.Seed, c.Country, ww.Target, c.Day / 365));
                         goAll++;
                         if (ww.Prospect.Take.Verdict == ProspectVerdict.No) goNo++;
-                        if (ww.Campaign < 0) goPays++;
-                        if (ww.Stake + Math.Min(0, ww.Campaign) > 0) goOut++; // the stake without the war rate's surplus
+                        if (ww.WarRate >= ww.Campaign) goPays++;
+                        if (ww.Stake - ww.WillNotFight <= 0) goOut++; // go only for the lords' petition
                     }
             }
             int declaredAi = runs.Sum(r => r.Log.Wars.Count(w => w.Candidate != null));
             o.WriteLine($"  courts with a go against a target, counted once a year: {pairs.Count}, {F(pairs.Count / Math.Max(1e-9, worldYears), 1)} a world-year, against the present AI's " +
                         $"{F(declaredAi / Math.Max(1e-9, worldYears), 1)} declarations a world-year");
-            o.WriteLine($"  of the go's: the forecast says the target cannot be taken {P(Share(goNo, goAll))}; the campaign pays (the lords' war rate above the war's cost) {P(Share(goPays, goAll))}; " +
-                        $"go's left with a campaign that pays counted as costing nothing: {goOut} ({P(Share(goOut, n))} of the weighed)");
+            o.WriteLine($"  of the go's: the forecast says the target cannot be taken {P(Share(goNo, goAll))}; the war rate covers the war's cost {P(Share(goPays, goAll))}; " +
+                        $"go only because refusing the petitioning lords costs more than the war: {goOut} ({P(Share(goOut, goAll))})");
+            o.WriteLine($"  the same weighings by stage 1's stake: go {go1} ({P(Share(go1, n))}); over the ruler's and his heir's lives: go {goReign} ({P(Share(goReign, n))})");
         }
         o.WriteLine($"  of the no: the present AI declared on the target within a year {noDeclared} ({P(Share(noDeclared, n - go))})");
         o.WriteLine($"  {"by occasion",-18} {"weighed",8} {"go",6} {"declared in a year",19}");
@@ -525,13 +631,20 @@ static class WarStakesReport
             var v = all.Select(f).Where(x => double.IsFinite(x)).ToList();
             o.WriteLine($"    {label,-48} mean {F(v.Average(), 1),8}; median {F(Quantile(v, 0.5), 1),7}; 10% {F(Quantile(v, 0.1), 1),7}; 90% {F(Quantile(v, 0.9), 1),7}");
         }
-        Row("land × chance of taking and keeping", w => w.TakeChance * w.KeepChance * w.Land);
-        Row("tribute × chance of taking", w => w.TakeChance * w.Tribute);
-        Row("the campaign", w => -w.Campaign);
+        Row("land × chance of winning and keeping", w => w.WinChance * w.KeepChance * w.Land);
+        Row("the same over the reign", w => w.WinChance * w.KeepChance * w.LandReign);
+        Row("tribute and spoils × chance of winning", w => w.WinChance * (w.Tribute + w.Spoils));
+        Row("the war's cost", w => -w.Campaign);
+        Row("the war rate against it", w => w.WarRate);
+        Row("occupation × chance of losing", w => -w.Occupation);
+        Row("a lost peace × chance of losing (ten years)", w => -w.LoseChance * (w.LostLand + w.LostGold + w.LostTribute));
         Row("interest", w => -w.Interest);
         Row("lords dragged in", w => -w.DraggedIn);
         Row("doing nothing: the king will not fight", w => w.WillNotFight);
         Row("the stake (war against doing nothing)", w => w.Stake);
+        Row("the stake over the reign", w => w.StakeReign);
+        Row("stage 1's stake", w => w.Stake1);
+        Row("the horizon (years)", w => w.HorizonYears);
         o.WriteLine($"    by aim: {string.Join("; ", all.GroupBy(w => w.Aim).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()} (go {P(Share(g.Count(w => w.Go), g.Count()))})"))}");
         o.WriteLine($"    by take: {string.Join("; ", all.GroupBy(w => w.Prospect.Take.Verdict).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()} (go {P(Share(g.Count(w => w.Go), g.Count()))})"))}");
         var lords = all.SelectMany(w => w.Lords).ToList();
@@ -551,14 +664,17 @@ static class WarStakesReport
     {
         Directory.CreateDirectory(dir);
         var occ = new StringBuilder("seed,day,country,group,at_war,subject,kind,target,since,sponsor,provinces\n");
-        var wg = new StringBuilder("seed,source,day,country,group,target,aim,take,keep,income,land,tribute,campaign,interest,dragged,will_not_fight,stake,go,consent_required,consent_given,support,lords,war_months,ten_years\n");
+        var wg = new StringBuilder("seed,source,day,country,group,kind,target,aim,take,keep,income,win,lose,keep_share,war_months,effort,horizon,land,land_reign,tribute,spoils,campaign,war_rate,occupation,lost_land,lost_land_reign,lost_gold,lost_tribute,lost_provinces,interest,dragged,will_not_fight,stake,stake_reign,stake1,go,go_reign,consent_required,consent_given,support,lords,f_war_months,ten_years\n");
         var cand = new StringBuilder("seed,day,country,target,aim,just,truce,refusal,score,chosen,put_off,kinds,go,stake\n");
-        var wars = new StringBuilder("seed,id,start,end,attacker,defender,att_group,def_group,aim,justified,rising,declared,kinds,go,stake,take,outcome,ceded,gold,tribute_years,homage,worth_start,worth_end,income_start,drift,received,receipts,months_followed,family\n");
+        var wars = new StringBuilder("seed,id,start,end,attacker,defender,att_group,def_group,kind,aim,justified,rising,declared,kinds,go,go_reign,stake,stake_reign,stake1,take,keep,outcome,ceded,lost_provinces,gold,tribute_years,homage,worth_start,worth_end,income_start,drift,received,receipts,net_receipts,held_months,months_followed,income_before,expenses_before,extra_income,extra_expenses,months_booked,expected_war,expected_books,expected_land,family\n");
         var deaths = new StringBuilder("seed,country,day,cause,minor\n");
         var countries = new StringBuilder("seed,country,tag,group,alive_from,alive_to\n");
-        string W(WarWeighing w) => string.Join(",", new[] { w.Aim.ToString(), w.Prospect.Take.Verdict.ToString(), w.Prospect.Keep.Verdict.ToString(),
-            F(w.Income, 3), F(w.Land, 3), F(w.Tribute, 3), F(w.Campaign, 3), F(w.Interest, 3), F(w.DraggedIn, 3), F(w.WillNotFight, 3), F(w.Stake, 3),
-            w.Go ? "1" : "0", w.ConsentRequired ? "1" : "0", w.ConsentGiven ? "1" : "0", F(w.Support, 3), w.Lords.Count.ToString(), F(w.WarMonths, 0), F(w.Prospect.Worth.TenYears, 1) });
+        string W(WarWeighing w) => string.Join(",", new[] { w.Kind, w.Target.ToString(), w.Aim.ToString(), w.Prospect.Take.Verdict.ToString(), w.Prospect.Keep.Verdict.ToString(),
+            F(w.Income, 3), F(w.WinChance, 3), F(w.LoseChance, 3), F(w.KeepChance, 3), F(w.WarMonths, 1), F(w.Effort, 1), F(w.HorizonYears, 1),
+            F(w.Land, 3), F(w.LandReign, 3), F(w.Tribute, 3), F(w.Spoils, 3), F(w.Campaign, 3), F(w.WarRate, 3), F(w.Occupation, 3),
+            F(w.LostLand, 3), F(w.LostLandReign, 3), F(w.LostGold, 3), F(w.LostTribute, 3), w.LostLandProvinces.ToString(), F(w.Interest, 3), F(w.DraggedIn, 3), F(w.WillNotFight, 3),
+            F(w.Stake, 3), F(w.StakeReign, 3), F(w.Stake1, 3), w.Go ? "1" : "0", w.GoReign ? "1" : "0",
+            w.ConsentRequired ? "1" : "0", w.ConsentGiven ? "1" : "0", F(w.Support, 3), w.Lords.Count.ToString(), F(w.Prospect.Worth.WarMonths, 0), F(w.Prospect.Worth.TenYears, 1) });
         foreach (var r in runs)
         {
             var g = r.Group;
@@ -566,22 +682,26 @@ static class WarStakesReport
             {
                 foreach (var x in c.Occasions)
                     occ.Append($"{r.Seed},{c.Day},{c.Country},{g[c.Country]},{(c.AtWar ? 1 : 0)},{(c.Subject ? 1 : 0)},{x.Kind},{x.Target},{x.Since},{x.Sponsor},{x.Provinces.Length}\n");
-                foreach (var w in c.Weighed) wg.Append($"{r.Seed},council,{c.Day},{c.Country},{g[c.Country]},{w.Target},{W(w)}\n");
+                foreach (var w in c.Weighed) wg.Append($"{r.Seed},council,{c.Day},{c.Country},{g[c.Country]},{W(w)}\n");
             }
             foreach (var d in r.Log.Decisions)
                 foreach (var k in d.Candidates)
                 {
                     cand.Append($"{r.Seed},{d.Day},{d.Country},{k.Target},{k.Aim},{(k.Just ? 1 : 0)},{(k.Truce ? 1 : 0)},\"{k.Refusal?.Replace("\"", "'")}\",{F(k.Score, 4)},{(d.Chosen == k.Target ? 1 : 0)},{(d.PutOff ? 1 : 0)}," +
                                 $"{string.Join("+", KindsOf(k).OrderBy(x => x))},{(k.Weighing.Go ? 1 : 0)},{F(k.Weighing.Stake, 3)}\n");
-                    wg.Append($"{r.Seed},candidate,{d.Day},{d.Country},{g[d.Country]},{k.Target},{W(k.Weighing)}\n");
+                    wg.Append($"{r.Seed},candidate,{d.Day},{d.Country},{g[d.Country]},{W(k.Weighing)}\n");
                 }
             foreach (var w in r.Log.Wars)
             {
                 string ag = w.Attacker >= 0 && w.Attacker < g.Length ? g[w.Attacker] : "", dg = w.Defender >= 0 && w.Defender < g.Length ? g[w.Defender] : "";
                 var k = w.Candidate;
-                wars.Append($"{r.Seed},{w.Id},{w.Start},{w.End},{w.Attacker},{w.Defender},{ag},{dg},{w.Aim},{(w.Justified ? 1 : 0)},{(w.Rising ? 1 : 0)},{(k != null ? 1 : 0)}," +
-                            $"{(k != null ? string.Join("+", KindsOf(k).OrderBy(x => x)) : "")},{(k != null ? (k.Weighing.Go ? "1" : "0") : "")},{(k != null ? F(k.Weighing.Stake, 3) : "")}," +
-                            $"{(k != null ? k.Weighing.Prospect.Take.Verdict.ToString() : "")},{w.Outcome},{w.Ceded},{F(w.Gold, 1)},{w.TributeYears},{(w.Homage ? 1 : 0)},{F(w.WorthStart, 1)},{F(w.WorthEnd, 1)},{F(w.IncomeStart, 3)},{F(w.Drift, 3)},{w.Received.Length},{F(w.Receipts, 1)},{w.MonthsFollowed},{(k != null ? Family(r.Sim, k, w.Start) : "")}\n");
+                var kw = k?.Weighing;
+                wars.Append($"{r.Seed},{w.Id},{w.Start},{w.End},{w.Attacker},{w.Defender},{ag},{dg},{w.Kind},{w.Aim},{(w.Justified ? 1 : 0)},{(w.Rising ? 1 : 0)},{(k != null ? 1 : 0)}," +
+                            $"{(k != null ? string.Join("+", KindsOf(k).OrderBy(x => x)) : "")},{(kw != null ? (kw.Go ? "1" : "0") : "")},{(kw != null ? (kw.GoReign ? "1" : "0") : "")}," +
+                            $"{(kw != null ? F(kw.Stake, 3) : "")},{(kw != null ? F(kw.StakeReign, 3) : "")},{(kw != null ? F(kw.Stake1, 3) : "")}," +
+                            $"{kw?.Prospect.Take.Verdict.ToString() ?? ""},{kw?.Prospect.Keep.Verdict.ToString() ?? ""},{w.Outcome},{w.Ceded},{w.LostProvinces},{F(w.Gold, 1)},{w.TributeYears},{(w.Homage ? 1 : 0)},{F(w.WorthStart, 1)},{F(w.WorthEnd, 1)},{F(w.IncomeStart, 3)},{F(w.Drift, 3)}," +
+                            $"{w.Received.Length},{F(w.Receipts, 1)},{F(w.NetReceipts, 1)},{w.HeldMonths},{w.MonthsFollowed},{F(w.IncomeBefore, 3)},{F(w.ExpensesBefore, 3)},{F(w.ExtraIncome, 2)},{F(w.ExtraExpenses, 2)},{w.MonthsBooked}," +
+                            $"{(kw != null ? F(ExpectedWarMoney(kw), 3) : "")},{(kw != null ? F(kw.Campaign - kw.WarRate + kw.Occupation, 3) : "")},{(kw != null ? F(kw.WinChance * kw.KeepChance * kw.Land, 3) : "")},{(k != null ? Family(r.Sim, k, w.Start) : "")}\n");
             }
             foreach (var d in r.Log.Deaths) deaths.Append($"{r.Seed},{d.Country},{d.Day},{d.Cause},{(d.Minor ? 1 : 0)}\n");
             for (int c = 0; c < r.Log.AliveFrom.Length; c++)
@@ -593,5 +713,80 @@ static class WarStakesReport
         File.WriteAllText(Path.Combine(dir, "wars.csv"), wars.ToString());
         File.WriteAllText(Path.Combine(dir, "deaths.csv"), deaths.ToString());
         File.WriteAllText(Path.Combine(dir, "countries.csv"), countries.ToString());
+        File.WriteAllText(Path.Combine(dir, "record.csv"), RecordCsv(runs));
+    }
+
+    // ------------------------------------------------------------------ the record (war_record)
+
+    /// <summary>
+    /// The record of the AI's declared wars that ended, by the forecast's Take answer and by answer and the attacker's
+    /// realm type, as sums (wars, won, lost, months, the war's extra expenses less its recruits, the forecast's footing a
+    /// month for the wars whose books were followed); and by the Keep answer the province-months followed and held. Pooled
+    /// over runs and worlds by <c>war-stakes --pool dir,dir,...</c>, which prints war_record.
+    /// </summary>
+    static string RecordCsv(SeedRun[] runs)
+    {
+        var sums = new SortedDictionary<string, double[]>(StringComparer.Ordinal);
+        void Add(string key, int i, double v) { if (!sums.TryGetValue(key, out var a)) sums[key] = a = new double[7]; a[i] += v; }
+        foreach (var r in runs)
+            foreach (var w in r.Log.Wars)
+            {
+                if (w.Candidate == null || w.End < 0) continue;
+                var ww = w.Candidate.Weighing;
+                var wo = ww.Prospect.Worth;
+                string v = ww.Prospect.Take.Verdict == ProspectVerdict.NotEvaluated ? nameof(ProspectVerdict.Yes) : ww.Prospect.Take.Verdict.ToString();
+                foreach (var key in new[] { v, v + "/" + w.Kind })
+                {
+                    Add(key, 0, 1);
+                    if (w.AttackerWon) Add(key, 1, 1);
+                    else if (w.Outcome == WarResult.DefendersWon) Add(key, 2, 1);
+                    Add(key, 3, (w.End - w.Start) / 30.0);
+                    if (!double.IsNaN(w.IncomeBefore) && w.MonthsBooked > 0)
+                    {
+                        Add(key, 4, w.ExtraExpenses - wo.Recruitment);
+                        Add(key, 5, wo.ExtraUpkeep + wo.WarGarrison);
+                        Add(key, 6, 1);
+                    }
+                }
+                if (w.Received.Length > 0 && w.MonthsFollowed > 0)
+                {
+                    string key = "keep/" + ww.Prospect.Keep.Verdict;
+                    Add(key, 0, w.Received.Length * w.MonthsFollowed);
+                    Add(key, 1, w.HeldMonths);
+                }
+            }
+        var sb = new StringBuilder("key,wars,won,lost,months,extra_expenses,footing,booked\n");
+        foreach (var (k, a) in sums) sb.Append($"{k},{string.Join(",", a.Select(x => x.ToString("R", Inv)))}\n");
+        return sb.ToString();
+    }
+
+    /// <summary><c>war-stakes --pool dir,dir,...</c>: the record.csv files of several runs pooled into war_record (JSON).</summary>
+    public static int Pool(string dirs)
+    {
+        var sums = new SortedDictionary<string, double[]>(StringComparer.Ordinal);
+        foreach (var d in dirs.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            foreach (var line in File.ReadAllLines(Path.Combine(d, "record.csv")).Skip(1))
+            {
+                var f = line.Split(',');
+                if (!sums.TryGetValue(f[0], out var a)) sums[f[0]] = a = new double[7];
+                for (int i = 0; i < 7; i++) a[i] += double.Parse(f[i + 1], Inv);
+            }
+        var o = Console.Out;
+        o.WriteLine("  \"war_record\": {");
+        var lines = new List<string>();
+        foreach (var (k, a) in sums)
+        {
+            if (k.StartsWith("keep/"))
+            {
+                if (a[0] > 0) lines.Add(FormattableString.Invariant($"    \"{k}\": [{a[0]:F0}, {a[1] / a[0]:F3}]"));
+                continue;
+            }
+            if (a[0] <= 0) continue;
+            double effort = a[5] > 0 ? a[4] / a[5] : double.NaN;
+            lines.Add(FormattableString.Invariant($"    \"{k}\": [{a[0]:F0}, {a[1] / a[0]:F3}, {a[2] / a[0]:F3}, {a[3] / a[0]:F1}, {(double.IsFinite(effort) ? effort : 0):F1}]"));
+        }
+        o.WriteLine(string.Join(",\n", lines));
+        o.WriteLine("  }");
+        return 0;
     }
 }

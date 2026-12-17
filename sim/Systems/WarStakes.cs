@@ -51,24 +51,46 @@ public sealed class WarWeighing
     public ConquestProspect Prospect = null!;
     /// <summary>The crown's income a month (at least 0.5).</summary>
     public double Income;
-    /// <summary>The chance the forecast gives of taking (and, for land, keeping) what the aim names: Yes 1, Doubtful ½, No 0.</summary>
-    public double TakeChance, KeepChance;
-    /// <summary>The war: the land's receipts over the ten years after the peace, net of holding it (as if taken), and the
-    /// tribute a peace would impose; the campaign (recruits, forces and war garrisons over the forecast war, less the
-    /// lords' war-rate dues) and the interest on what it borrows; the loyalty of lords dragged in against their will.</summary>
-    public double Land, Tribute, Campaign, Interest, DraggedIn;
-    public double WarMonths;
+    /// <summary>The attacker's realm type: the record's kind.</summary>
+    public string Kind = "";
+    /// <summary>The record's chance of winning and of losing for the forecast's Take answer and this kind of realm
+    /// (stage 2; stage 1 read Yes 1, Doubtful ½, No 0 and never lost), and its share of taken land still held.</summary>
+    public double WinChance, LoseChance, KeepChance;
+    /// <summary>The record's months of war and months of the forecast's war footing the war costs.</summary>
+    public double WarMonths, Effort;
+    /// <summary>The horizon: the years of the ruler's and his heir's lives (the "reign" horizon); ten years otherwise.</summary>
+    public double HorizonYears = 10;
+    /// <summary>A won peace: the land's receipts net of holding it over ten years after the peace (and over the reign
+    /// horizon), the tribute the aim imposes, and the gold or tribute a beaten loser pays besides.</summary>
+    public double Land, LandReign, Tribute, Spoils;
+    /// <summary>The war: its cost to the crown's books (recruits, and the forecast's extra upkeep and war garrisons a
+    /// month for the record's months of footing), the war rate of dues set against it (never above it), the occupation
+    /// of our border land by a winning enemy, interest on what it borrows, lords dragged in against their will.</summary>
+    public double Campaign, WarRate, Occupation, Interest, DraggedIn;
+    /// <summary>A lost peace: the land the winner would take (its net over ten years, and over the reign), our gold,
+    /// tribute from an empty treasury.</summary>
+    public double LostLand, LostLandReign, LostGold, LostTribute;
+    public int LostLandProvinces;
     /// <summary>Doing nothing: the loyalty of lords who want this war and remember that the king will not fight.</summary>
     public double WillNotFight;
-    public double War => TakeChance * KeepChance * Land + TakeChance * Tribute - Campaign - Interest - DraggedIn;
+    double Common => WinChance * (Tribute + Spoils) - LoseChance * (LostGold + LostTribute) - (Campaign - WarRate) - Occupation - Interest - DraggedIn;
+    /// <summary>The war over ten years (months of income).</summary>
+    public double War => WinChance * KeepChance * Land - LoseChance * LostLand + Common;
+    /// <summary>The war over the ruler's and his heir's lives.</summary>
+    public double WarReign => WinChance * KeepChance * LandReign - LoseChance * LostLandReign + Common;
     public double Peace => -WillNotFight;
-    /// <summary>The crown's stake in the war against doing nothing (months of its income).</summary>
+    /// <summary>The crown's stake in the war against doing nothing (months of its income), over ten years and over the reign.</summary>
     public double Stake => War - Peace;
+    public double StakeReign => WarReign - Peace;
+    /// <summary>Stage 1's stake on the same forecast (Take 1/½/0, the forecast's campaign less the whole war rate, no
+    /// cost of defeat), kept for comparison.</summary>
+    public double Stake1;
     public readonly List<PartyStake> Lords = new();
     public double Support = 1, Needed, CrownShare = 1;
     public bool ConsentRequired, ConsentGiven = true;
-    /// <summary>WeighWar's answer: go to war on this course.</summary>
-    public bool Go;
+    /// <summary>WeighWar's answer: go to war on this course (by the horizon war_stakes_horizon names); and the answers
+    /// over ten years and over the reign.</summary>
+    public bool Go, GoTen, GoReign;
     public string Answer = "";
     public Breakdown? Crown;
 }
@@ -160,54 +182,6 @@ public sealed partial class Simulation
         WarStakes?.Decision(d);
     }
 
-    // ------------------------------------------------------------------ the council
-
-    /// <summary>
-    /// After the day's last system: the courts whose council falls today (once every war_council_months, staggered by
-    /// id) list their occasions; those at peace and under no overlord weigh each target whose occasion is new since the
-    /// last council, and every target once a year. Derived from the day and the state alone, so a loaded game holds the
-    /// same councils.
-    /// </summary>
-    void WarShadowDay()
-    {
-        int period = Math.Max(1, D.WarCouncilMonths) * 30;
-        int n = State.Countries.Count;
-        for (int c = 0; c < n; c++)
-        {
-            if ((State.Day + c) % period != 0 || !State.Countries[c].Alive) continue;
-            var council = new WarShadowCouncil { Day = State.Day, Country = c, AtWar = WarsOf(c).Count > 0, Subject = OverlordOf(c) >= 0 };
-            council.Occasions.AddRange(OccasionsOf(c));
-            if (!council.AtWar && !council.Subject)
-            {
-                int k = (State.Day + c) / period;
-                bool yearly = k % Math.Max(1, 12 / Math.Max(1, D.WarCouncilMonths)) == 0;
-                var weighed = new List<(int Target, WarAimKind Aim, int[] Provinces)>();
-                foreach (var o in council.Occasions)
-                {
-                    if (o.Target < 0 || !Detected(o.Kind)) continue;
-                    bool fresh = o.Since >= 0 && State.Day - o.Since < period;
-                    if (!fresh && !yearly) continue;
-                    if (CannotDeclareWar(c, o.Target) != null) continue;
-                    var (aim, provinces) = AimFor(c, o);
-                    if (weighed.Exists(x => x.Target == o.Target && x.Aim == aim && x.Provinces.AsSpan().SequenceEqual(provinces))) continue;
-                    weighed.Add((o.Target, aim, provinces));
-                    council.Weighed.Add(WeighWar(c, o.Target, aim, provinces, explain: false));
-                }
-            }
-            WarStakes?.Council(council);
-        }
-    }
-
-    /// <summary>The aim an occasion names: its claimed provinces (the nearest and richest first), else the aim a ruler
-    /// would name against the target (<see cref="SuggestAim"/>, no random choice).</summary>
-    public (WarAimKind Aim, int[] Provinces) AimFor(int c, WarOccasion o)
-    {
-        if (o.Provinces.Length > 0)
-            return (WarAimKind.Claim, o.Provinces.OrderByDescending(p => BordersCountry(p, c)).ThenByDescending(ProvinceValue).ThenBy(p => p)
-                .Take(D.MaxAimProvinces).ToArray());
-        return SuggestAim(c, o.Target);
-    }
-
     // ------------------------------------------------------------------ WeighWar
 
     /// <summary>Mean months a lord's memory weighs at its full value: ∫ 0.5^(t/half-life) dt.</summary>
@@ -230,40 +204,95 @@ public sealed partial class Simulation
     };
 
     /// <summary>
-    /// WeighWar (design §2.2): <paramref name="c"/>'s war on <paramref name="n"/> for this aim against doing nothing.
-    /// Each lord's stake from his own side; the crown's from the forecast (Take, Keep, Worth: ProspectForecast.cs) and
-    /// from what the lords do (consent as <c>WhoMustAgree</c> asks it, the loyalty dragged in or refused). Go if those
-    /// who must agree do and the crown's stake in the war is above its stake in doing nothing.
+    /// WeighWar (design §2.2; stage 2 part 1): <paramref name="c"/>'s war on <paramref name="n"/> for this aim against
+    /// doing nothing. Each lord's stake from his own side; the crown's from the forecast (Take, Keep, Worth:
+    /// ProspectForecast.cs) as the record of the AI's wars reads its answers (the chance of winning and losing, the
+    /// months, the footing a war costs: WarReckoning.cs), the war rate as it would be collected and set against the
+    /// war's own cost, what a lost peace and a winning enemy's occupation would take, and what the lords do (consent as
+    /// <c>WhoMustAgree</c> asks it, the loyalty dragged in or refused). Go if those who must agree do and the crown's stake
+    /// in the war is above its stake in doing nothing.
     /// </summary>
     public WarWeighing WeighWar(int c, int n, WarAimKind aim, IReadOnlyList<int> provinces, bool explain)
     {
         var country = State.Countries[c];
         var w = new WarWeighing { Day = State.Day, Country = c, Target = n, Aim = aim, Provinces = provinces.ToArray() };
         w.Income = Math.Max(0.5, country.LastIncome);
+        w.Kind = RealmType(c).Id;
         var pr = w.Prospect = ForecastProspect(c, n, aim, provinces);
         var wo = pr.Worth;
         bool territorial = provinces.Count > 0;
-        w.TakeChance = Chance(pr.Take.Verdict);
-        w.KeepChance = territorial ? Chance(pr.Keep.Verdict) : 1;
-        w.WarMonths = wo.WarMonths;
+        var odds = OddsOf(pr.Take.Verdict, w.Kind, wo.WarMonths);
+        w.WinChance = odds.Win;
+        w.LoseChance = odds.Lose;
+        w.KeepChance = territorial ? KeepShareOf(pr.Keep.Verdict) : 1;
+        w.WarMonths = odds.Months;
+        w.Effort = odds.Effort;
+        w.HorizonYears = ReignHorizonYears(c);
+        int reignMonths = (int)Math.Round(Math.Max(10, w.HorizonYears) * 12);
 
-        // The land's receipts after the peace, net of holding it (the forecast's own months, to its ten years).
-        double land = 0;
+        // A won peace: the land's receipts after the peace, net of holding it, to ten years and to the reign's end.
+        double land = 0, landReign = 0;
+        int after = (int)Math.Ceiling(w.WarMonths);
+        if (territorial && wo.Receipts > 0)
+            for (int m = after + 1; m <= Math.Max(120, reignMonths); m++)
+            {
+                double since = m - after;
+                double shares = wo.AdminShare + wo.EstablishmentShare * (1 - Math.Exp(-since / Math.Max(1, D.EstablishmentRiseMonths)));
+                double net = wo.Receipts * (1 - shares) - wo.Garrison - wo.Buildings;
+                if (m <= 120) land += net;
+                if (m <= reignMonths) landReign += net;
+            }
+        w.Land = land / w.Income;
+        w.LandReign = landReign / w.Income;
+        if (aim == WarAimKind.Tribute)
+            w.Tribute = D.TributeShare * Math.Max(0, State.Countries[n].LastIncome) * 12 * D.MaxTributeYears / w.Income;
+        var won = WonPeace(n, aim);
+        w.Spoils = (won.Gold + won.Tribute) / w.Income;
+
+        // The war: its cost as wars have cost (the record's months of the forecast's footing), the war rate set against
+        // it, a winning enemy's occupation of our border land for the war's months.
+        double gross = wo.Recruitment + (wo.ExtraUpkeep + wo.WarGarrison) * w.Effort;
+        double rate = Math.Min(WarRateAsPaid(c) * w.WarMonths, gross);
+        double occupation = w.LoseChance * RevenueOnTheBorder(c, n) * w.WarMonths;
+        w.Campaign = gross / w.Income;
+        w.WarRate = rate / w.Income;
+        w.Occupation = occupation / w.Income;
+
+        // A lost peace.
+        double spent = gross - rate + occupation;
+        var lost = LostPeace(c, n, spent);
+        int lostAfter = Math.Max(0, 120 - after), lostAfterReign = Math.Max(0, reignMonths - after);
+        w.LostLand = lost.LandMonthly * lostAfter / w.Income;
+        w.LostLandReign = lost.LandMonthly * lostAfterReign / w.Income;
+        w.LostGold = lost.Gold / w.Income;
+        w.LostTribute = lost.Tribute / w.Income;
+        w.LostLandProvinces = lost.Provinces;
+
+        // Interest on what the treasury would borrow for it, at the forecast's rate, within the ten years: the debt
+        // grows over the war (half of it outstanding on average) and is paid down after the peace from what the books
+        // left last month (income less expenses, at least a hundredth of the income), as far as the ten years reach.
+        double borrowed = Math.Max(0, spent - Math.Max(0, country.Treasury));
+        if (borrowed > 0)
+        {
+            double surplus = Math.Max(0.01 * w.Income, country.LastIncome - country.LastExpenses);
+            double repay = borrowed / surplus, left = Math.Max(0, 120 - w.WarMonths);
+            double outstandingMonths = w.WarMonths / 2 + (repay <= left ? repay / 2 : left * (1 - left / (2 * repay)));
+            w.Interest = borrowed * pr.Take.BorrowRate / 12 * outstandingMonths / w.Income;
+        }
+
+        // Stage 1's stake on the same forecast, for comparison.
+        double land1 = 0;
         if (territorial && wo.Receipts > 0)
             for (int m = (int)wo.WarMonths + 1; m <= 120; m++)
             {
                 double since = m - wo.WarMonths;
                 double shares = wo.AdminShare + wo.EstablishmentShare * (1 - Math.Exp(-since / Math.Max(1, D.EstablishmentRiseMonths)));
-                land += wo.Receipts * (1 - shares) - wo.Garrison - wo.Buildings;
+                land1 += wo.Receipts * (1 - shares) - wo.Garrison - wo.Buildings;
             }
-        double campaign = wo.Recruitment + (wo.ExtraUpkeep + wo.WarGarrison - wo.LordsPay) * wo.WarMonths;
-        double interest = Math.Max(0, land - campaign - wo.TenYears);
-        w.Land = land / w.Income;
-        w.Campaign = campaign / w.Income;
-        w.Interest = interest / w.Income;
-        // Tribute: what the present AI demands for a tribute aim (tribute_share of the payer's income, max_tribute_years).
-        if (aim == WarAimKind.Tribute)
-            w.Tribute = D.TributeShare * Math.Max(0, State.Countries[n].LastIncome) * 12 * D.MaxTributeYears / w.Income;
+        double campaign1 = wo.Recruitment + (wo.ExtraUpkeep + wo.WarGarrison - wo.LordsPay) * wo.WarMonths;
+        double interest1 = Math.Max(0, land1 - campaign1 - wo.TenYears);
+        double take1 = Chance(pr.Take.Verdict), keep1 = territorial ? Chance(pr.Keep.Verdict) : 1;
+        double tribute1 = aim == WarAimKind.Tribute ? w.Tribute * w.Income : 0;
 
         // The lords: each one's answer and stake on a war view built here (strengths fresh, as the forecast's).
         LordsOnWar(c, n, aim, pr.Objective, w, explain);
@@ -281,27 +310,44 @@ public sealed partial class Simulation
                 if (Petitions(ls)) refused += DuesAtRisk(State.Realm.Lords[ls.Id], STR.WillNotFightMemory);
         w.DraggedIn = dragged / w.Income;
         w.WillNotFight = refused / w.Income;
+        w.Stake1 = (take1 * keep1 * land1 + take1 * tribute1 - campaign1 - interest1 - dragged + refused) / w.Income;
 
-        w.Go = w.ConsentGiven && w.Stake > 0;
+        w.GoTen = w.ConsentGiven && w.Stake > 0;
+        w.GoReign = w.ConsentGiven && w.StakeReign > 0;
+        bool reign = D.WarStakesHorizon == "reign";
+        w.Go = reign ? w.GoReign : w.GoTen;
+        double stake = reign ? w.StakeReign : w.Stake;
         w.Answer = !w.ConsentGiven ? "no: the lords refuse"
-            : w.Stake > 0 ? "go"
+            : stake > 0 ? "go"
             : "no: the crown's stake is below doing nothing";
         if (explain)
         {
             var b = w.Crown = new Breakdown();
+            string years = reign ? $"the {w.HorizonYears:F0} years of our ruler's and his heir's lives" : "ten years";
             b.Base($"Our crown's income, {Breakdown.Num(w.Income, 1)} gold a month: every line in months of it", 0);
+            b.Note($"The forecast says {pr.Take.Verdict} to taking it: of such wars begun by {w.Kind} realms {Breakdown.Num(w.WinChance * 100, 0)}% were won and {Breakdown.Num(w.LoseChance * 100, 0)}% lost, in {w.WarMonths:F0} months{(odds.FromRecord ? "" : " (no record: stage 1's reading)")}");
             if (territorial)
-                b.Add($"The land's receipts over the ten years after the peace, net of holding it, × the chance of taking ({Breakdown.Num(w.TakeChance, 1)}) and keeping it ({Breakdown.Num(w.KeepChance, 1)})",
-                    w.TakeChance * w.KeepChance * w.Land);
-            if (w.Tribute > 0) b.Add($"Tribute a peace would impose ({Breakdown.Num(D.TributeShare * 100, 0)}% of their income for {D.MaxTributeYears} years) × the chance of taking ({Breakdown.Num(w.TakeChance, 1)})", w.TakeChance * w.Tribute);
-            if (!territorial && aim != WarAimKind.Tribute) b.Note($"{AimName(aim)}: what it brings the crown is not counted in money in this build");
-            b.Add($"The campaign over about {w.WarMonths:F0} months: recruits, the forces to come and war garrisons, less the lords' war-rate dues", -w.Campaign);
+                b.Add($"The land's receipts over {years} after the peace, net of holding it, × the chance of winning ({Breakdown.Num(w.WinChance, 2)}) and of keeping it ({Breakdown.Num(w.KeepChance, 2)})",
+                    w.WinChance * w.KeepChance * (reign ? w.LandReign : w.Land));
+            if (w.Tribute > 0) b.Add($"Tribute a peace would impose ({Breakdown.Num(D.TributeShare * 100, 0)}% of their income for {D.MaxTributeYears} years) × the chance of winning", w.WinChance * w.Tribute);
+            if (w.Spoils > 0) b.Add("Their gold, or tribute from an empty treasury, a won peace would take × the chance of winning", w.WinChance * w.Spoils);
+            if (!territorial && aim != WarAimKind.Tribute) b.Note($"{AimName(aim)}: what it brings the crown beyond money is not counted in this build");
+            b.Add($"The war: recruits and {w.Effort:F1} months of the forecast's war footing (as such wars have cost)", -w.Campaign);
+            if (w.WarRate > 0) b.Add($"The lords' war rate of dues over {w.WarMonths:F0} months (never above the war's cost)", w.WarRate);
+            if (w.Occupation > 0) b.Add($"Our land on their border occupied if we lose, for {w.WarMonths:F0} months × the chance of losing", -w.Occupation);
+            if (w.LoseChance > 0)
+            {
+                double ll = reign ? w.LostLandReign : w.LostLand;
+                if (ll > 0) b.Add($"A lost peace: our land they claim ({lost.Provinces} provinces), its net over {years} × the chance of losing", -w.LoseChance * ll);
+                if (w.LostGold > 0) b.Add("A lost peace: the gold left in our treasury × the chance of losing", -w.LoseChance * w.LostGold);
+                if (w.LostTribute > 0) b.Add("A lost peace: tribute from an empty treasury × the chance of losing", -w.LoseChance * w.LostTribute);
+            }
             if (w.Interest > 0) b.Add("Interest on what the treasury borrows for it", -w.Interest);
             if (w.DraggedIn > 0) b.Add($"Lords dragged in against their will ({Breakdown.Num(-STR.AgainstWillMemory, 0)} loyalty each): their dues at risk", -w.DraggedIn);
             if (w.WillNotFight > 0) b.Add($"Doing nothing: lords who want this war remember that the king will not fight ({Breakdown.Num(-STR.WillNotFightMemory, 0)} loyalty each)", w.WillNotFight);
             b.Note(w.ConsentRequired ? $"The lords' consent is needed: {Breakdown.Num(w.Support * 100, 0)}% of their strength is for it (needs {Breakdown.Num(w.Needed * 100, 0)}%)"
                                      : w.Lords.Count > 0 ? $"The crown can go without its lords ({Breakdown.Num(w.Support * 100, 0)}% of their strength is for it)" : "The crown has no lords");
-            b.Note("A claim made good, a wrong avenged, the risk of losing land and what a war costs the realm's towns: not counted in money in this build");
+            b.Note("A claim made good, a wrong avenged, the men the lords and the estates would turn out and pay for, and what a war costs the realm's towns: not counted in money in this build");
         }
         return w;
     }
@@ -313,6 +359,7 @@ public sealed partial class Simulation
     /// </summary>
     void LordsOnWar(int c, int n, WarAimKind aim, int[] objective, WarWeighing w, bool explain)
     {
+        if (!explain && CouncilLords(c, n, aim, objective, w)) return;
         var lords = LordsOf(c);
         double crown = Math.Max(0, CrownStrength(c)), total = 0, yes = 0;
         foreach (int id in lords) total += Math.Max(1, LordStrength(id));
@@ -339,6 +386,7 @@ public sealed partial class Simulation
             w.Lords.Add(ls);
         }
         w.Support = total > 0 ? yes / total : 1;
+        if (!explain) KeepCouncilLords(c, n, aim, objective, w);
     }
 
     /// <summary>
