@@ -447,6 +447,16 @@ public sealed class DiseaseDefines
     /// the same hash.
     /// </summary>
     public bool ContactReturn = true;
+
+    // --- Round two, stage 4: controls where they are ordered (docs/design/disease.md "Round two") ---
+
+    /// <summary>
+    /// Stage 4's switch, off until know-how merges. True: a country's plague controls stop arrivals in proportion
+    /// to the crown's grip on the province where they are ordered, so a crown that does not hold a place cannot
+    /// close its harbour (Liguria's cordons failed in 1656 where Rome's held). False: round one's flat
+    /// <c>quarantine_effect</c> everywhere — the same state and the same hash.
+    /// </summary>
+    public bool ControlsByPlace = false;
 }
 
 /// <summary>

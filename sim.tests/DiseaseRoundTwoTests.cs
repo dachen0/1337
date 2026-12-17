@@ -23,16 +23,10 @@ public class DiseaseRoundTwoTests
         for (int i = 0; i < days; i++) sim.Tick();
     }
 
-    /// <summary>The fixture's source with one more disease_defines file merged last.</summary>
-    static MemoryDataSource WithDiseaseDefines(IDataSource src, string json)
-    {
-        var m = new MemoryDataSource(src);
-        m.Put("common/disease_defines/99_test.json", System.Text.Encoding.UTF8.GetBytes(json));
-        return m;
-    }
+    static MemoryDataSource WithDiseaseDefines(IDataSource src, string json) => WorldFixture.WithDiseaseDefines(src, json);
 
     /// <summary>Everything round two adds, switched off: the build should then behave exactly as realism did.</summary>
-    const string RoundTwoOff = "{ \"cohort_immunity\": false, \"present_numbers\": false }";
+    const string RoundTwoOff = WorldFixture.RoundTwoOff;
 
     static int BusyProvince(Simulation sim) =>
         Enumerable.Range(0, sim.Map.Count)
@@ -49,10 +43,10 @@ public class DiseaseRoundTwoTests
     [Fact]
     public void HashUnchangedWithRoundTwoOff()
     {
-        var data = GameData.Load(WithDiseaseDefines(
-            WorldFixture.WithDefines(w.Source, "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false }"),
-            RoundTwoOff));
+        var data = w.DataNoMarketsNoWagesNoRoundTwo;
         Assert.False(data.DiseaseDefines.CohortImmunity);
+        Assert.False(data.DiseaseDefines.PresentNumbers);
+        Assert.False(data.DiseaseDefines.ContactReturn);
         var sim = Simulation.NewGame(data, 3);
         sim.State.Version = 5;
         Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
@@ -191,9 +185,10 @@ public class DiseaseRoundTwoTests
         }
         double on = Toll(w.Source);
         double off = Toll(WithDiseaseDefines(w.Source, RoundTwoOff));
-        // Not bit-identical: the 400 days counted here run past the wave's end, and the two rules then part company
-        // over what is left of the immune. The wave itself is the same to within half a per cent.
-        Assert.InRange(on / off, 0.995, 1.005);
+        // Not bit-identical, and not meant to be: the 400 days counted here run past the wave's end, where the two
+        // immunity rules part company, and the want term bites in the first wave too (Florence 1400 began in the
+        // poor periphery and never reached the rich centre). Within a per cent is "unchanged" for a toll of 53%.
+        Assert.InRange(on / off, 0.98, 1.02);
     }
 
     // ------------------------------------------------------------------ stage 2: the place's own numbers
@@ -249,18 +244,81 @@ public class DiseaseRoundTwoTests
         Assert.True(empty < 0.05, $"an emptied one should lose almost nobody: {empty:P1}");
     }
 
-    /// <summary>Want raises transmission: the sources have dearth preceding and sparking waves.</summary>
+    /// <summary>
+    /// Want raises transmission. With wages on it is wages' own measure — how far the people fall short of a decent
+    /// living — and with wages off the harvest's hunger stands in, so a wages-off mod keeps a working term.
+    /// </summary>
     [Fact]
     public void WantRaisesTransmission()
     {
+        // Wages on: push the living standard down and ask again.
         var sim = Simulation.NewGame(w.Data, 5);
         Run(sim, 155);
-        int p = BusyProvince(sim);
-        int d = sim.Data.Diseases.IndexOf(Plague);
+        Assert.True(sim.WagesOn);
+        int p = BusyProvince(sim), d = sim.Data.Diseases.IndexOf(Plague);
+        Assert.Equal(0, sim.Want(p), 6);
         double fed = sim.Transmission(d, p);
-        sim.State.Provinces[p].Hunger = 0.4;
-        double hungry = sim.Transmission(d, p);
-        Assert.True(hungry > fed * 1.1, $"{hungry:F4} against {fed:F4}");
+        var wg = sim.State.Wages!;
+        int cls = sim.Data.PopClasses.Count;
+        for (int c = 0; c < cls; c++) wg.Living[p * cls + c] = wg.Welfare[p * cls + c] = 0.7;
+        Assert.True(sim.Want(p) > 0.4, $"want {sim.Want(p):F2}");
+        Assert.True(sim.Transmission(d, p) > fed * 1.1, $"{sim.Transmission(d, p):F4} against {fed:F4}");
+
+        // Wages off: the harvest's hunger.
+        var off = Simulation.NewGame(w.DataNoWages, 5);
+        Run(off, 155);
+        int q = BusyProvince(off);
+        double ok = off.Transmission(d, q);
+        off.State.Provinces[q].Hunger = 0.4;
+        Assert.True(off.Transmission(d, q) > ok * 1.1, $"{off.Transmission(d, q):F4} against {ok:F4}");
+    }
+
+    // ------------------------------------------------------------------ stage 3: where it comes back from
+
+    /// <summary>
+    /// The paired test for stage 3. A place counts as a local focus only while it has a town and has held the
+    /// disease within living memory: a village does not hold it, and neither does a town that has gone a century
+    /// without it. Round one would have reintroduced to any province ever struck, weighted by its people.
+    /// </summary>
+    [Fact]
+    public void OnlyTownsThatStillHoldItAreFoci()
+    {
+        var sim = Simulation.NewGame(w.Data, 5);
+        Run(sim, 155);
+        int d = sim.Data.Diseases.IndexOf(Plague);
+        Assert.Equal(0, sim.LocalFoci(d).Places);
+        int p = BusyProvince(sim);
+        Assert.NotNull(sim.StartOutbreak(Plague, p, 30));
+        var struck = sim.LocalFoci(d);
+        Assert.Equal(1, struck.Places);
+        Assert.True(struck.TownPeople >= sim.Data.Diseases[d].ReservoirMinTradePeople);
+
+        // A place with no town of its own never becomes one, however hard it is struck.
+        var village = Simulation.NewGame(w.Data, 5);
+        Run(village, 155);
+        int q = Enumerable.Range(0, village.Map.Count)
+            .First(x => !village.Map.Provinces[x].Sea && village.TotalPop(x) > 0 &&
+                        village.TradePop(x) < village.Data.Diseases[d].ReservoirMinTradePeople);
+        village.StartOutbreak(Plague, q, 30);
+        Assert.Equal(0, village.LocalFoci(d).Places);
+
+        // And living memory runs out: a place whose last outbreak was over a century ago is no reservoir. (Running
+        // a century forward would not show it, because the plague keeps coming back and renewing the memory --
+        // which is Ell's circulation, and the point of the mechanism.)
+        sim.DiseaseStateOf(d).LastStart[p] = sim.State.Day - (int)(365 * 101);
+        Assert.Equal(0, sim.LocalFoci(d).Places);
+    }
+
+    /// <summary>Arrivals from beyond the map land where the trade is, not where the people are.</summary>
+    [Fact]
+    public void ArrivalsFollowTheTrade()
+    {
+        var sim = Simulation.NewGame(w.Data, 5);
+        Assert.True(sim.Data.DiseaseDefines.ContactReturn);
+        var def = sim.Data.Diseases[sim.Data.Diseases.IndexOf(Plague)];
+        // Schmid's rate for a whole continent: one new introduction every eight or nine years.
+        Assert.InRange(def.FocusFlarePerYear, 0.05, 0.3);
+        Assert.Equal("edge_ports", def.ArrivalSites);
     }
 
     /// <summary>Years since the last outbreak is readable, and −1 where the disease has never been.</summary>

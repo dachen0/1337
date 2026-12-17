@@ -36,17 +36,39 @@ public sealed partial class Simulation
         double f = Math.Clamp(fs, def.DensityMin, def.DensityMax);
         double tradeShare = n > 0 ? trade / n : 0;
         double town = Math.Max(0.2, 1 + def.TownTransmission * (tradeShare - def.ReferenceTradeShare));
-        // Want. Hunger is the share of the ration missing; the sources have dearth preceding and sparking waves,
-        // the opposite sign to modern Yersinia. The wage index replaces this term when wages land (agent/wages).
-        double hunger = State.Provinces[p].Hunger;
-        double want = hunger > 0 ? 1 + dd.PovertyTransmission * hunger : 1;
+        // Want. The poor died worse: CKOG's London parishes put the poorest extra-mural at 6.8x normal mortality in
+        // 1665 against the rich centre's 3.3x, and Milan 1523 had 42% of its victims in 4 of 60 parishes. Wages
+        // measures it directly (the welfare ratio, a two-year average, against the bare-bones reference); where
+        // wages is off the harvest's hunger stands in, which also carries the sources' dearth-before-plague.
+        double want = 1 + dd.PovertyTransmission * Math.Clamp(Want(p), 0, 1);
         if (b != null)
         {
             b.Pct($"People here now ({Breakdown.Num(people, 1)}k per province of average size)", fs - 1);
             if (f != fs) b.Note($"Density effect capped at {Breakdown.Num(f, 2)}x");
             b.Pct($"Towns ({Breakdown.Num(tradeShare * 100, 0)}% traders)", town - 1);
-            if (hunger > 0) b.Pct($"Want ({Breakdown.Num(hunger * 100, 0)}% of the ration missing)", want - 1);
+            if (want != 1) b.Pct($"Want ({Breakdown.Num(Want(p) * 100, 0)}% below a decent living)", want - 1);
         }
         return f * town * want;
+    }
+
+    /// <summary>
+    /// How far short of a decent living a province's people fall, 0 (at or above it) to 1 (destitute). Wages' own
+    /// measure where wages is on — the people-weighted welfare ratio against <c>welfare_reference</c> — and the
+    /// harvest's hunger where it is off, so a wages-off mod keeps a working term.
+    /// </summary>
+    public double Want(int p)
+    {
+        if (!WagesOn) return State.Provinces[p].Hunger;
+        double size = 0, living = 0;
+        foreach (var g in State.Provinces[p].Pops)
+        {
+            double l = LivingStandard(p, g.Class);
+            if (l <= 0) continue;
+            size += g.Size;
+            living += g.Size * l;
+        }
+        if (size <= 0) return State.Provinces[p].Hunger;
+        double reference = D.WelfareReference;
+        return reference > 0 ? Math.Max(0, (reference - living / size) / reference) : 0;
     }
 }

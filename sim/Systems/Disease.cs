@@ -597,8 +597,8 @@ public sealed partial class Simulation
         EnsureDiseases();
         int d = e.B & 255, from = e.B >> 8, p = e.A;
         if (d >= Data.Diseases.Count || p < 0 || p >= Map.Count || outbreakAt[d][p] != null) return;
-        int owner = State.Provinces[p].Owner;
-        if (owner >= 0 && IsQuarantined(owner) && Rng.Chance(Data.DiseaseDefines.QuarantineEffect)) return;
+        // Round two, stage 4: how well the controls are enforced where they are ordered (DiseaseControls.cs).
+        if (ControlsStop(p)) return;
         Seed(d, p, OutbreakRoute.Sea, from, Data.Diseases[d].SeedPeople, false);
     }
 
@@ -838,11 +838,7 @@ public sealed partial class Simulation
         var def = Data.Diseases[d];
         var ds = Epi.Diseases[d];
         bool firstEver = ds.FirstArrivalDay < 0;
-        if (route == OutbreakRoute.Outside && Map.Provinces[p].Coastal)
-        {
-            int owner = State.Provinces[p].Owner;
-            if (owner >= 0 && IsQuarantined(owner) && Rng.Chance(Data.DiseaseDefines.QuarantineEffect)) return;
-        }
+        if (route == OutbreakRoute.Outside && Map.Provinces[p].Coastal && ControlsStop(p)) return;
         var o = Seed(d, p, route, -1, route == OutbreakRoute.Outside ? def.ArrivalPeople : def.SeedPeople, false);
         if (o != null && firstEver && !def.Endemic)
             Post(MessageKind.Major, $"A ship from beyond the known world has brought the {def.Name} to {ProvinceName(p)}" +

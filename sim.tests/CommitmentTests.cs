@@ -89,8 +89,9 @@ public class CommitmentTests
         Assert.False(w.Data.Defines.CourtCommitments);
         foreach (var (seed, start, after) in new[] { (2UL, "3AA6447EAD6AEEFD", "6455683119A73CBE"), (7UL, "6022C4913CF5E82E", "04189F5DA3A21B4E") })
         {
-            // Wages off too: the pinned values are from before wages, which is on by default and moves every state.
-            var sim = Simulation.NewGame(w.DataNoWages, seed);
+            // Wages and disease round two off too: the pinned values are from before both, and both are on by
+            // default and move every state (round two from day one, because the lesser epidemic is endemic).
+            var sim = Simulation.NewGame(w.DataNoWagesNoRoundTwo, seed);
             Assert.False(sim.CommitmentsOn);
             sim.State.Version = 5;
             Assert.Equal(start, SaveGame.StateHash(sim.State));

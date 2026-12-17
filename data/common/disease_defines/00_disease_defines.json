@@ -44,7 +44,12 @@
   // this one is [fit] and small. It becomes the wage index when wages land.
   "poverty_transmission": 0.5,
 
-  // Round two, stage 3: it comes back from the places where it continued, by contact. Built with stage 2 but
-  // shipped off, so that stage 2 could be measured on its own first; turned on in the next commit.
-  "contact_return": false
+  // Round two, stage 3: it comes back from the places where it continued, by contact -- flares in the foci beyond
+  // the map landing where the trade is, and flares in the towns that have held it within living memory.
+  "contact_return": true,
+
+  // Round two, stage 4: controls are only as good as the hold of whoever orders them (Rome 1656-57 held to 80 per
+  // thousand against 300-400 in Latium; Liguria's cordons failed completely in the same wave). Off until know-how
+  // merges, which is where the practice itself belongs -- see docs/design/disease.md "Round two", stage 4.
+  "controls_by_place": false
 }
