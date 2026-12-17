@@ -98,7 +98,8 @@ public class HarvestTests
         control.Tick();
 
         var ps = bad.P(p);
-        Assert.Equal(bad.D.HarvestMin, ps.HarvestFactor, 6);
+        // The weather gives the floor; harvest modifiers (husbandry, Technique.cs) still scale it.
+        Assert.Equal(bad.D.HarvestMin * (1 + bad.ProvinceMod(p, Sim.Data.ModKeys.Harvest)), ps.HarvestFactor, 6);
         Assert.True(ps.Harvested < 0.2 * ps.NormalHarvest);
         double shortfall = ps.Ration / bad.D.FoodNormalRation;
         Assert.True(shortfall < 0.95, $"ration {ps.Ration:F2} hardly short");

@@ -306,6 +306,7 @@ public sealed partial class Simulation
     public double ShipbuildingDepth(int port)
     {
         if (State.Provinces[port].Buildings.Contains("arsenal")) return 1;
+        if (KnowHowOn) return ShipyardSkill(port); // know-how's shipbuilding practice (TechniqueAccess.cs)
         return Math.Clamp(Harbour(port) * Math.Min(1, Burghers(port) / 2), 0, 0.9);
     }
 

@@ -31,6 +31,11 @@ public sealed class GameState
     public EventQueue Events = new();
     /// <summary>Outbreaks, immunity and infected armies (sim/Systems/Disease.cs).</summary>
     public EpidemicState Epidemics = new();
+    /// <summary>Know-how: depth of each practice in each province, advances, masters' homes, crown policies (Technique.cs).</summary>
+    [JsonIgnore] public KnowHowState KnowHow = new();
+    /// <summary>What is saved of <see cref="KnowHow"/>: nothing while know-how is off (know_how_enabled) or not started.</summary>
+    [JsonPropertyName("KnowHow"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public KnowHowState? KnowHowSaved { get => KnowHow.Started ? KnowHow : null; set => KnowHow = value ?? new(); }
 
     /// <summary>Living characters and the dead who still matter for family history, sorted by id.</summary>
     public List<Character> Characters = new();

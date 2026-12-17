@@ -33,7 +33,7 @@ public class ClimateChangeTests
     GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false }""", assembliesOff: true);
     /// <summary>Climate, wages and assemblies off, and persons off too (a shadow: PersonsTests): the world the pins were taken from.</summary>
     GameData OffNoPersons => offNoPersons ??= GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
-        """{ "climate_enabled": false, "wages_enabled": false }"""), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off));
+        """{ "climate_enabled": false, "wages_enabled": false, "know_how_enabled": false }"""), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off));
 
     /// <summary>
     /// The test world with a geography in which every province has the zonal climate of its latitude (sea level, 700 mm
@@ -68,6 +68,7 @@ public class ClimateChangeTests
         // (realism at cb7dca9). The state carries its format version: pin it, so a later format bump alone does not
         // change them.
         // Retaken for succession wars (agent/succession: its state and the risings' aims move every hash).
+        // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
         var sim = Simulation.NewGame(OffNoPersons, 3);
         Assert.False(sim.ClimateOn);
         Assert.Null(sim.State.Climate);

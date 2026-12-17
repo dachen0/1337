@@ -139,6 +139,7 @@ public sealed partial class Simulation
             c.Manpower = c.MaxManpower;
         }
         sim.ApplyStartHistory(); // history/diplomacy.json and lordships.json (StartHistory.cs): nothing if absent
+        sim.InitTechniques(); // know-how of 1337 (Technique.cs), after the trade warm-up (its hooks are off until then); its effects enter the stats below
         // Crown finance (after the start history: its wars get a war budget, its lordships move dues): customs and tolls
         // of the warm-up's trade, lenders known from the first day, and every realm's standing force what its budget
         // carries (FinanceArrears.cs); the budgets then count the army each realm keeps.
@@ -163,6 +164,7 @@ public sealed partial class Simulation
     {
         State.Day++;
         var date = Date;
+        Run("technique", DailyTechnique);
         Run("construction", DailyConstruction);
         Run("movement", MoveArmies);
         if (SeaOn) Run("fleets", DailyFleets); // the sea (SeaFleets.cs): sailing, storms, landings, raids, command, naval battle
@@ -221,6 +223,7 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.MastersArrive: OnMastersArrive(e); break;
             case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
             case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
             case EventKind.BusinessDecides: OnBusinessDecides(e.A); break;

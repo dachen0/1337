@@ -101,7 +101,13 @@ public class WagesTests
         // Assemblies off: with them the world's wars run differently and output a head a year after the die-off rose
         // 1.25% on this seed, not 2% (the rest of the arc holds; the grants' share of what people keep is not the cause:
         // without it, 1.6%). The wages mechanism is what is tested here.
-        var sim = Simulation.NewGame(NoPlague(assembliesOff: true), 2);
+        // Know-how off too (agent/technique), for the same reason. With it the rise a year on was +1.5%, +8.6% and +7.4%
+        // on seeds 2, 3 and 5, against +10.0%, +10.0% and +9.2% without. Employment, the share on the land and the land
+        // factor were the same. Know-how's job factor moved it by at most 0.3 points, and its losses on deaths did not
+        // explain it either: with no fragility the rise was +1.9%, +6.7% and +7.8%. What differed was the value of a
+        // worker's output at the two dates. On seed 2 it was 4% higher before the die-off and 4% lower after, along a
+        // course with four wars instead of none.
+        var sim = Simulation.NewGame(NoPlague("{ \"know_how_enabled\": false }", assembliesOff: true), 2);
         foreach (int p in Land(sim)) sim.State.Wages!.Serfdom[p] = 0;
         Run(sim, 2 * 365);
         int pc = Peasants(sim);
@@ -268,7 +274,10 @@ public class WagesTests
     {
         // With wages off the state has no wages and saves as before: the golden hashes of MarketsTests (markets off, the
         // same world), and the commands refuse.
-        var sim = Simulation.NewGame(w.DataNoMarketsNoWagesNoAssemblies, 3); // assemblies off too: they change every state
+        // Assemblies off too: they change every state; and know-how (on by default, agent/technique): that code had none.
+        var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
+            "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false }"),
+            "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);
         sim.State.Version = 5;
