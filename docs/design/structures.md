@@ -304,11 +304,13 @@ the defines; the save format is unchanged in version (the state gains `Structure
 **Pressures** (§1), reckoned each 1 January for every realm, each `1 − Π(1 − wᵢxᵢ)` with its terms apportioned by
 −ln(1 − wᵢxᵢ) so the breakdown lines sum to the value, then smoothed (`smoothing` 0.4 of the gap a year):
 - M̄ per province (`LandPressure(p)`), the realm's weighted by people: Want, Landless, Dear bread, Hopes taken back,
-  Burden. *Interim:* welfare is rations per head, expected welfare a slow mean of rations, the burden the holders'
-  take of output; wages (`WelfareRatio`, `PopGroup.Expected`, rent and servile dues) replace them.
-- E: Squeezed incomes (a lord's 3-year mean income against its 20-year mean, deflated by food prices), Crowding (sons
-  of lords' heads without lands), Rivalry (lords past the revolt line). *Interim:* income trend until wages'
-  `LordIncomeTrend`.
+  Burden. With wages on (the default) Want is 1 − the peasants' welfare ratio (`WelfareRatio`, 1 = the bare-bones
+  basket) and Hopes taken back their living standard against the standard they expect (`LivingStandard`,
+  `ExpectedWelfare`); with wages off, rations per head and a slow mean of rations. The burden is the holders' and
+  crown's take of output (`Split`).
+- E: Squeezed incomes, Crowding (sons of lords' heads without lands), Rivalry (lords past the revolt line). The squeeze
+  is wages' `Squeeze(lord)` (income against its twenty-year average) when wages are on; with wages off, a lord's
+  3-year mean income against its 20-year mean, deflated by food prices.
 - F: Debt (loans and the wages, pensions and pay in arrears), Interest (against twelve months' revenue), Deficit (the
   last calendar year's accounts), Erosion (real revenue against its slow mean).
 - T: Slump, Tolls, War (trade with enemies), Exactions (forced loans; *interim* until towns' aids and loans).
@@ -345,8 +347,8 @@ its own score and its lords' pull favour (`WarCaseFactor`: λ = 1 − crown's sh
 `BuildHurdle(c)`: 0.6% with no debts (idle treasure), else the rate of its best voluntary lender (what repaying would
 save).
 
-**Personalness and channels** (§5). `Personalness(c, f)` = (1 − C)(1 − ½A), C = max(assembly depth if taxes need
-consent, ½ administration), justice further reduced by professional judges; 0.05–1. `PersonalnessWar(c)` is the
+**Personalness and channels** (§5). `Personalness(c, f)` = (1 − C)(1 − ½A), C = max(the assembly's depth (none
+in a household realm), ½ administration), justice further reduced by professional judges; 0.05–1. `PersonalnessWar(c)` is the
 battles system's accessor. Every ruler effect goes through π of its function: governance 0.015 a point of tax
 efficiency (plus the grip's 0.02 a point; together ≈ the design's 0.06·π per SD), court cost and loan premia × π_revenue,
 traits' tax and building keys × π_revenue, morale keys × π_war, statecraft as "The king's handling" 6·π·z·presence
@@ -358,9 +360,13 @@ seam where PLAN §5.12's aptitudes, knowledge and ties replace the skills; the r
 in `AddSkillMods` (Characters.cs); commanders and claims' "proven leader" are the battles' and succession's.
 
 **Institutions** (§6): five depths (administration, assembly, justice, credit, standing) start from the realm type and
-move each year by d += 0.08·u·(1 − d) − δ·d·(1 − u). *Interim uses* until know-how and assemblies: the domain's share
-collected by officers, the lords' consent asked in the year (war rates or a war), courthouses, loans repaid, men kept
-in peace. `InstitutionDepth(c, i)` is the one function to re-point.
+move each year by d += 0.08·u·(1 − d) − δ·d·(1 − u). The assembly's is the assembly's own when assemblies are on (the
+default): `Assembly.Depth` and `AssemblyUse` (grants weighted by who collects them, the coordinator's definition), with
+none in a household realm; the copy in the structures state follows it each 1 January. *Interim uses* for the other
+four until know-how: the domain's share collected by officers, courthouses, loans repaid, men kept in peace (and, with
+assemblies off, the lords' consent asked in the year). `InstitutionDepth(c, i)` is the one function to re-point. The
+ruler's country modifiers are cached for the personalness they were made with, since the depths they read move in
+other systems.
 
 **Leaders from movements** (§7): `MovementLeader(country, movement, province)` raises a new house of the province's
 people with a background (village notable, artisan, clergy, gentry, master, merchant) and its traits and skills;
@@ -393,6 +399,18 @@ Rows the change moved out of range, with their causes (diagnostic runs with one 
   a ruler reaches territory only through war, and command is the battles system's; `minority_civil_war_constrained`
   0.48 is the base rate of the realms that are constrained now (adult accessions 0.43): fragmented realms with
   strong lords, not crowns held by assemblies and offices.
+
+**Fixes in other systems' code found by the checks** (each small, listed for their owners):
+- Markets (`Economy.cs` `DailyConstruction`): a completed building with sea carriers (a harbour) rebuilds the
+  markets' ports and links. `IsPortProvince` counts such buildings, but the net was built once, so a game that ran on
+  traded otherwise than its own save (the 46-year save-and-load check failed on both worlds; the realism baseline
+  passed only because no harbour was finished on a poor coast in its trajectory).
+- Succession (`SuccessionRisings.cs` `DemandInvalid`): a demand whose leader's head has since taken another crown is
+  withdrawn ("its leader now wears another crown"), as `ConsiderRevolt` and `RiseForClaimant` already refuse such a
+  leader; realm (`RealmCrown.cs` `WouldResist`): such a lord gives up confiscated land rather than rising. The Earth
+  100-year check found one ruler for two crowns from 1390 (a lapsed demand for independence). Main's union fix
+  (`Kill` succeeds every realm a ruler held) also mends the symptom.
+- `BuildHurdle` is cached for the day, not the month (a save falls between days).
 
 **Not yet in line with the plan of 16 December.** Institution depths are one number per realm, where PLAN §5.8 now
 asks for capacity that is local and divisible (registers, collectors, courts and consent by place, not carried across

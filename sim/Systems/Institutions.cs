@@ -221,6 +221,14 @@ public sealed partial class Simulation
 
     // ------------------------------------------------------------------ personalness
 
+    /// <summary>The depths <see cref="Personalness"/> is reckoned from (administration, the assembly's as it counts, justice).</summary>
+    internal (double A, double Assembly, double Justice) PersonalnessInputs(int c)
+    {
+        if (c < 0 || c >= State.Countries.Count) return (0, 0, 0);
+        double asm = AssembliesOn || RealmStructureOf(c).TaxConsent ? InstitutionDepth(c, Institution.Assembly) : 0;
+        return (InstitutionDepth(c, Institution.Administration), asm, InstitutionDepth(c, Institution.Justice));
+    }
+
     /// <summary>
     /// Personalness π (0.05..1) of a realm's rule in one function: how much the ruler's (or regent's) person weighs.
     /// π = (1 − C)(1 − 0.5·A): C = max(assembly depth if taxes need its consent, half the administration's depth

@@ -1095,7 +1095,7 @@ public sealed partial class Simulation
 
     List<(string Label, Dictionary<string, double> Mods)>?[] rulerMods = Array.Empty<List<(string, Dictionary<string, double>)>?>();
     int[] rulerModsVersion = Array.Empty<int>();
-    (double General, double Justice)[] rulerModsPi = Array.Empty<(double, double)>();
+    (double A, double Assembly, double Justice)[] rulerModsPi = Array.Empty<(double, double, double)>();
 
     /// <summary>Called from <c>CountryModSources</c>: the ruler's (or regent's) skills and traits, and any regency.</summary>
     void RulerModSources(int c, ref ModSum sum)
@@ -1114,12 +1114,12 @@ public sealed partial class Simulation
         {
             rulerMods = new List<(string, Dictionary<string, double>)>?[n];
             rulerModsVersion = new int[n];
-            rulerModsPi = new (double, double)[n];
+            rulerModsPi = new (double, double, double)[n];
         }
         var cached = rulerMods[c];
-        // Also kept for the personalness it was made with: the depths it reads move in other systems too (the
-        // assembly's in Assemblies.cs), and a loaded game, whose cache starts empty, must see the same modifiers.
-        var pi = (Personalness(c), Personalness(c, PersonalFunction.Justice));
+        // Also kept for the depths personalness was reckoned from: they move in other systems too (the assembly's in
+        // Assemblies.cs), and a loaded game, whose cache starts empty, must see the same modifiers.
+        var pi = PersonalnessInputs(c);
         if (cached != null && rulerModsVersion[c] == rulerVersion && rulerModsPi[c] == pi) return cached;
         var list = new List<(string, Dictionary<string, double>)>();
         var country = State.Countries[c];
