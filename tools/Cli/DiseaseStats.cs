@@ -16,6 +16,11 @@ sealed class DiseaseStats
     readonly Simulation sim;
     readonly int startYear;
     readonly List<Rec> done = new();
+    // Carrier diagnostics (disease7): how each carried outbreak ended, and what came after in the place.
+    sealed record EndNote(int Province, int Start, int End, double LeftTown, double LeftCountry, double Q, double Sick, double WindowNow, bool First);
+    readonly List<EndNote> endNotes = new();
+    readonly Dictionary<(int Disease, int Province), int> lastEnd = new();
+    readonly List<(int Gap, bool First, int Source)> restarts = new();
     readonly Dictionary<Outbreak, double[]> popAtStart = new(ReferenceEqualityComparer.Instance);
     readonly int[][] firstStart;                       // [disease][province] first outbreak start day
     readonly double[][] popAtArrival;                  // [disease][province] pop when the disease first arrived on the map
@@ -65,6 +70,87 @@ sealed class DiseaseStats
             var rec = first.Where(x => set.Contains(x.Province)).ToList();
             double dead = rec.Sum(x => x.Deaths);
             sb.AppendLine($"    {r,-28} {people / 1000,7:F1}M people, {rec.Count,5} of {ps.Count,5} provinces struck, {dead / 1000,7:F2}M dead = {dead / people * 100,5:F1}%");
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// disease7 measurements of the carrier: H1 the toll among the reached by town size and ploughed share; H4 how a carried outbreak
+    /// ends (the month, the stock left, the window) and what follows; H5 the places never struck, by cause.
+    /// </summary>
+    string CarrierDiagnostics(int d, List<Rec> first, IList<double> pop0)
+    {
+        var def = sim.Data.Diseases[d];
+        var sb = new StringBuilder();
+        string Med(IEnumerable<double> v) { var l = v.OrderBy(x => x).ToList(); return l.Count == 0 ? "-" : $"{l[l.Count / 2]:F2}"; }
+        string Pct(IEnumerable<double> v, double q) { var l = v.OrderBy(x => x).ToList(); return l.Count == 0 ? "-" : $"{l[(int)(l.Count * q)]:F2}"; }
+        // H1
+        sb.AppendLine("  H1 toll among the reached, by town size (people in the province's town part, now) and by ploughed share of its land (first wave, struck provinces):");
+        var byTown = new (string Name, double Lo, double Hi)[] { ("no town", -1, 0.05), ("town under 0.3k", 0.05, 0.3), ("0.3-1k", 0.3, 1), ("1-3k", 1, 3), ("3k and over", 3, 1e9) };
+        foreach (var (name, lo, hi) in byTown)
+        {
+            var r = first.Where(x => { double t = sim.TownPeople(x.Province); return t >= lo && t < hi; }).ToList();
+            if (r.Count == 0) continue;
+            sb.AppendLine($"    {name,-18} {r.Count,6} provinces, toll {r.Sum(x => x.Deaths) / Math.Max(1, r.Sum(x => x.Pop0)) * 100,5:F1}% (median province {Med(r.Select(x => x.Deaths / Math.Max(1, x.Pop0) * 100))}%)");
+        }
+        var byPl = new (string Name, double Lo, double Hi)[] { ("ploughed under 5%", -1, 0.05), ("5-15%", 0.05, 0.15), ("15-25%", 0.15, 0.25), ("25% and over", 0.25, 9) };
+        foreach (var (name, lo, hi) in byPl)
+        {
+            var r = first.Where(x => { double t = sim.CarrierStockNow(d, x.Province).Ploughed; return t >= lo && t < hi; }).ToList();
+            if (r.Count == 0) continue;
+            sb.AppendLine($"    {name,-18} {r.Count,6} provinces, toll {r.Sum(x => x.Deaths) / Math.Max(1, r.Sum(x => x.Pop0)) * 100,5:F1}% (median province {Med(r.Select(x => x.Deaths / Math.Max(1, x.Pop0) * 100))}%)");
+        }
+        // H4
+        var firsts = endNotes.Where(e => e.First).ToList();
+        if (firsts.Count > 0)
+        {
+            sb.AppendLine($"  H4 how the first outbreak of a place ended ({firsts.Count}): length median {Med(firsts.Select(e => (e.End - e.Start) / 30.4))} months; month of the end " +
+                string.Join(" ", Enumerable.Range(1, 12).Select(m => $"{Date.MonthNames[m - 1]} {firsts.Count(e => new Date(e.End).Month == m) * 100 / firsts.Count}%")));
+            sb.AppendLine($"    stock left at the end (share of what feeds it): town median {Med(firsts.Select(e => e.LeftTown))}, country median {Med(firsts.Select(e => e.LeftCountry))}; ended with the window shut (below 1/R0): {firsts.Count(e => e.WindowNow * def.CarrierR0 < 1) * 100 / firsts.Count}%; infected carriers left {Med(firsts.Select(e => e.Q))}; sick left (people) {Med(firsts.Select(e => e.Sick))}");
+            var rs = restarts.Where(r => true).ToList();
+            sb.AppendLine($"    after an end the place was struck again: {rs.Count} times; gap median {Med(rs.Select(r => r.Gap / 365.25))} years; within a year {rs.Count(r => r.Gap < 365) * 100 / Math.Max(1, rs.Count)}%; by route (land/sea/outside/other) " +
+                string.Join("/", new[] { OutbreakRoute.Land, OutbreakRoute.Sea, OutbreakRoute.Outside }.Select(rt => rs.Count(r => r.Source == (int)rt))));
+            // wave length by climate: mean annual temperature of the place
+            sb.AppendLine("    first outbreak length by the town's people (months, median; Olea and Christakos 2005: longer in larger cities, mean about 6.3 months):");
+            foreach (var (lo, hi) in new[] { (-1.0, 0.05), (0.05, 0.3), (0.3, 1.0), (1.0, 3.0), (3.0, 1e9) })
+            {
+                var r = firsts.Where(e => { double t = sim.TownPeople(e.Province); return t >= lo && t < hi; }).ToList();
+                if (r.Count > 0) sb.AppendLine($"      town {Math.Max(0, lo):F2}-{(hi > 1e8 ? "up" : hi.ToString("F2"))}k: {r.Count,6} outbreaks, length {Med(r.Select(e => (e.End - e.Start) / 30.4))} months (p25 {Pct(r.Select(e => (e.End - e.Start) / 30.4), 0.25)}, p75 {Pct(r.Select(e => (e.End - e.Start) / 30.4), 0.75)})");
+            }
+            sb.AppendLine("    first outbreak length by the place's mean annual temperature (months, median):");
+            foreach (var (lo, hi) in new[] { (-99.0, 5.0), (5.0, 10.0), (10.0, 15.0), (15.0, 20.0), (20.0, 99.0) })
+            {
+                var r = firsts.Where(e => { double t = Enumerable.Range(1, 12).Average(m => sim.MonthTemp(e.Province, m)); return t >= lo && t < hi; }).ToList();
+                if (r.Count > 0) sb.AppendLine($"      {lo:F0}..{hi:F0} C: {r.Count,6} outbreaks, length {Med(r.Select(e => (e.End - e.Start) / 30.4))} months, ended with the window shut {r.Count(e => e.WindowNow * def.CarrierR0 < 1) * 100 / r.Count}%");
+            }
+        }
+        // H5
+        var struck = first.Select(x => x.Province).ToHashSet();
+        var spared = Enumerable.Range(0, sim.Map.Count).Where(p => pop0[p] > 0 && !struck.Contains(p)).ToList();
+        if (spared.Count > 0)
+        {
+            double people = spared.Sum(p => pop0[p]), all = Enumerable.Range(0, sim.Map.Count).Sum(p => pop0[p]);
+            int win = 0, feed = 0, noNeighbour = 0, other = 0; double pw = 0, pf = 0, pn = 0, po = 0;
+            foreach (int p in spared)
+            {
+                double best = def.CarrierR0 > 0 ? Enumerable.Range(1, 12).Max(m => sim.CarrierWindow(def, p, m, false)) * def.CarrierR0 : Enumerable.Range(1, 12).Max(m => sim.SeasonWindowNow(def, p, m, false)) * def.Transmission * def.DaysInfectious;
+                var (fT, fC, _) = sim.CarrierFeedNow(d, p);
+                if (best < 1) { win++; pw += pop0[p]; }
+                else if (Math.Max(fT, fC) < 0.02) { feed++; pf += pop0[p]; }
+                else if (!sim.Map.Provinces[p].Neighbors.Any(n => struck.Contains(n))) { noNeighbour++; pn += pop0[p]; }
+                else { other++; po += pop0[p]; }
+            }
+            var cold = spared.Where(p => (def.CarrierR0 > 0 ? Enumerable.Range(1, 12).Max(m => sim.CarrierWindow(def, p, m, false)) * def.CarrierR0 : Enumerable.Range(1, 12).Max(m => sim.SeasonWindowNow(def, p, m, false)) * def.Transmission * def.DaysInfectious) < 1).ToList();
+            if (cold.Count > 0)
+            {
+                var warm = cold.Select(p => Enumerable.Range(1, 12).Max(m => sim.MonthTemp(p, m))).OrderBy(x => x).ToList();
+                var lat = cold.Where(p => sim.Map.Provinces[p].Lat != null).Select(p => Math.Abs(sim.Map.Provinces[p].Lat!.Value)).OrderBy(x => x).ToList();
+                sb.AppendLine($"  H5 the cold belt ({cold.Count} provinces where the window never opens): warmest month's mean temperature p10 {warm[warm.Count / 10]:F1}, median {warm[warm.Count / 2]:F1}, p90 {warm[warm.Count * 9 / 10]:F1} C" +
+                              (lat.Count > 0 ? $"; latitude median {lat[lat.Count / 2]:F0}, p10 {lat[lat.Count / 10]:F0}, p90 {lat[lat.Count * 9 / 10]:F0}" : ""));
+            }
+            sb.AppendLine($"  H5 never struck: {spared.Count} provinces, {people / all * 100:F0}% of the people at arrival; by cause (provinces, share of all people): " +
+                $"the window never opens {win} ({pw / all * 100:F1}%); the place feeds under 0.02 of a stock in both parts {feed} ({pf / all * 100:F1}%); no struck neighbour {noNeighbour} ({pn / all * 100:F1}%); " +
+                $"a struck neighbour and neither of the above (the seed did not take, or no load) {other} ({po / all * 100:F1}%)");
         }
         return sb.ToString();
     }
@@ -259,6 +345,8 @@ sealed class DiseaseStats
             popAtStart[o] = byClass;
             if (popAtArrival[o.Disease] == null)
                 popAtArrival[o.Disease] = Enumerable.Range(0, sim.Map.Count).Select(p => sim.Map.Provinces[p].Sea ? 0 : sim.TotalPop(p)).ToArray();
+            if (lastEnd.TryGetValue((o.Disease, o.Province), out int le))
+                restarts.Add((o.StartDay - le, false, (int)o.Route));
             if (firstStart[o.Disease][o.Province] < 0)
             {
                 firstStart[o.Disease][o.Province] = o.StartDay;
@@ -275,6 +363,14 @@ sealed class DiseaseStats
                 w.N++;
             }
             return;
+        }
+        if (sim.Data.Diseases[o.Disease].CarrierR0 > 0 && o.Split is { Carried: true } cs)
+        {
+            var (fT, fC, _) = sim.CarrierFeedNow(o.Disease, o.Province);
+            var (sT, sC, _) = sim.CarrierStockNow(o.Disease, o.Province);
+            endNotes.Add(new EndNote(o.Province, o.StartDay, sim.State.Day, fT > 0 ? sT / fT : 0, fC > 0 ? sC / fC : 0, cs.TownQ + cs.CountryQ,
+                (cs.TownSick + cs.CountrySick) * 1000, sim.CarrierWindow(sim.Data.Diseases[o.Disease], o.Province), firstStart[o.Disease][o.Province] == o.StartDay));
+            lastEnd[(o.Disease, o.Province)] = sim.State.Day;
         }
         if (o.Country >= 0 && openWaves.TryGetValue((o.Disease, o.Country), out var cw))
         {
@@ -414,8 +510,12 @@ sealed class DiseaseStats
                 double firstDeaths = first.Sum(r => r.Deaths);
                 sb.AppendLine($"  first wave: {firstDeaths / 1000:F2}M dead = {firstDeaths / land * 100:F1}% of the land's people at arrival " +
                               $"({first.Count} provinces struck of {pop0.Count(x => x > 0)})");
+                double reachedPeople = first.Sum(r => r.Pop0);
+                sb.AppendLine($"  toll among the reached: {firstDeaths / Math.Max(1, reachedPeople) * 100:F1}% of the {reachedPeople / 1000:F1}M people in the {first.Count} provinces struck; people never reached {(1 - acc / land) * 100:F0}%; introductions asked of the gate {sim.SeedsTried}, taken {sim.SeedsTaken}" +
+                              (sim.SeedsTried > 0 ? $" ({sim.SeedsTaken * 100.0 / sim.SeedsTried:F0}%)" : ""));
                 sb.Append(TownCountryReport(d, first, recs));
                 sb.Append(RegionTollReport(d, first, pop0));
+                if (sim.Data.Diseases[d].CarrierR0 > 0 || sim.Data.Diseases[d].SeasonWindowC.Count >= 5) sb.Append(CarrierDiagnostics(d, first, pop0));
                 var tolls = Enumerable.Range(0, sim.Map.Count).Where(p => pop0[p] > 0)
                     .Select(p => (Pop: pop0[p], Toll: first.FirstOrDefault(r => r.Province == p) is { } r ? r.Deaths / r.Pop0 : 0.0))
                     .OrderBy(x => x.Toll).ToList();

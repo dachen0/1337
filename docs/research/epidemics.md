@@ -560,3 +560,53 @@ laboratory detail of the carriers: the model only needs "a stock that follows wh
   whole realm and pays for as a state, but the history says the town did (a health board of a town, a market). That
   is a gap in the model's actors, not in the data. Left as is here; a board that a town (trade-class pops of a market)
   adopts is the next stage and I did not build it.
+
+## Carriers, second round: density, routes, lice, and rats in the north (disease7, December 2026)
+
+Tags as above: **read**, **summary**, **abstract** (abstract or search snippet only), **second hand**.
+
+- Does the carrier's epizootic need a density? Keeling and Gilligan 2000, Nature 407:903 **[abstract; the paper's page was not
+  readable]**: a stochastic metapopulation model of rats; human epidemics are much more likely above a threshold of rat
+  density, and plague persists through a few subpopulations in which many are immune. A secondary source quotes a threshold
+  of about 3,000 rats per km2 for R0 above one and says many urban populations exceed it **[second hand, a snippet; the
+  figure is not used]**. The shape is what the model needs: the carrier's own spread is density dependent (R0 scales with
+  the susceptible stock), so a thin stock cannot carry an epizootic and an interval between returns follows from the
+  recovery time with no gate.
+- Rats in the north. Hufthammer and Walloe 2013, J Archaeol Sci 40:1752 **[abstract/snippet]**: black rats were rare or
+  absent in most of medieval northern Europe, whose sources mention no rats, where those of warmer countries describe sick
+  rats everywhere; the authors prefer human ectoparasites for the quick epidemics there. Implication: where the rodent route
+  cannot be, a route on people has to carry it; so the rodent stock must be a property of how a people lives (grain stores,
+  roofs) and where, not of every place, and a second route (on people) must exist. I did not read the paper.
+- Lice, cold and clothing. The Lancet Infectious Diseases review by Barbieri, Drancourt and Raoult (2021, 21:e17)
+  **[abstract]** argues that human lice probably played a preponderant part in interhuman plague and co-transmission in the
+  big pandemics, and that louse-borne relapsing fever circulated in northern Europe during the second pandemic; a 2019 paper
+  (PubMed 31531149) argues the human-ectoparasite case needs conditions its advocates do not consider **[abstract]**.
+  Louse-borne typhus and relapsing fever: epidemic waves where cold season, overcrowding and poor sanitation meet (Medecins
+  Sans Frontieres guideline), lice living in clothing, more numerous in cold weather, a disease of the cold months in the
+  ASM review of the history of epidemic typhus **[search snippets of both, not read]**; louse-borne typhus placed in the
+  cooler mountainous regions of Mexico, Central and South America, Africa, Asia and the Middle East **[snippet]**. Against
+  it: an Ethiopian training module says relapsing fever and typhus occur only in the rainy seasons there **[snippet]**, so
+  the cold-season rule is local. I found nothing that says outright they are rare in hot lowlands. So: a vector on people
+  that needs worn clothing and cold gives a **weak** climate argument for the tropics (a cooler-months window, strongest in
+  uplands), supported for typhus, relapsing fever and contested for plague (which has Hymes 2014 for China and Sussman 2011
+  against on the evidence of the disease at all, a different question: whether it was there, not whether it could live).
+- Not found: commensal rodents per household; rural against urban mortality (Benedictow; English manors; I did not reach
+  a readable source); Vigarello on linen and cleanliness. These stay out of the model.
+
+### Two corrections and two checks (disease7)
+
+- Olea and Christakos 2005, Human Biology 77(3):291-303 **[abstract/snippets, not read]**: the duration of the 14th-century
+  Black Death in cities; a citing paper gives an average urban duration of about 6.3 months, mortality about 42.6 per cent,
+  and a correlation of 0.97 between duration and urban population; Givry's daily record gives four to six months. That it
+  runs with the *logarithm* of the population I could not confirm; the model reports duration by town size and does not fit it.
+- Karlsson 1996, J Medieval History 22:263-284 **[abstract]**: two fifteenth-century Icelandic epidemics about as deadly as
+  the Black Death (the first killed half or more); Iceland probably had no rats then, so plague spread without them.
+  The *pneumonic* explanation is Callow and Evans 2016 (J Medieval History 42, "The mystery of plague in medieval Iceland")
+  **[abstract]**, not Karlsson's. Both are why a route among people (the lungs, a vector on clothing) must exist beside the
+  stock, and why the temperature window cannot gate everything.
+- The chain from a stock to a toll. I could not read the published models' terms (Keeling and Gilligan's rats per person,
+  fleas per rat, the share of fleas leaving a dead host that reach a person; Dean's EP terms), so the model's force on a
+  person (`carrier_exposure`, 0.22 a day at a full stock) stays **[fit]** with no evidence of its own; the attack
+  within an invaded household that follows (1 - exp(-0.22 x 5.2) = 68 per cent of people) is a consequence of it and of
+  `carrier_days`, and the toll (68 per cent x case fatality 0.55) is not fitted. The 0.55 is the existing note's (untreated
+  bubonic plague); a pneumonic case is near-certain death, which the model does not distinguish.

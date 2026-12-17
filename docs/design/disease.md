@@ -667,3 +667,64 @@ Stage-1 Earth, 200 years, seed 1 (carrier on against the disease5 run): first wa
 plague deaths per 1,000 a year 9.7 (1357 to 1436) and 6.6 (1437 to 1536) against 7.5 and 7.3 before; a province's
 recurrence median 4 to 5 years. The carrier slows the first wave and thins its reach, but later outbreaks still start by
 neighbour, road and ship contact in every place whose stock has recovered; the gate is a stock of at least 0.02, which a stock recovering a tenth of its gap a year reaches in a few months, so it does not hold a place against a return. A gate at a share of a full stock would, but its value would be a fit to the interval, which I did not do.
+
+### The carrier, second round (disease7, December 2026): what the stock route can and cannot do, and what the switch now does
+
+**Measured, one mechanism at a time** (generated world, seed 5, 60 years, carrier switch on, `out/tmp/disease7/g5_v*.txt`; each stage is
+a data flag on the disease, code in `DiseaseCarrier.cs`; every stage but the last two are still in the code and off in the data):
+
+| stage | struck (of 3,515) | first wave dead | what moved |
+|---|---|---|---|
+| v0 the merged carrier | 1,545 | 11.9% | wave 2.8 months; places struck again after 1.9 years; 53% of people never reached |
+| v1 (i) density dependence, gate removed | 18 | 0.2% | R0 1.7 x window x stock must reach 1: a stock under 0.59 carries nothing |
+| v2 (ii) the stock per household | 40 | 0.2% | still too thin across neighbours |
+| v3 (iii) households, the epizootic as a front | 1,654 | 7.1% | duration now rises with town size: 9.4 months at 0.05-0.3k, 14 at 0.3-1k, 44 at 1-3k (too steep); town toll 51%, country 9.5% |
+| v4 (iv) + routes on people (vector R0 1.7, lungs 1.07, no window) | 3,511 | 52% | the crowd model under its right name: the world in 1.5 years |
+| v5 (v) + cargo carrying the carrier | 3,511 | 52% | no difference: the people route already seeds everywhere |
+
+Findings: the first outbreak of a place ends with the stock spent (median 0.00 left) whatever the town's size (H4 as I worded it is
+refuted: the epizootic consumes the stock in weeks, the carrier's generation being five days); the toll among the reached rises with
+the stock's size by town and by ploughing (H1: 13.5% with no town to 29% at 3k, 15% under 5% ploughed to 27% at 25% and over),
+which sizing per household removes; the places never struck were 22% of people for whom the window never opens (those places are
+*hot*: median warmest month 26.6 C, only a tenth under 8.2 C; Krauer's window closes at 26 C) and 23% behind them (no struck
+neighbour). In the code the neighbour export, the road travellers and the ships all leave by the share of *sick people*; a ship's
+arrival seeds `carrier_seed` carriers whatever it carried.
+
+**What the switch does now (candidate v9, the plague's data).** The stock route stays in the code, off in the data. With
+`disease_carrier_enabled` true the plague takes (A) its season from Krauer et al. 2021's window (`season_window_c`: multiplier 1 at
+17.3 C, 1/R0 at 11.7 and 21.5 C, zero at 4 and 26) read at the month's mean temperature of the place with this year's anomaly,
+replacing the hand-made `seasonality` table, and (B) introductions that take hold with probability 1 - 1/R at that place and month
+(never when R is one or less, `seed_takes_by_r`) in place of "always when R is at least a half". Everything else is the crowd
+model as it was.
+
+| row (generated world, seed 5; seed 3 in brackets) | toll among the reached | first wave months | overland pace, km/day | never reached | returns, years | introductions that take |
+|---|---|---|---|---|---|---|
+| off (main) | 43.7% (44.8%) | 5.7 | 7.8 (p10 3.6, p90 24.6) | 0% | 8.8 (8.2) | 65% |
+| A alone (window, introductions always) | town 31%, country 11%; 5% of people reached | 5.2 | 4.8 | 95% | 24 | |
+| B alone (v10) | 44.1% | 5.8 | 6.7 | 0% | 13.0 | 33% |
+| A + B (v9), 100 years | 26.4% (28.7%) | 5.8 (5.8) | 5.1 (5.3), p10 1.6, p90 17 | 22% (26%) | 17.2 (15.4) | 32% (37%) |
+| v0, the merged stock route | about 25% | 2.8 | n/a | 53% | 1.9 | |
+| v4, stock + routes on people | 52% | 5.5 | n/a | 0% | 3.9 | |
+
+Against the evidence: toll among the reached 35 to 60 per cent: A + B is under it (town 45 to 48%, country 25 to 27%), because the
+window's peak is 1.0 where the old table's was 1.15 and the country's crowding is below the town's; I did not tune it. Wave length
+(first outbreak, local) 5.8 months: in range, but it does not rise with the town's size (the crowd model has no structure within a
+place; the household front in v3 does, too steeply: the paper's relation is reported, not reproduced). Pace 5 km/day against 1 to 4:
+nearer, not within. Reach: the spared 22 to 26% are 13 to 16% where the window never opens (hot places) and 9 to 10% behind them.
+Returns 15 to 17 years against 5 to 15 early and lengthening: at the late edge. Introductions that take: 32 to 37% against 65% off.
+Long-run plague deaths per 1,000 a year in the first 80 years: 4.6 to 4.8 against 5.4 off (seed 5) and 13.5 off (seed 3); the target
+is about 2.5.
+
+**The unsourced values.** The eight of the merged carrier (`carrier_exposure`, `carrier_from_people`, `carrier_seed`,
+`carrier_town_feed_people`, `carrier_country_feed_arable` and the three `carrier_by` weights) are all removable: the plague's data
+no longer names any, and the code's defaults are the same numbers, marked [fit] with no evidence of their own. The candidate has no
+`[fit]` of its own: `season_window_c` is Krauer's (read through a summary), the 1 - 1/R rule is the branching-process result for an
+introduction, and `seed_people` (5, one arrival's size) is the old value.
+
+**Not done:** (C) the rodent stock as a second, slow route that starts local outbreaks years after, at Keeling and Gilligan's rhythm:
+nothing sourced fixes its terms and it could not be made to matter without them, so it stays off; (D) the lungs: no row of evidence
+asks for it at R0 1.07 yet; the cargo flag (carried by roads and ships whether or not the crew is sick) made no difference in v5
+because the people route already seeded everything. Saved fields added: `OutbreakSplit.TownF` and `CountryF` (the invaded share of a
+part's households, used only by `carrier_structured`, off in all shipped data; written only when non-zero). No other saved field.
+
+**The plausibility pair for the candidate** (four seeds, 100 years, generated world; `out/tmp/disease7/plaus_off.md|json`, `plaus_on.md|json`): 167 rows ok off, 155 on. Twenty-three rows leave evidence and eleven enter it. Disease rows lost: pandemic mortality 44% to 21% (35 to 60), nobles 25% to 14%, clergy 49% to 29%, population trough 0.45 to 0.78 (0.35 to 0.65), recurrence interval 8.5 to 15.5 years (5 to 15, at its edge), later toll by fullness 0.82 to 0.92. Disease rows gained: the plague-year elite multiplier, the late recurrence interval (9.5 to 16.6, now inside its range of 15 to 120). The other losses (real wage after the plague, rent, output a head, lords' income, wood points, food a head) follow from the lighter plague. The bar for on by default (no fewer rows within evidence than off) is not met; the candidate stays off. Where it fails: the toll, because the window closes on a local wave in autumn and the country part of a place, whose crowding is below the town's, falls short of one.

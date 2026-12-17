@@ -48,13 +48,17 @@ public sealed partial class Simulation
     /// place (this year's anomaly with the climate on) against the window. Growth is exactly one at the window's second
     /// and fourth values, so the multiplier there is 1 / R0. A stock grows as R0 times the window while it is under what feeds it, and a part's force on people is that stock (what feeds it sets how large).
     /// </summary>
-    public double CarrierWindow(DiseaseDef def, int p)
+    public double CarrierWindow(DiseaseDef def, int p) => CarrierWindow(def, p, Date.Month, true);
+
+    /// <summary>The window of a given month; <paramref name="anomaly"/> false reads the normal temperature (for tools).</summary>
+    public double CarrierWindow(DiseaseDef def, int p, int month, bool anomaly) => WindowOf(def.CarrierWindowC, def.CarrierR0, p, month, anomaly);
+
+    /// <summary>A five-value window read at the month's temperature (1 if the list is empty or the R0 is not above 0).</summary>
+    double WindowOf(List<double> w, double r0, int p, int month, bool anomaly)
     {
-        var w = def.CarrierWindowC;
-        if (w.Count < 5 || def.CarrierR0 <= 0) return 1;
-        int month = Date.Month;
-        double t = MonthTemp(p, month) + SeasonAnomaly(p, month).Temp;
-        double edge = 1 / def.CarrierR0;
+        if (w.Count < 5 || r0 <= 0) return 1;
+        double t = MonthTemp(p, month) + (anomaly ? SeasonAnomaly(p, month).Temp : 0);
+        double edge = 1 / r0;
         if (t <= w[0] || t >= w[4]) return 0;
         if (t < w[1]) return edge * (t - w[0]) / Math.Max(1e-9, w[1] - w[0]);
         if (t < w[2]) return edge + (1 - edge) * (t - w[1]) / Math.Max(1e-9, w[2] - w[1]);
@@ -65,6 +69,18 @@ public sealed partial class Simulation
     /// <summary>What the town's housing and the country's stored grain can feed, as a share of a full stock.</summary>
     (double Town, double Country) CarrierFeed(DiseaseDef def, int p, double townPeople)
     {
+        if (def.CarrierPerHousehold)
+        {
+            // Per household: a town household is housed and stores, whatever the town's size; a country household stores grain
+            // by the share of its farmland that is under the plough (herders and foragers have little).
+            double kt = townPeople >= MinTown ? 1 : 0, kc = 1;
+            if (SettlementOn)
+            {
+                double ar = Sett.Arable[p], pa = Sett.Pasture[p];
+                kc = ar + pa > 0 ? ar / (ar + pa) : 0;
+            }
+            return (kt, kc);
+        }
         double kT = townPeople > 0 ? Math.Clamp(townPeople / Math.Max(1e-6, def.CarrierTownFeedPeople), 0, 1) : 0;
         double kC = 1;
         if (SettlementOn)
@@ -81,6 +97,20 @@ public sealed partial class Simulation
         double t = TownPeople(p);
         var (kT, kC) = CarrierFeed(Data.Diseases[disease], p, t);
         return (kT, kC, t);
+    }
+
+    /// <summary>For tools: the window of a disease that takes its season from one (season_window_c), 1 where it has none.</summary>
+    public double SeasonWindowNow(DiseaseDef def, int p, int month, bool anomaly) =>
+        def.SeasonWindowC.Count >= 5 ? WindowOf(def.SeasonWindowC, def.Transmission * def.DaysInfectious, p, month, anomaly) : 1;
+
+    /// <summary>For tools: the stock now in a province's town and country (0 before any carried outbreak) and the ploughed share of its land.</summary>
+    public (double Town, double Country, double Ploughed) CarrierStockNow(int disease, int p)
+    {
+        var ds = Epi.Diseases[disease];
+        double t = ds.CarrierTown != null && p < ds.CarrierTown.Length ? ds.CarrierTown[p] : 0;
+        double c = ds.CarrierCountry != null && p < ds.CarrierCountry.Length ? ds.CarrierCountry[p] : 0;
+        double pl = SettlementOn ? Sett.Arable[p] * 10.0 / Math.Max(1e-6, Map.AreaKm2(p)) : 0;
+        return (t, c, pl);
     }
 
     /// <summary>The stocks, made when a carried outbreak first begins (so a new game's state is as it was): full where fed.</summary>
@@ -122,7 +152,9 @@ public sealed partial class Simulation
     (double Q, double C) StepCarrierPart(DiseaseDef def, double window, double q, double c, double fromPeople, double dt)
     {
         double tau = Math.Max(0.5, def.CarrierDays);
-        double rate = c <= 0 ? -1 / tau : def.CarrierR0 / tau * window * Math.Max(0, 1 - q / c) - 1 / tau;
+        double rate = c <= 0 ? -1 / tau
+            : def.CarrierDensityDependent ? (def.CarrierR0 * window * Math.Max(0, c - q) - 1) / tau
+            : def.CarrierR0 / tau * window * Math.Max(0, 1 - q / c) - 1 / tau;
         double qn = q * Math.Exp(rate * dt) + def.CarrierFromPeople * fromPeople * dt;
         qn = Math.Min(qn, c);
         double died = (q + qn) / 2 * dt / tau;
@@ -136,8 +168,66 @@ public sealed partial class Simulation
         q0 = 0;
         EnsureCarrierStocks(def, ds);
         double c = inTown ? ds.CarrierTown![p] : ds.CarrierCountry![p];
-        if (!force && (def.CarrierR0 * CarrierWindow(def, p) < 1 || c < 0.02)) return false;
+        if (def.CarrierStructured)
+        {
+            if (!force && def.CarrierR0 * CarrierWindow(def, p) * c < 1) return false;
+            double h = Math.Max(1, (inTown ? nT : Math.Max(0, TotalPop(p) - nT)) * 1000 / def.CarrierHouseholdPeople);
+            q0 = 1 / h;   // one household
+            return true;
+        }
+        if (def.CarrierDensityDependent) { if (!force && def.CarrierR0 * CarrierWindow(def, p) * c < 1) return false; }
+        else if (!force && (def.CarrierR0 * CarrierWindow(def, p) < 1 || c < 0.02)) return false;
         q0 = Math.Min(def.CarrierSeed, c);
         return true;
+    }
+
+    /// <summary>
+    /// A part as its households (carrier_structured). The epizootic invades households as a front: with R of the carrier at a
+    /// household (R0 x window x stock) above one it advances one household spacing per (R - 1) generations, so the share
+    /// invaded grows as the front's area; an invaded household burns out after one generation (carrier_days) and its stock is
+    /// spent. Returns the active share, the invaded share, and the share burnt out this step. With the window shut
+    /// (R under one) the active households wait: nothing advances and nothing burns out (an assumption with no source: it
+    /// is what lets a town's epidemic stop for the winter and go on in spring from its own carriers).
+    /// </summary>
+    (double A, double F, double Spent) StepHouseholds(DiseaseDef def, double window, double peopleThousands, double feed, double a, double f, double dt)
+    {
+        double h = Math.Max(1, peopleThousands * 1000 / def.CarrierHouseholdPeople);
+        double gen = Math.Max(0.5, def.CarrierDays);
+        double r = def.CarrierR0 * window * feed;
+        bool open = r >= 1;
+        double fn = f;
+        if (open && f < 1)
+        {
+            double v = (r - 1) / gen;   // household spacings a day
+            fn = Math.Min(1, f + 2 * Math.Sqrt(Math.PI * Math.Max(f, 1 / h) / h) * v * dt);
+        }
+        double decay = open ? 1 - Math.Exp(-dt / gen) : 0;
+        double spent = a * decay;
+        return (Math.Max(0, a + (fn - f) - spent), fn, spent);
+    }
+
+    /// <summary>The force on a part's people from the routes that run among people (not gated by the carrier's window).</summary>
+    (double Town, double Country) PeopleRouteForce(DiseaseDef def, int p, double nC, double iMixT, double iMixC)
+    {
+        if (def.PeopleRoutes.Count == 0) return (0, 0);
+        var (fT, fC) = PartFactors(def, p, nC);
+        double t = 0, c = 0;
+        foreach (var r in def.PeopleRoutes)
+        {
+            double w = WindowOf(r.WindowC, r.R0, p, Date.Month, true);
+            double b = r.R0 / Math.Max(0.5, def.DaysInfectious) * w;
+            t += b * fT * iMixT; c += b * fC * iMixC;
+        }
+        return (t, c);
+    }
+
+    /// <summary>Whether a route among people alone could start an outbreak in a part: its R at the part's crowding and the susceptible share, one or more.</summary>
+    bool PeopleRouteSeeds(DiseaseDef def, int p, double nC, bool inTown, double sp)
+    {
+        if (def.PeopleRoutes.Count == 0) return false;
+        var (fT, fC) = PartFactors(def, p, nC);
+        foreach (var r in def.PeopleRoutes)
+            if (r.R0 * WindowOf(r.WindowC, r.R0, p, Date.Month, true) * (inTown ? fT : fC) * sp >= 1) return true;
+        return false;
     }
 }

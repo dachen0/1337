@@ -1749,7 +1749,8 @@
       "Triggers": [],
       "Streams": [
         "(a stream made on the spot: new Rng(key))",
-        "DiseaseRandom.Stream"
+        "DiseaseRandom.Stream",
+        "GameState.Rng"
       ]
     },
     "event:MastersArrive": {

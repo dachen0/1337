@@ -601,7 +601,7 @@ public static class Declared
         new("event:DiseaseCaravan",
             Reads: "Climate Core Disease Game Harvest PopGroup Province Realm Settlement Urban Wages",
             Writes: "Disease",
-            Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream" },
+            Streams: new[] { "(a stream made on the spot: new Rng(key))", "DiseaseRandom.Stream", "GameState.Rng" },
             Unread: "Core Disease Game Harvest PopGroup Province Realm Urban",
             Lags: new Lag[]
             {

@@ -128,6 +128,10 @@ public sealed class OutbreakSplit
     /// <summary>Infected carriers in each part, as a share of a full stock (DiseaseCarrier.cs); 0 for a disease with none.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double TownQ, CountryQ;
+    /// <summary>With households (carrier_structured): the share of each part's households the epizootic has reached; TownQ and
+    /// CountryQ are then the share active now.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double TownF, CountryF;
     /// <summary>The outbreak is carried: its people are infected by the carrier, not by each other.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool Carried;

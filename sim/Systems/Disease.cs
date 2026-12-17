@@ -285,6 +285,8 @@ public sealed partial class Simulation
     // Southern provinces run six months on where geo_season_by_place is on (the globe); SeasonShiftMonths is 0 elsewhere.
     double Season(DiseaseDef def, int p, int day)
     {
+        if (def.SeasonWindowC.Count >= 5 && Data.DiseaseDefines.Carrier)
+            return WindowOf(def.SeasonWindowC, def.Transmission * def.DaysInfectious, p, new Date(day).Month, true);
         var t = def.Seasonality;
         double m = (day % 365) / 365.0 * 12 - 0.5 + SeasonShiftMonths(p) + def.SeasonShiftWarmMonths * warmth[p];
         m %= 12;
