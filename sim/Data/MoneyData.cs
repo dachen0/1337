@@ -201,6 +201,7 @@ public static class MoneyData
         Need(d.MoneyChronicleStep > 1, "money_chronicle_step must be above 1");
         Need(d.LenderCoinCap is >= 0 and <= 1, "lender_coin_cap must be in [0, 1]");
         Need(d.GoldRatioMin > 0 && d.GoldRatioMax > d.GoldRatioMin, "need 0 < gold_ratio_min < gold_ratio_max");
+        WealthDefinesCheck.Validate(d, Need); // wealth W1's defines (WealthDefines.cs)
         foreach (var r in d.MetalRegions.Append(d.MetalDefault))
         {
             string who = $"metal region '{r.Id}'";
