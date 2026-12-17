@@ -30,6 +30,7 @@ try
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
         "counsel" => CounselReport.Command(opts, LoadData),
+        "prospects" => ProspectReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
@@ -94,6 +95,10 @@ int Help()
           climate  [--years 400] [--seeds 1,2,3] [--lat-min 40] [--lat-max 60] [--verbose]: the climate a game on each seed
                    would have (docs/design/climate_change.md): a latitude band's temperature by decade, cold spells,
                    eruptions, floods, and the patterns' correlation with distance.
+
+          prospects [--years 100] [--seeds 1,2,3,4] [--sweep 5] [--csv dir] [--examples 2]: the shadow log of conquest
+                   prospects beside the AI's war targets (docs/design/conquest_shadow.md): ranking, forecast against
+                   outcome, misses.
 
           plausibility [--years 100] [--seeds 1,2,3,4] [--out f.md] [--json f.json] [--parallel N] [--strict] [--determinism [--seed N]]: AI-only runs checked against research targets (docs/plausibility.md).
           earthgen [map|history|geography] [--geodata <cache dir>] [--prepare] [--seed 1337] [--provinces 5000] [--seas 620]
