@@ -1,0 +1,5 @@
+{
+  "name": "War stakes in shadow",
+  "version": "1.0",
+  "description": "Why wars begin, stage 1 (docs/design/war_motives.md §5): each court's occasions for war and every party's stake with the crown's answer, computed beside the present AI's decisions and at a council each season. Nothing reads them and nothing is saved. For comparing runs; off in the base data."
+}

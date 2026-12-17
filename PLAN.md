@@ -142,6 +142,65 @@ the loss twice. Use modifiers for changes to a rate, such as the effect of terra
 - Build it in **Phase 2**, not at the end. Serialize the sim state only (the view rebuilds itself).
 - Put a version number in the save format from the first save.
 
+### 3.8 Modules, declared access and a checked schedule (owner's direction, 17 December; measured and designed: `docs/design/architecture.md`; stage 0 in force)
+
+The owner's direction: with complexity up, a central store and scheduler in which each unit of work declares the
+state it depends on, a graph built from the declarations and asserted free of circular dependencies (the harvest
+relies on the weather, which is a source), and modules in general so the code does not bloat.
+
+**What the measurement found** (a Roslyn analyser over every step, checked against a run-time recorder that found
+no saved-state change the analyser had missed; `tools/Deps`, tables in `docs/design/architecture_graph/`):
+
+- **Each tick is one cycle.** A day's 16 steps form one strongly connected set of 15, a month's 36 one of 35, a
+  year's 42 one of 40, and it holds counting quantities only. The economy and war are feedback loops. The
+  hand-written order is what cuts the cycle, at 96 places a day and 650 a year where a step reads what a later
+  step writes: a lag nobody wrote down (56 of 61 on a month's first day have no comment). So the order cannot be
+  derived from reads and writes; the coordinator's first answer to the owner was wrong on this.
+- **Cascades reach everything.** A death, a command, a war, a peace, an annexation, a succession or an item of
+  business runs inline and reaches about 1,000 of 1,708 saved fields; 23 of 66 steps and handlers reach one.
+  Locks by declared access would lock everything until cascades are deferred.
+- **The coupling is in the one class.** One partial class in 247 files holds 189 caches, 226 scratch buffers and
+  228 stamps, none saved; 12 lazy initialisers write saved state from up to 45 steps; 27 switches' off-branches sit
+  in other systems' files; coin is held twice when the ledger is on.
+- **Weather is a source for its physics** and sits in the cycle only because its records read harvests and people.
+- **A column store is not where the time is:** field layout is 1 ms of a 42 ms pass on the globe; checking each
+  access against a declaration doubles a loop's cost, checking once a step costs nothing.
+
+**The design adopted:**
+
+- **The order is declared as data and checked at start,** not derived: a step that reads what a later step writes
+  declares the lag ("reads last month's prices"); two steps that write one module's state are ordered; the ordering
+  is acyclic. Lags are declared at module grain. The schedule is built once when modules load and used from then
+  on.
+- **A module** is a class that owns its state types and exposes queries and commands; the analyser holds the
+  boundary now, separate assemblies later for leaves. A switch is a module present or absent, and its off-behaviour
+  lives behind its own interface, not in fourteen other files.
+- **Cascades become commands applied at fixed sync points,** one at a time, deaths first. Each changes results and
+  is its own approved re-pin. Only then do access sets on queued events (the part that works like Solana) pay.
+- **The store stays today's object tables, under three rules:** one writer per group of fields; every field saved
+  or declared derived; caches invalidated by module versions. Lazy initialisers move to start and load.
+- **Conservation:** transfer interfaces and a residual test for each conserved family (coin today; grain, people,
+  beasts and land to follow), the money rule made general.
+- **Random draws keyed** by seed, module, purpose, entity and day: new code now, old code one module at a time in
+  re-pin windows.
+- **Parallelism** where each worker writes its own row and reads neighbours' last values, in fixed chunks.
+- **Deleted, not only wrapped:** the second copy of coin, one of the two growth models, the lazy initialisers, most
+  stamps, duplicate helpers, the off-mods of systems that become permanent.
+
+**Stages.** 0, done: the analyser and a lock on every step's access (`deps check`, 28 seconds, run before every
+merge; a new cross-system read or write, lag, cascade or random stream fails until recorded). 1: the schedule as a
+table with declarations and the start-up checks, same calls in the same order. 2: climate as the first module.
+3: declared derived values and a save-and-load lockstep test per module. 4: money as the first hub, after the
+wealth branches merge, then markets. 5: the rest, leaves first. Stages 0 to 5 move no hash. 6: the changes of
+results, each approved on its own (cascades deferred, keyed streams for old code, parallel steps, deletions).
+A module is never moved while another branch edits its files.
+
+**The owner's decisions, with the coordinator's defaults until overruled:** declared and checked order (yes);
+lags at module grain reviewed at merges (yes); cascades deferred after stage 4 (yes, re-pins); keyed streams for
+new code now (yes); no column store (agreed); which of each pair of competing models stays (ledger or treasury
+arithmetic, family or the net growth rate, bands or the market's own coin) decided when each system's last stage
+merges.
+
 ---
 
 ## 4. Map: pipeline and rendering
@@ -396,6 +455,19 @@ because its crowding is its people divided by its whole area. In desert and step
 So the coarse unit named above is now the next step in its own right: town and country within a province, each
 with its own people and crowding, roads and ships arriving at the town (under way).
 
+**Town and country as built (17 December, on; save format 16).** A province is two parts for an outbreak, the town
+at a town's crowding and the country over the land its people use. The pandemic now leaves the steppe: on the
+whole Earth it arrives in January 1346 and in two years reaches four fifths of the provinces, killing 143 million,
+39% of the land's people, towns harder than country; on the generated world the rows out of range are 73 with it
+and 73 without. What it shows is that the old refusal by thin country was the only brake. The sweep is three times
+too fast (eight kilometres a day overland against one to four), returns come every seven to twelve years in every
+century, the long-run rate is three times the evidence, and it strikes India, South-East Asia and Africa south of
+the Sahara as hard as Europe, which the sources do not support. These are one fault: the sickness passes from
+person to person limited only by who is left to catch it. This one had carriers. Next (under way): what carries a
+disease as data on it, a carrier's stock by part of a province that follows stores and housing, has a season by
+climate and travels with named loads; who adopted quarantine and why the model's courts do not. No fitted number
+is to be re-fitted to the dates.
+
 ### 5.5 Campaigning (sketch)
 
 Disease and desertion killed more soldiers than battle did. Each place can feed a number of men that depends on its
@@ -546,8 +618,8 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
 | **Bureaucratic empires** | Rule by salaried, examined, rotating officials over a registered peasantry: a gentry whose cooperation collection needs, registers that go stale, fixed quotas, granaries as a duty; decay and recovery from mechanisms, never a clock; the tribute order and sea bans | the state, realm, harvests | design `bureaucracy.md` (officials as a body with oversight; clerks; the gentry as a body per region; registers and quotas that decay from visible causes; public stores; investiture on ties; sea bans); built after the state's first stage |
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
-| **Marriage, households and age** | Marriage regimes as customs: where people marry late and many never marry, births answer wages and the chance of a holding, so the population brakes before famine; age bands for the echo of an epidemic and the supply of servants and soldiers; inheritance customs split holdings or send the young away | wages, settlement, culture | design `family.md` (nine marriage regimes as customs; marriage age and celibacy answer wages, places and policy; a ring of ten five-year cohorts per province); built after wages and settlement |
-| **Other orders of rule** | What the 1337 map needs beyond lords, hordes, households and officials: graded and overlapping overlordship, rule counted in people where land is plentiful, taxation in labour and goods, succession by lineage and rotation, the moving court | realm, diplomacy, settlement, ventures | design `orders.md` (ties graded gifts, tribute, service; rule counted in men; labour and stores; lineage succession); built after hordes, succession and settlement |
+| **Marriage, households and age** | Marriage regimes as customs: where people marry late and many never marry, births answer wages and the chance of a holding, so the population brakes before famine; age bands for the echo of an epidemic and the supply of servants and soldiers; inheritance customs split holdings or send the young away | wages, settlement, culture | design `family.md` (nine marriage regimes as customs; marriage age and celibacy answer wages, places and policy; a ring of ten five-year cohorts per province). **Stage 1 built (17 December, off):** eighteen regimes for every culture of three worlds, births and deaths by age in place of one growth rate, the marriage boom after a crisis, vacated holdings bringing earlier marriage. Off because nobles grow 26 to 35 per thousand a year with nothing to move a child out of its class: stage 2 (under way) is how a class's place passes and where the others go (church, arms, town, down) |
+| **Other orders of rule** | What the 1337 map needs beyond lords, hordes, households and officials: graded and overlapping overlordship, rule counted in people where land is plentiful, taxation in labour and goods, succession by lineage and rotation, the moving court | realm, diplomacy, settlement, ventures | design `orders.md` (ties graded gifts, tribute, service; rule counted in men; labour and stores; lineage succession). **Ties built (17 December, off):** one record for gifts, tribute and service in coin, goods or labour, renewed or lapsing at a ruler's death; the globe's records read as graded ties (the Yuan's gift-givers hold); a frontier post must pay better than a tie with the same people (7 posts by 1340 against 152). Off until lineage (a ring outlives a secure heir 62% against 70 to 100%) |
 
 ### 5.10 What a peace actually buys (proposal)
 
@@ -881,6 +953,13 @@ than the towns; metal paid into markets that use no coin stays there, for want o
 weight; and a dearth brings almost no borrowing, for want of seed and bread on credit (production's stores). A run
 of a century also found metal leaving the ledger's books on one seed, a fault in the ledger itself, being fixed.
 
+**Living to one's estate as built (17 December; under `wealth_bands`, off).** A lord's household follows his income
+and rank, plate is metal held, alms and bequests go to named bands and the church, building for show pays
+builders; traders carry metal by weight out of markets that use no coin. Prices now end a century at 0.70 of the
+start where they fell to a third, and the lords hold about a quarter of the metal in chests and a fifth as plate
+where they held four fifths. Plate melts only by need, so what unlocks it is the next stage: dowries, inheritance
+and the land market, with family. Guilds, firms and credit beyond the village are under way.
+
 **One ledger.**
 
 1. *Every coin is in someone's hands.* A pop group's, a person's or a family's, a lord's, a crown's treasury, a
@@ -1122,6 +1201,20 @@ maize and cassava will cross the ocean); a household's days going where a day re
 herds as stock by kind whose wool, hides, meat, dairy and draught are priced on the markets. One more gap is the
 markets' and not production's: a poor year raises the price of grain by a fifth where the evidence has a half to
 double, with stores already as small as the sources say.
+
+**Crops by peoples and hands by return as built (17 December, later; still off).** A farming system needs its
+crops as well as its climate, and peoples hold crops (agreement with the gazetteers 5,812 of 7,884). Hands
+divided between plough and herd by what a hand returns (`production_hands`, off) start in the evidence's
+direction and end against it: grass feeds more eleven years after the plague and less after thirty, and famine
+after against before goes from 0.55 to 0.72, because most grass is worked below its floor and a herd's worth as
+the bad year's store is not in a hand's return. The wage 25 years on is 1.23 with production against 1.55
+without, and the decomposition names four terms with four cures: food a land hand (days moved to grass, valued at
+market), the order jobs are filled in, a wage rule that reads income a head and not a day's hire (a market for
+hired days, from family's households), and rents that fall while the share kept does not. The price in a poor year
+is damped first by a price curve flat above 1.3 rations when a normal year sits at 1.17. Next (under way): herds
+as a stock by kind, their products sold at their price, draught as ploughing days, feed by season; then what
+makes the price of grain (uses beyond bread, stocks carried and released, the cost of carriage), not a steeper
+curve.
 
 ---
 
