@@ -66,32 +66,49 @@ public static class SaveGame
         public GameState State = new();
     }
 
+    static SaveFile FileOf(Simulation sim) => new()
+    {
+        Header = new Header
+        {
+            Date = sim.Date.ToString(),
+            Player = sim.State.PlayerCountry >= 0 ? sim.C(sim.State.PlayerCountry).Name : "Observer",
+            Mods = sim.State.Mods.ToList(),
+            World = sim.Data.WorldId ?? DefaultWorld,
+        },
+        State = sim.State,
+    };
+
+    // System.Text.Json refuses NaN and infinity: say so instead of a bare serializer error.
+    static InvalidOperationException NotFinite(ArgumentException e) =>
+        new("The game cannot be saved: a number in its state is not finite (NaN or infinity). " + e.Message, e);
+
     public static string Serialize(Simulation sim)
     {
-        var file = new SaveFile
-        {
-            Header = new Header
-            {
-                Date = sim.Date.ToString(),
-                Player = sim.State.PlayerCountry >= 0 ? sim.C(sim.State.PlayerCountry).Name : "Observer",
-                Mods = sim.State.Mods.ToList(),
-                World = sim.Data.WorldId ?? DefaultWorld,
-            },
-            State = sim.State,
-        };
+        var file = FileOf(sim);
         try { return JsonSerializer.Serialize(file, Json.Save); }
-        catch (ArgumentException e)
-        {
-            // System.Text.Json refuses NaN and infinity: say so instead of a bare serializer error.
-            throw new InvalidOperationException("The game cannot be saved: a number in its state is not finite (NaN or infinity). " + e.Message, e);
-        }
+        catch (ArgumentException e) { throw NotFinite(e); }
     }
 
+    /// <summary>
+    /// Writes the save straight to the file (the same bytes as <see cref="Serialize"/> in UTF-8, without the whole text in
+    /// memory first: a year on the globe is over 100 MB of it), through a temporary file moved into place.
+    /// </summary>
     public static void Save(Simulation sim, string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         var tmp = path + ".tmp";
-        File.WriteAllText(tmp, Serialize(sim));
+        var file = FileOf(sim);
+        try
+        {
+            using (var stream = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16))
+                JsonSerializer.Serialize(stream, file, Json.Save);
+        }
+        catch (Exception e)
+        {
+            try { File.Delete(tmp); } catch (IOException) { }
+            if (e is ArgumentException a) throw NotFinite(a);
+            throw;
+        }
         File.Move(tmp, path, overwrite: true);
     }
 
@@ -103,10 +120,23 @@ public static class SaveGame
     }
 
     /// <summary>Restores a game. Warnings describe mismatches (different mods or map) that may break it.</summary>
-    public static Simulation Load(GameData data, string json, out List<string> warnings)
+    public static Simulation Load(GameData data, string json, out List<string> warnings) =>
+        Restore(data, JsonSerializer.Deserialize<SaveFile>(json, Json.Save), out warnings);
+
+    /// <summary>
+    /// <see cref="Load(GameData, string, out List{string})"/> from a save file, read as it is parsed (not first into one
+    /// string).
+    /// </summary>
+    public static Simulation LoadFile(GameData data, string path, out List<string> warnings)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
+        return Restore(data, JsonSerializer.Deserialize<SaveFile>(stream, Json.Save), out warnings);
+    }
+
+    static Simulation Restore(GameData data, SaveFile? file, out List<string> warnings)
     {
         warnings = new List<string>();
-        var file = JsonSerializer.Deserialize<SaveFile>(json, Json.Save) ?? throw new InvalidDataException("Empty save file");
+        if (file == null) throw new InvalidDataException("Empty save file");
         var st = file.State;
         int version = file.Header.Version != FormatVersion ? file.Header.Version : st.Version;
         if (version < OldestReadableVersion || version > FormatVersion || st.Version < OldestReadableVersion || st.Version > FormatVersion)

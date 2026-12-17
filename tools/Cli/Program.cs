@@ -196,7 +196,7 @@ int Validate()
 int Inspect()
 {
     var data = LoadData();
-    var sim = SaveGame.Load(data, File.ReadAllText(opts["load"]), out _);
+    var sim = SaveGame.LoadFile(data, opts["load"], out _);
     var tag = opts.GetValueOrDefault("country", "");
     var c = sim.State.Countries.FirstOrDefault(x => x.Tag.Equals(tag, StringComparison.OrdinalIgnoreCase));
     if (c == null) { Console.Error.WriteLine($"No country with tag '{tag}'"); return 1; }
@@ -359,7 +359,7 @@ int Run()
         {
             // Load it back and compare: the time a player waits, and the round trip of the state.
             saveWatch.Restart();
-            var loaded = SaveGame.Load(data, File.ReadAllText(savePath), out _);
+            var loaded = SaveGame.LoadFile(data, savePath, out _);
             double loadS = saveWatch.Elapsed.TotalSeconds;
             Console.WriteLine($"Loaded it back in {loadS:F1} s; state hash {(SaveGame.StateHash(loaded.State) == SaveGame.StateHash(sim.State) ? "unchanged" : "CHANGED")} by the round trip.");
         }
