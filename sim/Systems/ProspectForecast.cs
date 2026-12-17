@@ -128,64 +128,73 @@ public sealed partial class Simulation
         var country = State.Countries[c];
         const string Q = "take";
 
-        // Forces. In this build the crown's paid regiments are the only men that fight: lords keep retinues and levies
-        // that serve only in risings, and no companies are for hire on land.
-        foreach (var a in State.Armies)
-            if (a.Owner == c && !a.Removed) { t.FieldMen += a.Men; t.Regiments += a.Regiments; }
-        var (warRegs, cap, budget, upkeep) = ProspectWarRegiments(c);
-        t.WarRegiments = warRegs;
-        int raise = Math.Max(0, warRegs - t.Regiments);
-        int manpower = (int)(country.Manpower / D.RegimentSize);
-        if (raise > manpower) { raise = manpower; cap = "the manpower in reserve now"; }
-        // Recruits are paid from the treasury (Ai.Recruit keeps 5 gold back); regiments raised later, as money comes in,
-        // are not counted in the muster.
-        int affordable = Math.Max(0, (int)((country.Treasury - 5) / D.RegimentCost));
-        if (raise > affordable) { raise = affordable; cap = "the treasury now (recruits are paid in cash)"; }
-        t.NewRegiments = raise;
-        t.RegimentCap = cap;
-        t.MusterMen = t.FieldMen + raise * D.RegimentSize;
-        pr.Fact(Q, $"The crown's armies: {t.FieldMen:N0} men in {t.Regiments} regiments", t.FieldMen);
-        pr.Fact(Q, $"At war its budget keeps {warRegs} regiments ({budget:F1} gold a month at {upkeep:F2} a regiment): {raise} to raise now (limited by {cap})",
-            raise, FactSource.Rule);
-        foreach (int x in ours.Skip(1))
+        // Forces. With armies by source on (stage 2): who would come, by source, and the money that pays them
+        // (ProspectForces.cs). Off: the crown's paid regiments, as stage 1 read the build before armies by source.
+        double raiseMen, theirRaiseMen;
+        if (ArmiesOn) (raiseMen, theirRaiseMen) = ProspectForcesBySource(pr, ours, theirs);
+        else
         {
-            double men = ArmyMen(x);
-            t.AllyMen += men;
-            pr.Fact(Q, $"{CountryName(x)} would be called to our side ({men:N0} men): whether it answers is not forecast", men, FactSource.NotModelled);
-        }
-        foreach (int id in LordsOf(c)) t.LordMen += LordStrength(id);
-        if (LordsOf(c).Count > 0)
-            pr.Fact(Q, $"Our {LordsOf(c).Count} lords keep {t.LordMen:N0} men (retinues and the levy that would turn out): lords' contingents do not join the crown's armies in this build",
-                t.LordMen, FactSource.NotModelled);
-        pr.Fact(Q, "Hired companies: none for hire on land in this build", double.NaN, FactSource.NotModelled);
-        var rt = RealmType(c);
-        t.ServiceDays = rt.LevyServiceDays;
-        pr.Fact(Q, $"Service expiry: the {rt.Name} levy owes {rt.LevyServiceDays} days of unpaid service, but nothing musters levies in this build (crown regiments serve while paid)",
-            rt.LevyServiceDays, FactSource.NotModelled);
+            // Forces. In this build the crown's paid regiments are the only men that fight: lords keep retinues and levies
+            // that serve only in risings, and no companies are for hire on land.
+            foreach (var a in State.Armies)
+                if (a.Owner == c && !a.Removed) { t.FieldMen += a.Men; t.Regiments += a.Regiments; }
+            var (warRegs, cap, budget, upkeep) = ProspectWarRegiments(c);
+            t.WarRegiments = warRegs;
+            int raise = Math.Max(0, warRegs - t.Regiments);
+            int manpower = (int)(country.Manpower / D.RegimentSize);
+            if (raise > manpower) { raise = manpower; cap = "the manpower in reserve now"; }
+            // Recruits are paid from the treasury (Ai.Recruit keeps 5 gold back); regiments raised later, as money comes in,
+            // are not counted in the muster.
+            int affordable = Math.Max(0, (int)((country.Treasury - 5) / D.RegimentCost));
+            if (raise > affordable) { raise = affordable; cap = "the treasury now (recruits are paid in cash)"; }
+            t.NewRegiments = raise;
+            t.RegimentCap = cap;
+            t.MusterMen = t.FieldMen + raise * D.RegimentSize;
+            pr.Fact(Q, $"The crown's armies: {t.FieldMen:N0} men in {t.Regiments} regiments", t.FieldMen);
+            pr.Fact(Q, $"At war its budget keeps {warRegs} regiments ({budget:F1} gold a month at {upkeep:F2} a regiment): {raise} to raise now (limited by {cap})",
+                raise, FactSource.Rule);
+            foreach (int x in ours.Skip(1))
+            {
+                double men = ArmyMen(x);
+                t.AllyMen += men;
+                pr.Fact(Q, $"{CountryName(x)} would be called to our side ({men:N0} men): whether it answers is not forecast", men, FactSource.NotModelled);
+            }
+            foreach (int id in LordsOf(c)) t.LordMen += LordStrength(id);
+            if (LordsOf(c).Count > 0)
+                pr.Fact(Q, $"Our {LordsOf(c).Count} lords keep {t.LordMen:N0} men (retinues and the levy that would turn out): lords' contingents do not join the crown's armies in this build",
+                    t.LordMen, FactSource.NotModelled);
+            pr.Fact(Q, "Hired companies: none for hire on land in this build", double.NaN, FactSource.NotModelled);
+            var rt = RealmType(c);
+            t.ServiceDays = rt.LevyServiceDays;
+            pr.Fact(Q, $"Service expiry: the {rt.Name} levy owes {rt.LevyServiceDays} days of unpaid service, but nothing musters levies in this build (crown regiments serve while paid)",
+                rt.LevyServiceDays, FactSource.NotModelled);
 
-        // The other side, from its true state: a later stage reads these from reports.
-        foreach (var a in State.Armies)
-            if (a.Owner == n && !a.Removed) t.EnemyFieldMen += a.Men;
-        int theirRegs = 0;
-        foreach (var a in State.Armies) if (a.Owner == n && !a.Removed) theirRegs += a.Regiments;
-        var (theirWar, _, _, _) = ProspectWarRegiments(n);
-        int theirRaise = Math.Min(Math.Max(0, theirWar - theirRegs), (int)(State.Countries[n].Manpower / D.RegimentSize));
-        theirRaise = Math.Min(theirRaise, Math.Max(0, (int)((State.Countries[n].Treasury - 5) / D.RegimentCost)));
-        t.EnemyMusterMen = t.EnemyFieldMen + theirRaise * D.RegimentSize;
-        pr.Fact(Q, $"{CountryName(n)}: {t.EnemyFieldMen:N0} men in the field; its war budget keeps {theirWar} regiments ({theirRaise} to raise)",
-            t.EnemyMusterMen, FactSource.TrueState);
-        foreach (int x in theirs.Skip(1))
-        {
-            double men = ArmyMen(x);
-            t.EnemyAllyMen += men;
-            pr.Fact(Q, $"{CountryName(x)} would be called to their side ({men:N0} men)", men, FactSource.TrueState);
+            // The other side, from its true state: a later stage reads these from reports.
+            foreach (var a in State.Armies)
+                if (a.Owner == n && !a.Removed) t.EnemyFieldMen += a.Men;
+            int theirRegs = 0;
+            foreach (var a in State.Armies) if (a.Owner == n && !a.Removed) theirRegs += a.Regiments;
+            var (theirWar, _, _, _) = ProspectWarRegiments(n);
+            int theirRaise = Math.Min(Math.Max(0, theirWar - theirRegs), (int)(State.Countries[n].Manpower / D.RegimentSize));
+            theirRaise = Math.Min(theirRaise, Math.Max(0, (int)((State.Countries[n].Treasury - 5) / D.RegimentCost)));
+            t.EnemyMusterMen = t.EnemyFieldMen + theirRaise * D.RegimentSize;
+            pr.Fact(Q, $"{CountryName(n)}: {t.EnemyFieldMen:N0} men in the field; its war budget keeps {theirWar} regiments ({theirRaise} to raise)",
+                t.EnemyMusterMen, FactSource.TrueState);
+            foreach (int x in theirs.Skip(1))
+            {
+                double men = ArmyMen(x);
+                t.EnemyAllyMen += men;
+                pr.Fact(Q, $"{CountryName(x)} would be called to their side ({men:N0} men)", men, FactSource.TrueState);
+            }
+            t.OurStrength = ProspectStrength(c, raise);
+            double strengthNow = ProspectStrength(c, 0);
+            t.ReserveShareOfStrength = strengthNow > 0 ? 0.5 * Math.Max(0, country.Manpower) / strengthNow : 0;
+            pr.Fact(Q, $"The present AI's strength counts {t.ReserveShareOfStrength:P0} of ours from the manpower in reserve (half of it), which the budget cannot pay to raise",
+                t.ReserveShareOfStrength, FactSource.Rule);
+            t.TheirStrength = ProspectStrength(n, theirRaise);
+            raiseMen = raise * D.RegimentSize;
+            theirRaiseMen = theirRaise * D.RegimentSize;
         }
-        t.OurStrength = ProspectStrength(c, raise);
-        double strengthNow = ProspectStrength(c, 0);
-        t.ReserveShareOfStrength = strengthNow > 0 ? 0.5 * Math.Max(0, country.Manpower) / strengthNow : 0;
-        pr.Fact(Q, $"The present AI's strength counts {t.ReserveShareOfStrength:P0} of ours from the manpower in reserve (half of it), which the budget cannot pay to raise",
-            t.ReserveShareOfStrength, FactSource.Rule);
-        t.TheirStrength = ProspectStrength(n, theirRaise);
 
         // The route: a march from the muster point through land the army may enter once at war (its own, the other
         // side's, its allies', unowned), or by sea from a port it can reach.
@@ -203,8 +212,8 @@ public sealed partial class Simulation
         double moraleSum = 0, moraleMen = 0;
         foreach (var a in State.Armies)
             if (a.Owner == c && !a.Removed) { moraleSum += a.Men * Math.Min(1, a.Morale / Math.Max(0.1, MaxMorale(a))); moraleMen += a.Men; }
-        moraleSum += raise * D.RegimentSize * D.RecruitMorale;
-        moraleMen += raise * D.RegimentSize;
+        moraleSum += raiseMen * D.RecruitMorale;
+        moraleMen += raiseMen;
         double desertFactor = 1 + D.AttritionLowMoraleDesertion * (1 - (moraleMen > 0 ? moraleSum / moraleMen : 1));
 
         // Each objective's march: the steps of the path from the muster, with what each hostile step feeds.
@@ -274,7 +283,12 @@ public sealed partial class Simulation
         // does not control receives no reinforcements: an army that falls below that number stops taking the fort.
         double setOut = t.OverSea ? Math.Min(t.MusterMen, t.LiftMen) : t.MusterMen;
         double ability = Math.Max(0.1, 1 + CountryMod(c, ModKeys.SiegeAbility));
-        var fed = ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: true);
+        // Armies by source: the host sets out when the lords have mustered, and their men go home at the end of their term.
+        double lordsOut = Math.Min(t.LordsMen, setOut);
+        double start = State.Day + (lordsOut > 0 ? t.LordsMusterDays : 0);
+        double leave = lordsOut > 0 ? start + t.TermDays : double.PositiveInfinity;
+        t.LordsLeaveDays = leave - State.Day;
+        var fed = ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: true, lordsOut, start, leave);
         t.OperableMen = fed.Arrival;
         double siegeTotal = 0;
         foreach (var pp in pr.Provinces)
@@ -289,9 +303,18 @@ public sealed partial class Simulation
                        + $"{pp.ArrivalMen:N0} men arrive{(pp.SiegeHeld ? $", {pp.MenAfterSiege:N0} remain when it falls" : $" and fall below {D.MinSiegeMen:N0} after {pp.SiegeDays:F0} days, before it falls")}",
                 pp.SiegeDays, FactSource.Rule);
         }
-        if (!noRoute && !fed.Held)
+        if (!noRoute && !fed.Held && lordsOut > 0 && ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: true, lordsOut, start).Held)
         {
-            var unfed = ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: false);
+            // Kept in the field, the lords' men would see the forts fall: their term is what stops the campaign.
+            t.Limits.Add(TakeLimit.TermEnds);
+            pr.Fact(Q, $"The lords' {lordsOut:N0} men go home after {t.TermDays:F0} days of service, before the forts fall: the rest are too few to finish (kept for pay, they would hold)",
+                t.TermDays, FactSource.Rule);
+            ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: true, lordsOut, start, leave); // the provinces' figures as forecast
+        }
+        else if (!noRoute && !fed.Held)
+        {
+            var unfed = ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: false, lordsOut, start, leave);
+            ProspectSieges(pr, marches, setOut, ability, desertFactor, hunger: true, lordsOut, start, leave); // the provinces' figures as forecast
             t.Limits.Add(unfed.Held ? TakeLimit.RouteCannotFeed : TakeLimit.TooFewMen);
             pr.Fact(Q, unfed.Held
                     ? $"Hunger on the way and at the objective brings the army below {D.MinSiegeMen:N0} men before the forts fall (fed, they would hold)"
@@ -309,7 +332,7 @@ public sealed partial class Simulation
         foreach (var a in State.Armies)
             if (!a.Removed && a.Fleet == 0 && theirs.Contains(a.Owner) && double.IsFinite(ProspectDistance(a.Location))) t.ReliefMen += a.Men;
         int theirCap = State.Countries[n].Capital;
-        if (theirCap >= 0 && double.IsFinite(ProspectDistance(theirCap))) t.ReliefMen += theirRaise * D.RegimentSize;
+        if (theirCap >= 0 && double.IsFinite(ProspectDistance(theirCap))) t.ReliefMen += theirRaiseMen;
         pr.Fact(Q, $"Relief: {t.ReliefMen:N0} men of the other side within {ProspectReliefDays:F0} days' march of the objective (with what it can raise)", t.ReliefMen, FactSource.TrueState);
         if (!noRoute)
         {
@@ -327,7 +350,7 @@ public sealed partial class Simulation
         }
 
         t.SiegeDays = siegeTotal;
-        t.CampaignDays = t.RouteDays + siegeTotal;
+        t.CampaignDays = t.RouteDays + siegeTotal + (lordsOut > 0 ? t.LordsMusterDays : 0);
         t.PeaceDays = t.CampaignDays + ProspectHoldMonths * 30;
         pr.Fact(Q, $"The present peace rule asks for the aim after holding it {ProspectHoldMonths:F0} months: peace at the earliest {t.PeaceDays / 30:F0} months from now",
             t.PeaceDays / 30, FactSource.Rule);
@@ -452,21 +475,26 @@ public sealed partial class Simulation
     /// and whether every siege is carried through.
     /// </summary>
     (double Arrival, bool Held) ProspectSieges(ConquestProspect pr, List<(int Province, double Days, double Feeds, bool Home)>[] marches,
-                                               double setOut, double ability, double desertFactor, bool hunger)
+                                               double setOut, double ability, double desertFactor, bool hunger,
+                                               double lordsMen = 0, double start = -1, double leaveDay = double.PositiveInfinity)
     {
         double minArrival = double.PositiveInfinity;
         bool held = true;
+        if (start < 0) start = State.Day;
         for (int i = 0; i < pr.Provinces.Count; i++)
         {
             var pp = pr.Provinces[i];
-            double men = setOut, day = State.Day;
+            // The lords' men march and suffer with the rest, and go home when their term ends (armies by source).
+            double lordShare = setOut > 0 ? Math.Clamp(lordsMen / setOut, 0, 1) : 0;
+            double men = setOut, day = start;
             foreach (var (q, days, feeds, home) in marches[i])
             {
                 double r = ProspectAttrition(q, men, new Date((int)day).Month - 1, 0, siege: false, home, hunger ? feeds : double.PositiveInfinity, desertFactor);
                 men *= Math.Exp(-r * days / 30);
                 day += days;
+                if (day >= leaveDay && lordShare > 0) { men *= 1 - lordShare; lordShare = 0; }
             }
-            if (!double.IsFinite(pp.RouteDays)) day = State.Day + (double.IsFinite(pp.SeaDays) ? pp.SeaDays : 0);
+            if (!double.IsFinite(pp.RouteDays)) day = start + (double.IsFinite(pp.SeaDays) ? pp.SeaDays : 0);
             int p = pp.Province;
             int fort = FortLevel(p);
             pp.StoreDays = (D.SiegeStoreDays + fort * D.SiegeStoreDaysPerFortLevel) * SeasonStores(p, (int)day) * (1 - 0.3 * State.Provinces[p].Devastation);
@@ -485,6 +513,7 @@ public sealed partial class Simulation
                 if (progress >= required) { fell = true; break; }
                 double r = ProspectAttrition(p, men, new Date((int)day + d).Month - 1, d, siege: true, home: false, hunger ? pp.Feeds : double.PositiveInfinity, desertFactor);
                 men -= men * r / 30;
+                if (day + d >= leaveDay && lordShare > 0) { men *= 1 - lordShare; lordShare = 0; }
             }
             pp.SiegeDays = fell ? d : ProspectSiegeDays(required, ability, pp.StoreDays);
             pp.SiegeHeld = fell;
@@ -874,8 +903,20 @@ public sealed partial class Simulation
                 dues, FactSource.Own);
 
         double upkeep = D.RegimentUpkeep * Math.Max(0.1, 1 + CountryMod(c, ModKeys.ArmyMaintenance));
-        w.Recruitment = t.NewRegiments * D.RegimentCost;
-        w.ExtraUpkeep = t.NewRegiments * upkeep;
+        if (ArmiesOn)
+        {
+            // Stage 2: recruits arrayed are paid in cash (Ai.Recruit), less the scutage the lords pay in; the forces to
+            // come cost their pay a month, the lords' wages only for their term.
+            w.Recruitment = t.ArrayMore / D.RegimentSize * D.RegimentCost - t.ScutageGold;
+            double wages = t.LordsPaid ? t.LordsMen * SourceRate(Compositions.Retinue) / 1000 : 0;
+            double paidShare = Math.Min(1, t.TermDays / Math.Max(1, t.PeaceDays));
+            w.ExtraUpkeep = t.ForcesCost - wages * (1 - paidShare);
+        }
+        else
+        {
+            w.Recruitment = t.NewRegiments * D.RegimentCost;
+            w.ExtraUpkeep = t.NewRegiments * upkeep;
+        }
         w.WarGarrison = GarrisonCost(c) * Math.Max(0, D.GarrisonWarFactor - 1);
         w.WarMonths = Math.Max(1, Math.Ceiling(t.PeaceDays / 30));
         if (territorial)
@@ -918,7 +959,7 @@ public sealed partial class Simulation
                 w.Receipts, FactSource.TrueState);
             pr.Fact(Q, $"Holding: garrisons {w.Garrison:F2} and the domain's buildings {w.Buildings:F2} a month; of the new revenue the build spends {w.AdminShare:P0} on administration at once and {w.EstablishmentShare:P0} on the court and annuities as the establishment follows it ({D.EstablishmentRiseMonths:F0} months)",
                 w.Garrison + w.Buildings, FactSource.Rule);
-            pr.Fact(Q, $"The campaign: {w.Recruitment:F0} for recruits, {w.ExtraUpkeep:F2} a month for the extra regiments and {w.WarGarrison:F2} for war garrisons over about {w.WarMonths:F0} months; borrowed by the peace {t.NewDebt:F0} at {t.BorrowRate:P0}",
+            pr.Fact(Q, $"The campaign: {w.Recruitment:F0} for recruits{(ArmiesOn && t.ScutageGold > 0 ? $" (less {t.ScutageGold:F0} of scutage)" : "")}, {w.ExtraUpkeep:F2} a month for the {(ArmiesOn ? "forces to come" : "extra regiments")} and {w.WarGarrison:F2} for war garrisons over about {w.WarMonths:F0} months; borrowed by the peace {t.NewDebt:F0} at {t.BorrowRate:P0}",
                 w.Recruitment + (w.ExtraUpkeep + w.WarGarrison) * w.WarMonths, FactSource.Rule);
             if (w.LordsPay > 0)
                 pr.Fact(Q, $"The lords pay {w.LordsPay:F2} a month more in war-rate dues while the war lasts (their cost, the crown's income)", w.LordsPay, FactSource.Own);
@@ -1017,7 +1058,7 @@ public sealed partial class Simulation
         }
         if (t.CampaignDays > t.SeasonDaysLeft) t.Limits.Add(TakeLimit.SecondSeason);
         // Every limit but a second season blocks the campaign; the first in the order checked binds.
-        var order = new[] { TakeLimit.NoRoute, TakeLimit.TooFewMen, TakeLimit.RouteCannotFeed, TakeLimit.Outmatched, TakeLimit.NoMoney, TakeLimit.NoBacking, TakeLimit.SecondSeason };
+        var order = new[] { TakeLimit.NoRoute, TakeLimit.TooFewMen, TakeLimit.TermEnds, TakeLimit.RouteCannotFeed, TakeLimit.Outmatched, TakeLimit.NoMoney, TakeLimit.NoBacking, TakeLimit.SecondSeason };
         t.Limits.Sort((a, b) => Array.IndexOf(order, a).CompareTo(Array.IndexOf(order, b)));
         t.Binding = t.Limits.Count > 0 ? t.Limits[0] : TakeLimit.None;
         bool marginal = t.ReliefMen > 0 && t.OperableMen < ProspectBattleRatio * t.ReliefMen;

@@ -54,6 +54,9 @@ public enum TakeLimit : byte
     /// min_siege_men until the fort falls, even if fed: a siege stops when the besiegers fall below it, and an army on
     /// land it does not control is not reinforced.</summary>
     TooFewMen = 7,
+    /// <summary>Stage 2 (armies by source): the lords' contingents go home at the end of their term of service before the
+    /// forts fall, and the men left are too few to finish (kept in the field, they would hold).</summary>
+    TermEnds = 8,
 }
 
 /// <summary>What stops a settlement from being delivered.</summary>
@@ -177,6 +180,23 @@ public sealed class TakeAnswer
     public string FailureCause = "";
     /// <summary>Gold borrowed by the peace month, and the rate.</summary>
     public double NewDebt, BorrowRate;
+    // ---- Stage 2, armies by source (ProspectForces.cs).
+    /// <summary>Men now by source: the household, arrayed men, lords' contingents already in the field, companies in pay.</summary>
+    public double Household, Arrayed, ContingentsOut, CompaniesKept;
+    /// <summary>Men the war budget would array beyond what it pays now (levy pool, food and cash for recruits allowing).</summary>
+    public double ArrayMore;
+    /// <summary>The lords' answers to a summons for this war: asked, coming, paying scutage, refusing; their men.</summary>
+    public int LordsAsked, LordsComing, LordsScutage, LordsRefusing;
+    public double LordsMen;
+    /// <summary>Days until the last contingent has mustered; their term of service; days from now until they go home.</summary>
+    public double LordsMusterDays, TermDays, LordsLeaveDays = double.PositiveInfinity;
+    public bool LordsPaid;
+    /// <summary>Free companies within reach that the budget's room would hire: men and price a month.</summary>
+    public double HiredMen, HiredPrice;
+    /// <summary>Gold a month the forces to come add (the array's pay, the lords' wages if paid, the companies).</summary>
+    public double ForcesCost;
+    /// <summary>The money that pays them besides the treasury: willing credit, scutage, and what the lords' chests hold.</summary>
+    public double Credit, ScutageGold, LordsChests;
 }
 
 /// <summary>Can we keep it? (conquest.md §2)</summary>
