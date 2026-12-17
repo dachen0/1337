@@ -1,0 +1,5 @@
+{
+  "name": "Earth's money in 1337, corrected (for the next rebuild)",
+  "version": "1.0",
+  "description": "For --world earth only. The reconciliation's corrections to Earth's ore fields and metal regions (worlds/earth/src/*/resources_1337.json against worlds/earth/common): Kremnica's gold as its own field, Alston Moor and Massa Marittima added, coin not used where the gazetteer has silver by weight or gold dust (Rus' and Lithuania, the Sahel), Livonia kept to coin, and no gold in the silver-only realms. They move Earth's start hash, so they wait here for the next rebuild of Earth's data (docs/design/wealth.md §20)."
+}

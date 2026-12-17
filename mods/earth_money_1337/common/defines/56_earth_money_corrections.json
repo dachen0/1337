@@ -1,0 +1,46 @@
+// Earth's metal regions with the reconciliation's corrections in front (the first box holding a market's town wins):
+// Livonia's minting towns keep coin; Rus' and Lithuania paid in silver by weight (the grivna, ingots: gazetteer NOV and
+// LIT, east/resources_1337.json) and the Sahel in gold dust, salt, copper and cowries (MAL, south/resources_1337.json),
+// so they use no coin (money L9; with the bands, metal that reaches them is a good by weight). England, Scotland,
+// Bohemia, Poland, the Teutonic Order and Sweden coined silver only (gazetteer: ENG gold from 1344; the others silver),
+// and Aragon and Portugal silver and billon: their gold share is none. The rest as in 55_money_earth.json.
+{
+  "metal_regions": [
+    { "id": "livonia", "name": "Livonia's minting towns", "lat": [56, 60], "lon": [21, 28],
+      "ratio": 11.5, "ratio_status": "verified", "gold_share": 0.0, "gold_share_status": "unverified", "coin_use": true,
+      "source": "Riga, Reval and Dorpat struck silver (Livonian pfennigs) [unverified]; gold none [estimate]" },
+    { "id": "rus_lithuania", "name": "Rus' and Lithuania", "lat": [50, 66], "lon": [23, 50],
+      "ratio": 10, "ratio_status": "unverified", "gold_share": 0.0, "gold_share_status": "unverified", "coin_use": false,
+      "source": "silver by weight: the grivna and ingots of Rus' 'coinless period' and Lithuania (gazetteer NOV, LIT)" },
+    { "id": "sahel", "name": "The Sahel and the gold lands", "lat": [0, 20], "lon": [-20, 15],
+      "ratio": 6, "ratio_status": "unverified", "gold_share": 0.6, "gold_share_status": "unverified", "coin_use": false,
+      "source": "gold dust, salt, copper and cowries, no coin (gazetteer MAL)" },
+    { "id": "british_isles", "name": "England and Scotland", "lat": [49.5, 61], "lon": [-11, 2],
+      "ratio": 11.5, "ratio_status": "verified", "gold_share": 0.0, "gold_share_status": "unverified",
+      "source": "silver pennies and groats; England's gold noble from 1344 (gazetteer ENG, SCO)" },
+    { "id": "silver_north", "name": "Bohemia, Poland, Prussia, Scandinavia", "lat": [49, 72], "lon": [12, 30],
+      "ratio": 11.5, "ratio_status": "verified", "gold_share": 0.0, "gold_share_status": "unverified",
+      "source": "the Prague groschen, Polish and Prussian silver, Swedish silver and copper by weight (gazetteer BOH, POL, TEU, SWE)" },
+    { "id": "aragon", "name": "The Crown of Aragon", "lat": [38.5, 43], "lon": [-2, 4.5],
+      "ratio": 11.5, "ratio_status": "verified", "gold_share": 0.0, "gold_share_status": "unverified",
+      "source": "silver and billon; the Aragonese florin from 1346 (gazetteer ARA)" },
+    { "id": "portugal", "name": "Portugal", "lat": [36.9, 42.2], "lon": [-10, -7.2],
+      "ratio": 11.5, "ratio_status": "verified", "gold_share": 0.0, "gold_share_status": "unverified",
+      "source": "silver and billon (gazetteer POR)" },
+    { "id": "india", "name": "India", "lat": [5, 36], "lon": [66, 92],
+      "ratio": 8, "ratio_status": "unverified", "gold_share": 0.3, "gold_share_status": "unverified",
+      "source": "14th-century ratio disputed; secondary summaries only, unreliable [unverified]" },
+    { "id": "china", "name": "China", "lat": [18, 45], "lon": [97, 125],
+      "ratio": 6, "ratio_status": "unverified", "gold_share": 0.1, "gold_share_status": "unverified",
+      "source": "Flynn and Giraldez 1995 (via a 2018 Open Economies Review summary): about 5.5-6 in the 1500s [S]; the 14th-century value is unverified" },
+    { "id": "byzantium_levant_egypt", "name": "Byzantium, the Levant, Egypt", "lat": [20, 43], "lon": [19, 44],
+      "ratio": 11, "ratio_status": "unverified", "gold_share": 0.4, "gold_share_status": "unverified",
+      "source": "Europe's value carried [unverified]" },
+    { "id": "iran_central_asia", "name": "Iran, Central Asia, the steppe", "lat": [25, 55], "lon": [44, 97],
+      "ratio": 10, "ratio_status": "unverified", "gold_share": 0.2, "gold_share_status": "unverified",
+      "source": "none found [unverified]" },
+    { "id": "latin_europe", "name": "Latin Europe", "lat": [34, 72], "lon": [-12, 30],
+      "ratio": 11.5, "ratio_status": "verified", "gold_share": 0.3, "gold_share_status": "unverified",
+      "source": "Munro, medieval European mint ratios: 1:10-12 in the 1300s (range 9.5-14 in the period); wealth research W§9; gold share [estimate]" }
+  ]
+}
