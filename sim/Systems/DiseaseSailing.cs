@@ -77,11 +77,13 @@ public sealed partial class Simulation
         {
             var links = Net().Links;
             double seaLoads = 0;
-            foreach (var f in ms.Flows)
+            // The flows on sea links that touch this port, in flow order (the same flows, in the same order, as a scan of
+            // every flow would meet: see SeaFlowIndex).
+            var (start, idx) = SeaFlowIndex(ms, links);
+            for (int k = start[from]; k < start[from + 1]; k++)
             {
-                if (f.Link < 0 || f.Link >= links.Length) continue;
+                var f = ms.Flows[idx[k]];
                 var l = links[f.Link];
-                if (l.Mode != LinkMode.Sea) continue;
                 int other = l.PortA == from ? l.PortB : l.PortB == from ? l.PortA : -1;
                 if (other < 0) continue;
                 Add(other, l.Days, f.Amount);
@@ -110,6 +112,64 @@ public sealed partial class Simulation
         var res = new List<Sailing>(weight.Count);
         foreach (var kv in weight) res.Add(new Sailing(kv.Key, days[kv.Key], kv.Value));
         return res;
+    }
+
+    /// <summary>Bumped by the markets each time they clear last month's flows to record this month's (Markets.cs, Step).</summary>
+    internal int FlowsVersion;
+
+    // The index of sea flows by port (derived, never saved): for port p, idx[start[p] .. start[p + 1]) are the indices in
+    // ms.Flows of the flows on a sea link with p at one end, in ascending order. Valid while the flows are the same
+    // records in the same list (FlowsVersion, the list and its length) over the same network.
+    int[] seaFlowStart = Array.Empty<int>(), seaFlowIdx = Array.Empty<int>();
+    int seaFlowVersion = -1, seaFlowCount = -1;
+    List<LinkFlow>? seaFlowList;
+    MarketLink[]? seaFlowLinks;
+
+    /// <summary>
+    /// Which of last month's flows went by sea from or to each port. A port's sailings used to scan every flow of the
+    /// month (Markets.cs) for the few at that port, once for each port each month: on the globe 12% of the run. The
+    /// index visits the same flows in the same order, so the sums are the same to the bit.
+    /// </summary>
+    (int[] Start, int[] Idx) SeaFlowIndex(MarketsState ms, MarketLink[] links)
+    {
+        var flows = ms.Flows;
+        if (seaFlowVersion == FlowsVersion && ReferenceEquals(seaFlowList, flows) && seaFlowCount == flows.Count
+            && ReferenceEquals(seaFlowLinks, links) && seaFlowStart.Length == Map.Count + 1)
+            return (seaFlowStart, seaFlowIdx);
+        int n = Map.Count;
+        var start = new int[n + 1];
+        int total = 0;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var at = pass == 0 ? null : (int[])start.Clone();
+            var idx = pass == 0 ? null : new int[total];
+            for (int i = 0; i < flows.Count; i++)
+            {
+                var f = flows[i];
+                if (f.Link < 0 || f.Link >= links.Length) continue;
+                var l = links[f.Link];
+                if (l.Mode != LinkMode.Sea) continue;
+                for (int end = 0; end < 2; end++)
+                {
+                    int p = end == 0 ? l.PortA : l.PortB;
+                    if (p < 0 || p >= n || (end == 1 && l.PortB == l.PortA)) continue;
+                    if (pass == 0) start[p + 1]++;
+                    else idx![at![p]++] = i;
+                }
+            }
+            if (pass == 0)
+            {
+                for (int p = 0; p < n; p++) start[p + 1] += start[p];
+                total = start[n];
+            }
+            else seaFlowIdx = idx!;
+        }
+        seaFlowStart = start;
+        seaFlowVersion = FlowsVersion;
+        seaFlowList = flows;
+        seaFlowCount = flows.Count;
+        seaFlowLinks = links;
+        return (seaFlowStart, seaFlowIdx);
     }
 
     /// <summary>Every coast within max_voyage_days of a port, by the shortest sea path: what ships were linked to before
