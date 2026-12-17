@@ -35,7 +35,7 @@ public sealed partial class Defines
 
     // --- The division of output ---
     /// <summary>The free rent's share of land output that the land bears when full (Clark; Campbell).</summary>
-    public double FreeRentShare = 0.16;
+    public double FreeRentShare = 0.2;
     /// <summary>Extra rent on land held in villeinage, as a share of the free rent (villein land paid about twice).</summary>
     public double ServilePremium = 1.0;
     /// <summary>Holders' dues on output that is not land (mills, tolls, courts).</summary>
@@ -107,7 +107,7 @@ public sealed partial class Defines
 
     // --- Living standards ---
     /// <summary>Gold a month per thousand people that buys the bare-bones basket at normal prices.</summary>
-    public double SubsistenceCost = 0.85;
+    public double SubsistenceCost = 1.15;
     /// <summary>Share of the basket that is food (priced at the local food price; the rest at the market's goods prices).</summary>
     public double BasketFood = 0.7;
     /// <summary>Expected standard drifts this share of the gap a year toward what people get.</summary>
@@ -118,13 +118,11 @@ public sealed partial class Defines
     public double LivingStandardSatisfaction = 0.25;
     public double LivingStandardCap = 0.15;
     public double WantSatisfaction = -0.1;
-    /// <summary>The standard (welfare ratio) at which births and deaths are as in 1337.</summary>
+    /// <summary>The standard (welfare ratio) at which births are as in 1337.</summary>
     public double WelfareReference = 1.4;
-    /// <summary>Yearly growth: births × ln(WR / reference) within ± births_cap; fewer deaths likewise; chronic want below WR 1.</summary>
-    public double WelfareBirths = 0.008;
-    public double WelfareBirthsCap = 0.008;
-    public double WelfareDeaths = 0.004;
-    public double WelfareDeathsCap = 0.005;
+    /// <summary>Yearly growth: births × ln(WR / reference) within ± births_cap (Klemp; Lee and Anderson); chronic want below WR 1.</summary>
+    public double WelfareBirths = 0.006;
+    public double WelfareBirthsCap = 0.005;
     public double WantDeaths = 0.01;
 
     // --- Migration ---

@@ -80,7 +80,7 @@ public sealed partial class Simulation
         return v;
     }
 
-    /// <summary>Yearly growth from living standards: births and deaths move with the welfare ratio; chronic want kills.</summary>
+    /// <summary>Yearly growth from living standards: births move with the welfare ratio; chronic want kills.</summary>
     double WagesGrowth(int p, PopGroup g, Breakdown? b)
     {
         if (!WagesOn) return 0;
@@ -89,9 +89,7 @@ public sealed partial class Simulation
         double v = 0;
         double l = Math.Log(wr / D.WelfareReference);
         double births = Math.Clamp(D.WelfareBirths * l, -D.WelfareBirthsCap, D.WelfareBirthsCap);
-        double deaths = Math.Clamp(D.WelfareDeaths * l, -D.WelfareDeathsCap, D.WelfareDeathsCap);
         if (Math.Abs(births) > 1e-6) { v += births; b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(births > 0 ? "more" : "fewer")} births", births); }
-        if (Math.Abs(deaths) > 1e-6) { v += deaths; b?.Add($"Living standard {Breakdown.Num(wr, 2)}: {(deaths > 0 ? "fewer" : "more")} deaths", deaths); }
         if (wr < 1 && D.WantDeaths != 0)
         {
             double want = -D.WantDeaths * (1 - wr);
