@@ -23,7 +23,7 @@ static class ProductionReport
         int start = sim.Date.Year;
         if (opts.TryGetValue("trace", out var tr)) { Trace(sim, tr, years); return 0; }
         var (names, of) = PopAccountReport.Regions(sim);
-        var first = new double[names.Length + 1, 2]; // ration × people, people over the first ten years (England last)
+        var first = new double[names.Length + 1, 4]; // ration × people, people over the first ten years, then the first year (England last)
         int eng = sim.State.Countries.FindIndex(c => c.Tag == "ENG");
         if (sim.ProductionCropsOn) ClassChecks(sim);
         for (int k = 1; k <= years; k++)
@@ -37,8 +37,14 @@ static class ProductionReport
                 {
                     if (sim.Map.Provinces[p].Sea) continue;
                     double pop = sim.TotalPop(p), r = sim.State.Provinces[p].Ration;
+                    bool y1 = sim.Date.Year == start || sim.Date.Year == start + 1 && sim.Date.Month == 1;
                     first[of[p], 0] += r * pop; first[of[p], 1] += pop;
-                    if (eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8) { first[names.Length, 0] += r * pop; first[names.Length, 1] += pop; }
+                    if (y1) { first[of[p], 2] += r * pop; first[of[p], 3] += pop; }
+                    if (eng >= 0 && sim.State.Provinces[p].Owner == eng && sim.Latitude(p) <= 55.8)
+                    {
+                        first[names.Length, 0] += r * pop; first[names.Length, 1] += pop;
+                        if (y1) { first[names.Length, 2] += r * pop; first[names.Length, 3] += pop; }
+                    }
                 }
             }
             if (k % every == 0 || k == years) { Console.WriteLine(); Report(sim); }
@@ -46,14 +52,14 @@ static class ProductionReport
         if (years > 0)
         {
             Console.WriteLine();
-            Console.WriteLine($"Wrong if (design §14 P1): rations eaten a head, mean of the months {start}–{Math.Min(start + years, start + 10) - 1} (England's 0.9–1.4; a region over a million people below 1.0 or above 1.8):");
+            Console.WriteLine($"Wrong if (design §14 P1): rations eaten a head in {start} (England's 0.9–1.4; a region over a million people below 1.0 or above 1.8), and the mean to {Math.Min(start + years, start + 10) - 1}:");
             for (int r = 0; r <= names.Length; r++)
             {
-                if (first[r, 1] <= 0) continue;
-                double m = first[r, 0] / first[r, 1], people = first[r, 1] / Math.Max(1, Math.Min(years, 10) * 12);
+                if (first[r, 1] <= 0 || first[r, 3] <= 0) continue;
+                double m = first[r, 2] / first[r, 3], ten = first[r, 0] / first[r, 1], people = first[r, 3] / 13;
                 bool england = r == names.Length;
                 bool wrong = england ? m < 0.9 || m > 1.4 : people > 1000 && (m < 1.0 || m > 1.8);
-                Console.WriteLine($"  {(england ? "England (ENG, south of 55.8°)" : names[r]),-28} {F(people, 0),8}k  {F(m, 2)}{(wrong ? "  WRONG" : "")}");
+                Console.WriteLine($"  {(england ? "England (ENG, south of 55.8°)" : names[r]),-28} {F(people, 0),8}k  {F(m, 2)}{(wrong ? "  WRONG" : "")}   (to {Math.Min(start + years, start + 10) - 1}: {F(ten, 2)})");
             }
         }
         return 0;
