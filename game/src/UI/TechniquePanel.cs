@@ -103,7 +103,7 @@ public partial class TechniquePanel : PanelContainer, IHudPanel
             var def = sim.Data.Practices[k];
             double realm = sim.RealmDepth(c, k);
             var (best, at) = sim.RealmBest(c, k);
-            var (front, fat) = sim.Frontier(k);
+            var (front, fat) = sim.PracticeFrontier(k);
             var rb = new Breakdown();
             double rate = at >= 0 ? sim.DepthChange(k, at, rb) : 0;
             bool banned = sim.IsBanned(c, k);
@@ -432,12 +432,12 @@ public partial class TechniquePanel : PanelContainer, IHudPanel
         body.AddChild(Ui.Header("Know-how"));
         IEnumerable<int> show = Main.I.Map.ModeId == TechniqueUi.ModeId
             ? new[] { Math.Clamp(MapPractice, 0, sim.Data.Practices.Count - 1) }
-            : Enumerable.Range(0, sim.Data.Practices.Count).OrderByDescending(k => sim.Depth(k, p) / Math.Max(0.1, sim.Frontier(k).Depth)).ThenBy(k => k).Take(3);
+            : Enumerable.Range(0, sim.Data.Practices.Count).OrderByDescending(k => sim.Depth(k, p) / Math.Max(0.1, sim.PracticeFrontier(k).Depth)).ThenBy(k => k).Take(3);
         foreach (int k in show)
         {
             var rb = new Breakdown();
             double rate = sim.DepthChange(k, p, rb);
-            var (front, _) = sim.Frontier(k);
+            var (front, _) = sim.PracticeFrontier(k);
             body.AddChild(Ui.Text($"{sim.Data.Practices[k].Name}: {Ui.F(sim.Depth(k, p), 2)} ({Ui.Signed(rate * 10, 2)} a decade; frontier {Ui.F(front, 2)})",
                 13, null, WhyTip(sim, k, p, rate, rb), 360));
         }
@@ -497,7 +497,7 @@ public partial class PracticePicker : PanelContainer
         int sel = Math.Clamp(TechniquePanel.MapPractice, 0, Math.Max(0, sim.Data.Practices.Count - 1));
         if (pick.Selected != sel) pick.Select(sel);
         if (sim.Data.Practices.Count == 0) return;
-        var (front, at) = sim.Frontier(sel);
+        var (front, at) = sim.PracticeFrontier(sel);
         int moving = sim.MastersOnTheRoad().Count(m => m.Practice == sel);
         legend.Text = $"Pale: little known. Dark: near the frontier ({Ui.F(front, 2)}{(at >= 0 ? ", " + sim.ProvinceName(at) : "")}).  Masters on the road: {moving}";
         legend.TooltipText = sim.Data.Practices[sel].Description;

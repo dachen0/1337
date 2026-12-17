@@ -27,16 +27,16 @@ public sealed partial class Simulation
     /// realm can spare. The AI recruits up to it and pays off men well above it; a new game starts every realm at it.
     /// One function, so that armies raised another way (lords' contingents, hired companies) can replace it.
     /// </summary>
-    public int ArmyTarget(int c)
+    public int ArmyTarget(int c, bool? atWar = null) // atWar: the target as if at war or at peace (Counsel.cs)
     {
         var country = State.Countries[c];
         double upkeep = RegimentUpkeepNow(c);
-        double budget = AiMilitaryBudget(country);
+        double budget = AiMilitaryBudget(country, atWar);
         int target = (int)(budget / upkeep);
         target = Math.Min(target, (int)(country.MaxManpower / D.RegimentSize * 1.2) + 1);
         target = Math.Min(target, (int)(RealmSupply(c) / D.RegimentSize));
         // A realm too poor to pay even one regiment keeps none (at war it stretches to three quarters of one).
-        return Math.Max(budget >= (AtWarAny(c) ? 0.75 : 1.0) * upkeep ? 1 : 0, target);
+        return Math.Max(budget >= ((atWar ?? AtWarAny(c)) ? 0.75 : 1.0) * upkeep ? 1 : 0, target);
     }
 
     /// <summary>

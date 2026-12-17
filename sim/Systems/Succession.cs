@@ -361,6 +361,10 @@ public sealed partial class Simulation
             if (would && (heirClaim - choice.Claims[i] < SR.ContestMargin || choice.Shares[i] >= SR.RivalBacking)) contested = true;
         }
         if (!contested) return;
+        // A contest still open from the last succession is overtaken by this one: its provisional ruler has died before
+        // the lords met. It closes now as it would have on its day (OnContestDecides), so a realm never has two open.
+        foreach (var old in Sx.Contests.Where(x => x.Realm == realm && x.Outcome == ContestOutcome.Open).ToList())
+            CloseContest(old, ContestOutcome.HeirAccepted, heir.Id);
         OpenContest(realm, ids, heir, dead);
     }
 

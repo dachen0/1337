@@ -383,7 +383,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>The highest depth reached anywhere (the frontier), and where.</summary>
-    public (double Depth, int Province) Frontier(int practice)
+    public (double Depth, int Province) PracticeFrontier(int practice)
     {
         var dep = KH.Practices[practice].Depth;
         double best = 0; int at = -1;

@@ -217,7 +217,7 @@ public sealed partial class Simulation
             int k = Data.Practices.IndexOf(id);
             if (k < 0) continue;
             string key = "depth_" + id;
-            Ledger.Set(key, Frontier(k).Depth);
+            Ledger.Set(key, PracticeFrontier(k).Depth);
             foreach (var country in State.Countries)
                 if (country.Alive) Ledger.Set(key, RealmDepth(country.Id, k), country.Id);
         }

@@ -19,16 +19,18 @@ public class ClimateChangeTests
 
     static void Days(Simulation sim, int n) { for (int i = 0; i < n; i++) sim.Tick(); }
 
-    GameData Load(string defines, byte[]? geography = null)
+    GameData Load(string defines, byte[]? geography = null, bool assembliesOff = false)
     {
         var m = new MemoryDataSource(w.Source);
         if (geography != null) m.Put(GeographyLoader.FilePath, geography);
         m.Put("common/defines/99_test_climate.json", System.Text.Encoding.UTF8.GetBytes(defines));
+        if (assembliesOff) m.Put("common/assemblies/99_test_off.json", System.Text.Encoding.UTF8.GetBytes(WorldFixture.AssembliesOff));
         return GameData.Load(m);
     }
 
     GameData? off, zonal;
-    GameData Off => off ??= Load("""{ "climate_enabled": false }""");
+    // Wages and assemblies (which came later) are off too, so this is the world the golden hashes were taken from.
+    GameData Off => off ??= Load("""{ "climate_enabled": false, "wages_enabled": false }""", assembliesOff: true);
 
     /// <summary>
     /// The test world with a geography in which every province has the zonal climate of its latitude (sea level, 700 mm
@@ -64,7 +66,7 @@ public class ClimateChangeTests
         // change them.
         // Retaken for succession wars (agent/succession: its state and the risings' aims move every hash).
         // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
-        var sim = Simulation.NewGame(Load("""{ "climate_enabled": false, "know_how_enabled": false }"""), 3);
+        var sim = Simulation.NewGame(Load("""{ "climate_enabled": false, "wages_enabled": false, "know_how_enabled": false }""", assembliesOff: true), 3);
         Assert.False(sim.ClimateOn);
         Assert.Null(sim.State.Climate);
         sim.State.Version = 7;

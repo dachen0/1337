@@ -90,7 +90,7 @@ sealed class TechniqueStats
         }
         for (int k = 0; k < d.Practices.Count; k++)
         {
-            var (fd, fat) = sim.Frontier(k);
+            var (fd, fat) = sim.PracticeFrontier(k);
             if (year - startYear < 1000) frontierByYear[k][year - startYear] = fd;
             int owner = fat >= 0 ? sim.State.Provinces[fat].Owner : -1;
             if (owner < 0) continue;
@@ -105,7 +105,7 @@ sealed class TechniqueStats
             var sb = new StringBuilder($"  {year}:");
             for (int k = 0; k < d.Practices.Count; k++)
             {
-                var (front, at) = sim.Frontier(k);
+                var (front, at) = sim.PracticeFrontier(k);
                 double s = 0, w = 0;
                 for (int i = 0; i < land.Length; i++) { s += pop[i] * sim.Depth(k, land[i]); w += pop[i]; }
                 // Realms whose best place is within 10% of the frontier, and realms that held the frontier in the last
@@ -122,7 +122,7 @@ sealed class TechniqueStats
             var diag = new StringBuilder("        ");
             for (int k = 0; k < d.Practices.Count; k++)
             {
-                var (front, at) = sim.Frontier(k);
+                var (front, at) = sim.PracticeFrontier(k);
                 double a = 0, w = 0, idle = 0;
                 for (int i = 0; i < land.Length; i++)
                 {

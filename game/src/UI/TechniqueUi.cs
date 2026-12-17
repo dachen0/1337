@@ -39,7 +39,7 @@ public static class TechniqueUi
             Id = ModeId, Label = "Know-how", Group = MapGroups.Economy, Order = 170,
             Tip = "Depth of a practice (choose which above): pale where it is little known, dark near the frontier.",
             RepaintKey = s => s.TechniqueVersion * 256L + TechniquePanel.MapPractice,
-            Prepare = x => frontier = Practice(x.Sim) is int k and >= 0 ? x.Sim.Frontier(k).Depth : 1,
+            Prepare = x => frontier = Practice(x.Sim) is int k and >= 0 ? x.Sim.PracticeFrontier(k).Depth : 1,
             Color = (x, p) => x.Sim.Data.Practices.Count == 0 ? new Color(0.62f, 0.60f, 0.55f) : TechniquePanel.MapColor(x.Sim, p, frontier),
             Legend = x =>
             {

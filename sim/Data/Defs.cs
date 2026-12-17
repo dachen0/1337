@@ -149,6 +149,10 @@ public sealed class PopClassDef : Def
     /// good so that the world's demand equals its supply at base prices). Food is the harvest's and is not listed.
     /// </summary>
     public Dictionary<string, double> Demand = new();
+    /// <summary>Wages (Wages.cs): the class pays rent and dues to the holder on what it makes (the commons).</summary>
+    public bool PaysRent;
+    /// <summary>Wages: part of the class works for hire, so a wage law caps its pay.</summary>
+    public bool WageEarner;
     [JsonIgnore] public int FallbackIndex = -1;
 }
 

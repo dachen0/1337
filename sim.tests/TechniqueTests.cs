@@ -59,7 +59,7 @@ public class TechniqueTests
             foreach (int p in land) { s += sim.TotalPop(p) * sim.Depth(k, p); n += sim.TotalPop(p); }
             // Supports can only lower the mean set by the start.
             Assert.InRange(s / n, 0.6, start.Mean + 0.01);
-            Assert.True(sim.Frontier(k).Depth > s / n + 0.25, $"{sim.Data.Practices[k].Id}: some places lead");
+            Assert.True(sim.PracticeFrontier(k).Depth > s / n + 0.25, $"{sim.Data.Practices[k].Id}: some places lead");
         }
     }
 
@@ -375,7 +375,7 @@ public class TechniqueTests
         int a = data.Advances.IndexOf("crystal_glass");
         Assert.Contains(Land(sim), p => sim.HasAdvance(a, p));
         Run(sim, 370);
-        Assert.True(sim.Frontier(k).Depth > 0);
+        Assert.True(sim.PracticeFrontier(k).Depth > 0);
 
         var bad = WorldFixture.MakeSource(w.Root, seed: 7);
         bad.Put("common/practices/50_bad.json", """{ "oops": { "name": "Oops", "leans_on": { "nothing": 1 }, "effects": [ { "key": "speed", "per_depth": 1 } ] } }""");

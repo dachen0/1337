@@ -41,6 +41,11 @@ public enum EventKind : ushort
     // Know-how (6xx)
     /// <summary>Masters of a practice arrive. A = destination province + 65536 x route (KnowRoute), B = practice index + 64 x origin province.</summary>
     MastersArrive = 600,
+    // Assemblies and consent (1360–1389; 1300–1329 church, 1330–1359 towns)
+    /// <summary>A summoned assembly opens its session. A = session id.</summary>
+    AssemblyOpens = 1360,
+    /// <summary>A sitting assembly answers the crown's ask. A = session id.</summary>
+    AssemblyDecides = 1361,
     // Succession: contests, depositions, wars for the throne (10xx)
     /// <summary>The lords decide a contested succession. A = contest id.</summary>
     ContestDecides = 1000,
@@ -51,6 +56,10 @@ public enum EventKind : ushort
     BusinessLapses = 1701,
     /// <summary>The officer to whom a kind of business is delegated decides an item. A = item id.</summary>
     BusinessDecides = 1702,
+
+    // 2800-2899 the court (commitments; Commitments.cs)
+    /// <summary>A peace offer's time is up: what its holders' conditions still wait for lapses, and a receiver still waiting answers. A = mission id.</summary>
+    MissionLapses = 2800,
 }
 
 /// <summary>
