@@ -539,16 +539,9 @@ public sealed partial class Ai
 
     void Recruit(Country c)
     {
-        bool atWar = s.AtWarAny(c.Id);
-        double upkeepPerRegiment = D.RegimentUpkeep * Math.Max(0.1, 1 + s.CountryMod(c.Id, ModKeys.ArmyMaintenance));
-        // How many men a crown keeps is the budget's call (Finance.cs): what is left after the ordinary charges and
-        // debts, more at war from the treasury and cheap credit; capped by manpower and by the food to feed them.
-        double budget = s.AiMilitaryBudget(c);
-        int target = (int)(budget / upkeepPerRegiment);
-        target = Math.Min(target, (int)(c.MaxManpower / D.RegimentSize * 1.2) + 1);
-        target = Math.Min(target, FedRegiments(c));
-        // A realm too poor to pay even one regiment keeps none (at war it stretches to three quarters of one).
-        target = Math.Max(budget >= (atWar ? 0.75 : 1.0) * upkeepPerRegiment ? 1 : 0, target);
+        // How many men a crown keeps is the budget's call (FinanceArrears.cs, ArmyTarget): what is left after the
+        // ordinary charges and debts, more at war from the treasury and cheap credit; capped by manpower and food.
+        int target = s.ArmyTarget(c.Id);
         int current = s.ArmiesOf(c.Id).Sum(a => a.Regiments);
 
         if (current < target)

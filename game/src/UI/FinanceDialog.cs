@@ -14,7 +14,71 @@ public static class FinanceDialog
     static Hud Hud => Main.I.Hud;
 
     [UiModule]
-    static void Register(UiRegistry r) => r.Panel(new PanelSpec { Id = "finance", Title = "Treasury", Dock = Dock.Modal, Order = 100, Open = _ => Open() });
+    static void Register(UiRegistry r)
+    {
+        r.Panel(new PanelSpec { Id = "finance", Title = "Treasury", Dock = Dock.Modal, Order = 100, Open = _ => Open() });
+        r.Alerts(new AlertSource { Id = "finance", Label = "Crown finance: arrears, credit, bankruptcy", Collect = Alerts });
+    }
+
+    /// <summary>Wages or pay in arrears; no willing lender left; a default, or debts close to the ceiling where payment stops.</summary>
+    static IEnumerable<Alert> Alerts(Simulation sim, int c)
+    {
+        var country = sim.C(c);
+        var f = country.Finance;
+        var jump = UiTarget.OpenPanel("finance");
+        if (sim.InArrears(c))
+        {
+            bool soldiers = sim.TroopsUnpaid(c);
+            yield return new Alert(soldiers
+                    ? $"Pay {Ui.F(f.MonthsUnpaid, 1)} months in arrears: {Ui.F(sim.ArrearsOwed(c), 0)} gold owed"
+                    : $"Wages and pensions in arrears: {Ui.F(sim.ArrearsOwed(c), 0)} gold owed",
+                soldiers && sim.UnpaidMonthsBeyondGrace(c) > 0 ? Severity.Urgent : Severity.Warning)
+            {
+                Key = soldiers ? "finance:pay" : "finance:arrears", Jump = jump, PauseByDefault = soldiers,
+                Tip = ArrearsSummary(sim, c) + "\n\nUnpaid men lose heart, desert and, abroad, plunder. Arrears are paid from the first surplus, or written off at a cost.",
+            };
+        }
+        double limit = sim.CreditLimit(c), used = sim.VoluntaryDebt(c);
+        if (used > sim.D.MinLoan && limit - used <= sim.D.MinLoan)
+        {
+            var lb = new Breakdown();
+            sim.CreditLimit(c, lb);
+            yield return new Alert($"Credit exhausted: {Ui.F(used, 0)} gold owed to willing lenders", Severity.Warning)
+            {
+                Key = "finance:credit", Jump = jump,
+                Tip = lb.Format("Credit limit", limit, 0, " gold") + "\n\nNext: forced loans from the propertied classes, then wages go unpaid.",
+            };
+        }
+        bool defaulted = f.LastDefaultDay >= 0 && sim.State.Day - f.LastDefaultDay <= 90;
+        double debt = sim.TotalDebt(c), ceiling = sim.DebtCeiling(c);
+        if (defaulted || (debt > sim.D.MinLoan && debt >= 0.9 * ceiling))
+            yield return new Alert(defaulted ? "The crown has defaulted on its debts" : $"Near bankruptcy: debts {Ui.F(debt, 0)} of the {Ui.F(ceiling, 0)} it can service",
+                Severity.Urgent)
+            {
+                Key = defaulted ? $"finance:default:{f.LastDefaultDay}" : "finance:ceiling", Jump = jump, PauseByDefault = !defaulted,
+                Tip = defaulted
+                    ? "The lenders were not paid. Credit is closed for years and dearer after; only forced loans remain."
+                    : $"Above {Ui.F(ceiling, 0)} gold ({Ui.F(sim.D.DebtCeilingYears, 0)} years of revenue and the forced loans) the crown cannot pay its interest and suspends payment: a default.",
+            };
+    }
+
+    /// <summary>For the top bar's army tooltip: armies, their upkeep line by line, its share of income.</summary>
+    public static string ArmyTooltip(Simulation sim, int c)
+    {
+        int n = sim.ArmiesOf(c).Count();
+        var b = new Breakdown();
+        double upkeep = sim.ArmyUpkeep(c, b);
+        return $"{n} {(n == 1 ? "army" : "armies")}, {Ui.Pct(sim.UpkeepShare(c))} of last month's income.\n\n" + b.Format("Upkeep a month", upkeep) +
+               "\n\nRecruit in a province you own (select it on the map).";
+    }
+
+    /// <summary>For the top bar's manpower tooltip: the most men the realm can raise, by class and modifier.</summary>
+    public static string ManpowerTooltip(Simulation sim, int c)
+    {
+        var b = new Breakdown();
+        double max = sim.CountryMaxManpower(c, b);
+        return "Men available to recruit and reinforce.\n\n" + b.Format("Most men the realm can raise", max, 0);
+    }
 
     /// <summary>Tooltip of the top bar's gold: the full budget, debts, credit and coinage.</summary>
     public static string BudgetTooltip(Simulation sim, int c)
@@ -25,16 +89,40 @@ public static class FinanceDialog
         var exp = new Breakdown();
         double expenses = sim.CountryExpenses(c, exp);
         var sb = new StringBuilder();
-        sb.Append($"Treasury: {Ui.F(country.Treasury, 0)} gold\n\n");
-        sb.Append(inc.Format("Monthly income", income)).Append("\n\n");
-        sb.Append(exp.Format("Monthly expenses", expenses)).Append("\n\n");
-        sb.Append($"Balance: {Ui.Signed(income - expenses, 2)} per month\n\n");
+        sb.Append($"Treasury: {Ui.F(country.Treasury, 0)} gold\n");
+        sb.Append(NetLine(sim, c)).Append("\n\n");
+        sb.Append(inc.Format("Monthly income (as of today)", income)).Append("\n\n");
+        sb.Append(exp.Format("Monthly expenses (as of today)", expenses)).Append("\n\n");
         sb.Append(DebtSummary(sim, c)).Append('\n');
-        var best = sim.BestOffer(c, voluntaryOnly: true);
-        sb.Append(best != null
-            ? $"Credit: the {best.Name} lend up to {Ui.F(best.Available, 0)} at {Ui.F(best.Rate * 100, 1)}%\n"
-            : "Credit: no willing lender; only forced loans\n");
+        if (sim.InArrears(c)) sb.Append(ArrearsSummary(sim, c)).Append('\n');
+        sb.Append(CreditLine(sim, c)).Append('\n');
         sb.Append(CoinSummary(sim, c)).Append("\n\nClick for the treasury: loans, coinage, household.");
+        return sb.ToString();
+    }
+
+    /// <summary>The balance of the last full month (income less expenses as charged on the 1st): the top bar's figure.</summary>
+    static string NetLine(Simulation sim, int c)
+    {
+        var country = sim.C(c);
+        return $"Last month: income {Ui.F(country.LastIncome, 1)}, expenses {Ui.F(country.LastExpenses, 1)}, balance {Ui.Signed(sim.LastNet(c), 1)}";
+    }
+
+    /// <summary>The cheapest willing lender, or why none will lend.</summary>
+    static string CreditLine(Simulation sim, int c)
+    {
+        var b = new Breakdown();
+        double rate = sim.LoanRateOffered(c, b);
+        if (!double.IsNaN(rate)) return $"Credit: {b.Lines[0].Label} at {Ui.F(rate * 100, 1)}% a year";
+        var refusal = sim.CreditOffers(c).Where(o => o.Lender != LenderKind.Forced).Select(o => o.Refusal).FirstOrDefault(r => r != null);
+        return $"Credit: no willing lender{(refusal != null ? $" ({refusal})" : "")}; only forced loans";
+    }
+
+    static string ArrearsSummary(Simulation sim, int c)
+    {
+        var f = sim.C(c).Finance;
+        var sb = new StringBuilder($"Arrears: {Ui.F(sim.ArrearsOwed(c), 0)} gold");
+        if (f.HouseholdArrears > 0) sb.Append($"\n  household, pensions and garrisons: {Ui.F(f.HouseholdArrears, 0)}");
+        if (f.PayArrears > 0) sb.Append($"\n  soldiers' pay: {Ui.F(f.PayArrears, 0)} ({Ui.F(f.MonthsUnpaid, 1)} months)");
         return sb.ToString();
     }
 
@@ -43,7 +131,7 @@ public static class FinanceDialog
         var f = sim.C(c).Finance;
         if (f.Loans.Count == 0) return "Debts: none";
         double debt = sim.TotalDebt(c);
-        var sb = new StringBuilder($"Debts: {Ui.F(debt, 0)} gold ({Ui.F(debt / Math.Max(1, 12 * sim.C(c).LastIncome), 2)} years of revenue), interest {Ui.F(sim.MonthlyInterest(c), 2)} a month");
+        var sb = new StringBuilder($"Debts: {Ui.F(debt, 0)} gold ({Ui.F(debt / Math.Max(1, 12 * sim.CreditRevenue(c)), 2)} years of revenue), interest {Ui.F(sim.MonthlyInterest(c), 2)} a month");
         foreach (var l in f.Loans)
             sb.Append($"\n  {sim.LenderName(l)}: {Ui.F(l.Principal, 0)} at {Ui.F(l.Rate * 100, 1)}%, due {new Date(l.Due).ToShort()}{(l.Arrears > 0 ? $" (in arrears ×{l.Arrears})" : "")}");
         return sb.ToString();
@@ -97,12 +185,25 @@ public static class FinanceDialog
         double income = sim.CountryIncome(c, inc);
         var exp = new Breakdown();
         double expenses = sim.CountryExpenses(c, exp);
+        double net = sim.LastNet(c);
         body.AddChild(Ui.Row(8, Ui.Header($"Treasury of {country.Name}"), Ui.Spacer(),
-            Ui.Text($"{Ui.F(country.Treasury, 0)} gold  ({Ui.Signed(income - expenses, 2)} a month)", 15,
-                income >= expenses ? Ui.Good : Ui.Bad, BudgetTooltip(sim, c))));
+            Ui.Text($"{Ui.F(country.Treasury, 0)} gold  ({Ui.Signed(net, 2)} last month)", 15,
+                net >= 0 ? Ui.Good : Ui.Bad, BudgetTooltip(sim, c))));
+
+        // ---- how long the money lasts
+        var mb = new Breakdown();
+        double months = sim.MonthsOfTreasury(c, mb);
+        var ub = new Breakdown();
+        double share = sim.UpkeepShare(c, ub);
+        body.AddChild(Ui.Row(16,
+            Ui.Text(double.IsPositiveInfinity(months) ? "The treasury is not running down" : $"The treasury lasts {Ui.F(months, 1)} months at last month's balance", 13,
+                months < 6 ? Ui.Bad : null, mb.Format("Treasury", country.Treasury, 0, " gold")),
+            Ui.Spacer(),
+            Ui.Text($"Army upkeep: {(double.IsFinite(share) ? Ui.Pct(share) : "all")} of income", 13, share > 0.5 ? Ui.Bad : null,
+                ub.Format("Army upkeep", sim.ArmyUpkeep(c)))));
 
         // ---- budget
-        body.AddChild(Section("Monthly budget"));
+        body.AddChild(Section("Monthly budget (as of today)"));
         var cols = Ui.Row(30);
         var left = Ui.Column(2);
         var right = Ui.Column(2);
@@ -120,7 +221,7 @@ public static class FinanceDialog
         Cost(right, "Fees, annuities and gifts", b => sim.PatronageCost(c, b));
         Cost(right, "Administration", b => sim.AdministrationCost(c, b));
         Cost(right, "Garrisons", b => sim.GarrisonCost(c, b));
-        right.AddChild(Line("Army", sim.ArmyUpkeep(c), "Upkeep of the regiments under arms."));
+        Cost(right, "Army", b => sim.ArmyUpkeep(c, b));
         var ib = new Breakdown();
         double interest = sim.MonthlyInterest(c, ib);
         right.AddChild(Line("Interest", interest, ib.Lines.Count > 0 ? ib.Format("Interest", interest) : "No debts."));
@@ -130,7 +231,19 @@ public static class FinanceDialog
         // ---- debts
         double debt = sim.TotalDebt(c);
         body.AddChild(Section(f.Loans.Count == 0 ? "Debts: none" :
-            $"Debts: {Ui.F(debt, 0)} gold, {Ui.F(debt / Math.Max(1, 12 * country.LastIncome), 2)} years of revenue"));
+            $"Debts: {Ui.F(debt, 0)} gold, {Ui.F(debt / Math.Max(1, 12 * sim.CreditRevenue(c)), 2)} years of revenue, {Ui.F(interest, 2)} a month in interest"));
+        // By lender: what is owed each and what it costs a month.
+        if (f.Loans.Count > 1)
+            foreach (var g in f.Loans.GroupBy(l => sim.LenderName(l)).OrderByDescending(g => g.Sum(l => l.Principal)))
+                body.AddChild(Ui.Text($"{g.Key}: {Ui.F(g.Sum(l => l.Principal), 0)} gold, {Ui.F(g.Sum(l => l.Principal * l.Rate / 12), 2)} a month", 12, Ui.Dim));
+        var lb = new Breakdown();
+        double limit = sim.CreditLimit(c, lb);
+        double voluntary = sim.VoluntaryDebt(c);
+        body.AddChild(Ui.Text($"Credit limit with willing lenders: {Ui.F(limit, 0)} gold, of which {Ui.F(voluntary, 0)} used. " +
+                              $"Forced loans: {Ui.F(sim.DebtOf(c, LenderKind.Forced), 0)} of {Ui.F(f.ForcedCapacity, 0)}.", 13,
+            voluntary >= limit ? Ui.Bad : null,
+            lb.Format("Credit limit", limit, 0, " gold") +
+            $"\n\nAbove {Ui.F(sim.DebtCeiling(c), 0)} gold in all ({Ui.F(sim.D.DebtCeilingYears, 0)} years of revenue and the forced loans) the crown cannot pay its interest and suspends payment."));
         foreach (var l in f.Loans)
         {
             var loan = l;
@@ -143,6 +256,29 @@ public static class FinanceDialog
                 Ui.Btn(pay >= loan.Principal ? "Repay" : $"Repay {Ui.F(pay, 0)}", () => Do(body, c, new RepayLoanCmd(c, loan.Id, pay)),
                     "Repay now from the treasury. A record of repaid loans lowers future rates.", pay < 1));
             body.AddChild(row);
+        }
+
+        // ---- arrears
+        if (sim.ArrearsOwed(c) > 0)
+        {
+            body.AddChild(Section($"Arrears: {Ui.F(sim.ArrearsOwed(c), 0)} gold unpaid"));
+            string arrearsTip = "When no one will lend, wages go unpaid: the household, pensions and garrisons first (up to " +
+                                $"{Ui.F(sim.D.HouseholdArrearsMonths, 0)} months of their bill), then the army's pay. Arrears are paid from the first surplus.\n" +
+                                $"Unpaid men lose heart and desert ({Ui.F(sim.D.UnpaidDesertion * 100, 0)}% a month more for each month owed beyond " +
+                                $"{Ui.F(sim.D.UnpaidGraceMonths, 0)}); abroad they plunder where they stand. Unpaid pensions anger the nobles, clergy and lords.";
+            if (f.HouseholdArrears > 0)
+                body.AddChild(Ui.Text($"Household, pensions and garrisons: {Ui.F(f.HouseholdArrears, 0)} gold", 13, Ui.Bad, arrearsTip));
+            if (f.PayArrears > 0)
+                body.AddChild(Ui.Text($"Soldiers' pay: {Ui.F(f.PayArrears, 0)} gold, {Ui.F(f.MonthsUnpaid, 1)} months behind" +
+                                      (sim.UnpaidMonthsBeyondGrace(c) > 0 ? $"; morale {Ui.Signed(sim.D.UnpaidMorale * sim.UnpaidMonthsBeyondGrace(c) * 100, 0)}%" : ""), 13, Ui.Bad, arrearsTip));
+            string? noWriteOff = sim.CannotWriteOffArrears(c);
+            double go = f.PayArrears > 0 ? Math.Min(sim.D.WriteOffMenMax, sim.D.WriteOffMenPerMonth * f.MonthsUnpaid) : 0;
+            string writeOffTip = $"Pay none of it. Those owed wages and pensions resent it as they would a resumption of grants" +
+                                 (go > 0 ? $"; {Ui.Pct(go)} of the unpaid men go home and the rest are sullen (morale halved)" : "") +
+                                 "; lenders remember it, a little like a default.";
+            body.AddChild(Ui.Row(8, Ui.Spacer(),
+                Ui.Btn("Write off the arrears", () => Confirm(body, c, "Write off the arrears?", writeOffTip, new WriteOffArrearsCmd(c)),
+                    noWriteOff ?? writeOffTip, noWriteOff != null)));
         }
 
         // ---- lenders
@@ -171,7 +307,7 @@ public static class FinanceDialog
             body.AddChild(Ui.Row(8, name, rate, what, Ui.Spacer(),
                 Ui.Btn("Borrow", () => Do(body, c, new BorrowCmd(c, offer.Lender, offer.Home, Math.Min(amount.Value, Math.Floor(offer.Available)))),
                     offer.Lender == LenderKind.Forced
-                        ? $"Force a loan from the realm's subjects. While it is unpaid, satisfaction across the realm falls (up to {Ui.Pct(-sim.D.ForcedSatisfaction)} for forced loans of a year's establishment)."
+                        ? $"Force a loan from the realm's propertied classes. While it is unpaid they resent it ({ClassEffects(sim, sim.D.ForcedLoanSatisfaction, 1)} satisfaction when all they can lend is taken), and the lords' loyalty falls (up to {Ui.F(sim.D.ForcedLoanLoyalty, 0)})."
                         : "Borrow the amount above (or as much as the lender offers).",
                     offer.Refusal != null || offer.Available < sim.D.MinLoan)));
         }

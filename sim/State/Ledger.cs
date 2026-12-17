@@ -266,7 +266,13 @@ public static class LedgerInfo
         Add("output", "Output", LedgerUnit.GoldPerMonth, "Economy", "Value of everything the realm's provinces produce, a month.");
         Add("income", "Crown income", LedgerUnit.GoldPerMonth, "Crown", "The crown's monthly income in December.");
         Add("expenses", "Crown expenses", LedgerUnit.GoldPerMonth, "Crown", "The crown's monthly expenses in December.");
-        Add("treasury", "Treasury", LedgerUnit.Gold, "Crown", "Gold in the treasury at the year's end (negative: debt).");
+        Add("treasury", "Treasury", LedgerUnit.Gold, "Crown", "Gold in the treasury at the year's end (it never falls below zero: an empty treasury borrows).");
+        Add("debt", "Debt", LedgerUnit.Gold, "Crown", "Loans owed at the year's end (towns, banks and forced loans).");
+        Add("interest", "Interest paid", LedgerUnit.Gold, "Crown", "Interest charged on the crown's loans during the year.", true);
+        Add("borrowed", "Borrowed", LedgerUnit.Gold, "Crown", "New loans taken during the year, forced ones included.", true);
+        Add("forced_loans", "Forced loans", LedgerUnit.Gold, "Crown", "Loans forced from the realm's propertied classes during the year.", true);
+        Add("arrears", "Arrears", LedgerUnit.Gold, "Crown", "Wages, pensions and soldiers' pay owed at the year's end.");
+        Add("defaults", "Defaults", LedgerUnit.Count, "Crown", "Defaults on the crown's debts during the year (repudiations, suspensions, loans unpaid).", true);
         Add("army", "Men under arms", LedgerUnit.Men, "War", "Men in the realm's armies at the year's end.");
         Add("manpower", "Manpower", LedgerUnit.Men, "War", "Men available to raise at the year's end.");
         Add("wars", "Wars", LedgerUnit.Count, "War", "Wars being fought at the year's end (the world: wars in all).");

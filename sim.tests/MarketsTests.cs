@@ -38,9 +38,9 @@ public class MarketsTests
         Assert.Null(sim.State.Markets);
         // The state carries its format version: pin it, so that a later format bump alone does not change the hashes.
         sim.State.Version = 5;
-        Assert.Equal("A6AE1FC27A68E20F", SaveGame.StateHash(sim.State));
+        Assert.Equal("58D8BE64CD490D7B", SaveGame.StateHash(sim.State));
         Days(sim, 400);
-        Assert.Equal("71A9972359BB7341", SaveGame.StateHash(sim.State));
+        Assert.Equal("31ACCD28D6E64F4A", SaveGame.StateHash(sim.State));
         Assert.Null(sim.State.Markets);
         Assert.All(sim.State.Countries, c => Assert.Null(c.Trade));
         Assert.DoesNotContain("\"Markets\"", SaveGame.Serialize(sim));
@@ -69,7 +69,8 @@ public class MarketsTests
             outOff += off.ProvinceOutput(p);
         }
         Assert.InRange(outOn / outOff, 0.98, 1.02);
-        double incOn = on.State.Countries.Where(c => c.Alive).Sum(c => on.CountryIncome(c.Id));
+        // Customs and tolls are the markets' own lines (the warm-up's tolls are credited on day one, FinanceArrears.cs).
+        double incOn = on.State.Countries.Where(c => c.Alive).Sum(c => on.CountryIncome(c.Id) - on.CustomsIncome(c.Id) - on.TollIncome(c.Id));
         double incOff = off.State.Countries.Where(c => c.Alive).Sum(c => off.CountryIncome(c.Id));
         Assert.InRange(incOn / incOff, 0.98, 1.02);
         // Prices open near the base price in the towns, and every market's food is the harvest's.
