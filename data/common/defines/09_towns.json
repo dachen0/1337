@@ -1,0 +1,49 @@
+// Towns, stage 1: the town record (sim/Systems/Urban.cs, UrbanProvision.cs; docs/design/towns_record.md; research in
+// docs/research/towns_provisioning.md). One record per province of the town within it: its people by class, its built
+// area and so its density, what feeds it and what pays for it; the readers (disease, markets, wages, know-how, the
+// statistics) read their town from it when it is on. Off: nothing saved, every reader exactly as before.
+{
+  "towns_enabled": false,
+
+  // Who lives in the town. The trading classes live there by their trade (the share of each class); at a seat (a
+  // living realm's capital or a living lord's seat) the court's and the lords' households do (the share of each
+  // class there); the classes that follow the people (the church) have the lay people's town share; and the migrant
+  // class (servants, porters, the poor) has a share of its own that moves each year (below). Definitions, not
+  // measurements: the trading classes are the ones disease and markets already call the town; that every noble of a
+  // seat's province lives at the seat is a guess (the gentry of its manors are counted in town with the court).
+  "town_classes": { "burghers": 1.0 },
+  "town_seat_classes": { "nobles": 1.0 },
+  "town_follow_classes": [ "clergy" ],
+  "town_migrant_class": "peasants",
+
+  // Servants and the poor: as many as the wages paid by the households residing there (the crown's court and the
+  // lords' households, at wealth's household_wages_share, 18% from Alice de Bryene's accounts) keep at the seat's
+  // price of a living, less the town's own trading people without work (they take that work first), and fewer as the
+  // province went hungry over the year (the poor leave first). The share moves this part of the way a year [guess: no rate was found; Bairoch's towns
+  // over 2,000 grew 0.6% a year by migration, Jedwab et al. 2021]. At most this share of the migrant class lives in
+  // the town [guess].
+  "town_migration_rate": 0.2,
+  "town_migrant_max_share": 0.5,
+
+  // A town is a place of at least 2,000 people (Bairoch's small towns of 2,000-6,000, via Jedwab et al. 2021 [read];
+  // docs/design/towns.md's 2,000).
+  "town_min_k": 2.0,
+
+  // Built area: settled hectares = a × people^b over 173 European towns c. 1300 (Cesaretti et al. 2016 [read]: a =
+  // e^-2.125, b = 0.714). The start's towns stand at it; a town grows its area this share of the way a year toward
+  // it when its people outgrow it [guess], and never loses area (houses stand empty after a plague).
+  "town_area_prefactor_ha": 0.119,
+  "town_area_exponent": 0.714,
+  "town_building_rate": 0.1,
+
+  // The state's grain flows (history/towns.json, from the gazetteers' grain_tribute_shi and tribute_route): a shi is
+  // about 75 kg (docs/research/bureaucratic_empires.md [U m]) and a ration 153 kg of milled rice (production.md
+  // [calc]): 0.49 rations a shi [calc]. A work on the route below this condition carries nothing [guess: the
+  // gazetteer's "good" is 0.8 and "neglected" 0.5; "broken" is 0].
+  "town_shi_rations": 0.49,
+  "town_work_cut_condition": 0.2,
+
+  // For comparison only: above zero, disease reads this town density (people a km²) instead of the record's derived
+  // one (10,000 is disease's own fitted town_density_per_km2).
+  "town_density_fixed_km2": 0
+}

@@ -266,7 +266,9 @@ public sealed partial class Simulation
         // Towns near: the burgher share here and next door against the world's.
         double pop = TotalPop(p), town = 0;
         int burghers = Data.PopClasses.IndexOf(D.MarketTownClass);
-        foreach (var g in ps.Pops) if (g.Class == burghers) town += g.Size;
+        bool urban = UrbanOn; // towns (Urban.cs): the town record's people against the world's urban share
+        if (urban) town = UrbanPeople(p);
+        else foreach (var g in ps.Pops) if (g.Class == burghers) town += g.Size;
         int rivals = 0;
         foreach (int q in Map.Provinces[p].Neighbors)
         {
@@ -274,14 +276,15 @@ public sealed partial class Simulation
             var qs = State.Provinces[q];
             double qp = TotalPop(q);
             pop += qp;
-            foreach (var g in qs.Pops) if (g.Class == burghers) town += g.Size;
+            if (urban) town += UrbanPeople(q);
+            else foreach (var g in qs.Pops) if (g.Class == burghers) town += g.Size;
             if (qs.Owner != ps.Owner || qs.Holder != ps.Holder) rivals++;
         }
         double share = pop > 0 ? town / pop : 0;
-        double t = D.SerfExitTowns * (share / Math.Max(1e-6, D.WorldTownShare) - 1);
+        double t = D.SerfExitTowns * (share / Math.Max(1e-6, urban ? UrbanWorldShare : D.WorldTownShare) - 1);
         t = Math.Clamp(t, -0.5, 1.5);
         v += t;
-        if (Math.Abs(t) > 0.005) b?.Add($"Towns near ({Breakdown.Num(share * 100, 0)}% burghers)", t);
+        if (Math.Abs(t) > 0.005) b?.Add($"Towns near ({Breakdown.Num(share * 100, 0)}% {(urban ? "townspeople" : "burghers")})", t);
         double g0 = Grip(p);
         double gr = D.SerfExitGrip * (0.5 - g0);
         v += gr;

@@ -229,6 +229,7 @@ Gaps:
   diplomacy: war west:comtois_revolt: a side is lordships or countries off the map; left out
   diplomacy: 12 wars, 55 homages, 7 tributes, 15 alliances, 19 truces, 19 claims; ties with no form in the game yet: 15 dispute, 5 dynastic, 2 embargo, 6 endemic_raiding, 1 homage_dispute, 2 peace, 2 trade, 10 treaty
   regions: 659 gazetteer regions hold 4539 of 4684 passable land provinces (history/regions.json)
+  towns: 0 grain flows (0 shi a year) through 0 works; 659 regions with an urban share (history/towns.json)
 
 Duplicates dropped:
   Philadelphia (src/south, BYZ) duplicates Philadelphia (src/east, BYZ); kept src/east's

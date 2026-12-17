@@ -159,6 +159,7 @@ public sealed partial class Simulation
         else sim.SizeStartArmies(); // armies by source off: the crown's regiments as the budget carries them
         foreach (var c in st.Countries) sim.UpdateCountryStats(c);
         if (sim.RealmTiesOn) sim.StartTies(); // ties between rulers (TiesStart.cs): homage and tribute become ties
+        sim.InitUrban(); // towns stage 1 (Urban.cs): the town record, after the seats, the court's costs and the jobs exist; nothing unless towns_enabled
         sim.InitStructures(); // pressures and institutions (Pressures.cs, Institutions.cs), from the start's budgets and lords
         sim.AssessThreats();
         sim.StartChronicle();
@@ -281,6 +282,7 @@ public sealed partial class Simulation
     {
         Run("markets", MonthlyMarkets); // before the harvest: food arriving this month is eaten this month
         Run("money", MonthlyMoney); // right after the markets: settles their trade, moves coin and price levels
+        if (UrbanOn) Run("towns", MonthlyUrban); // towns (Urban.cs): the year's record (January) and the states' grain flows, before the harvest eats them
         Run("climate", MonthlyClimate); // the year's climate (Climate.cs), before the harvest rolls its weather
         Run("harvest", MonthlyHarvest);
         Run("wages", MonthlyWages); // wages (Wages.cs): land factor, rents and serfdom (January), migration
