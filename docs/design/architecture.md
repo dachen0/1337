@@ -1016,6 +1016,7 @@ That is stage 1 above. I stopped before it for three reasons.
 - `tools/Deps`: `analyse`, `record`, `lock`, `check`, `why`, `bench`, `lazy`, `hubs`, `callscc`, `core`, `sizes`,
   `keys`. Built with `dotnet build tools/Deps -c Release`.
 - `docs/design/architecture_graph/access.json`: the lock, recorded on the merge with `main` at 4b8bd46.
+- The tables of part A.
 
 ### D.1 The check on its first merge
 
@@ -1038,14 +1039,17 @@ Traced with `deps why`:
 - **So is the realm write:** `… > ProspectMoneyAndWorth > RealmOf` creates a country's `CountryRealm` record on first
   ask (`Realm.cs:93`–`96`).
 
-Neither is a decision of the shadow. But if, on some day, the shadow is the first to ask for an id or a zone the arrays
-do not yet hold, the saved state with the shadow on differs from the state with it off. Then the shadow is not inert,
-in a way a test of one run would not show.
+Neither is a decision of the shadow. Each lengthens a saved list, or creates a record, that the game's own steps would
+lengthen or create anyway.
 
-That agent's own report gives the hashes on and off; I have not checked them. It is a candidate to read, found by the
-check on its first use. That is the kind of finding stage 0 exists to surface, and it was then recorded into the lock as
-`main`'s present access.
-- The tables of part A.
+That agent's runs end on the same hash with the shadow on and off (`war_motives.md`, "The shadow changes nothing"): the
+generated world over 100 years, Earth over 60, the globe over 5 and 20. That fits the order. The shadow runs last in the
+day, after the game's own steps have already asked for the same ids. So the writes are a hazard of position, not a fault
+seen. Moved earlier in the day, the same shadow could grow an array a step before the game does, and a save taken
+between the two would differ.
+
+This is the kind of thing stage 0 exists to surface: a module that is meant to only read, shown writing, with the path.
+It was then recorded into the lock as `main`'s present access.
 
 ---
 
