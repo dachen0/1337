@@ -1124,6 +1124,7 @@ public sealed partial class Simulation
         if (k.Stance == ContingentStance.GoingHome) return $"The {a.Name} are marching home";
         if (kind == ObjectiveKind.None) return null;
         if (p < 0 || p >= Map.Count || Map.Provinces[p].Sea) return "No such province";
+        if (KnownRefusalAt(c, p, KnownPurpose.March, KnownNearOurArmies) is { } unknown) return unknown; // known world (KW1): the way there
         var ps = State.Provinces[p];
         return kind switch
         {

@@ -78,7 +78,7 @@ public sealed partial class Simulation
         return null;
     }
 
-    CommandResult DoSetEmbargo(SetEmbargoCmd e) => SetEmbargo(e.Country, e.Target, GoodsMask(e.Good), e.On, e.Reason ?? "", CannotSetEmbargo(e.Country, e.Target, e.Good));
+    CommandResult DoSetEmbargo(SetEmbargoCmd e) => SetEmbargo(e.Country, e.Target, GoodsMask(e.Good), e.On, e.Reason ?? "", CannotSetEmbargo(e.Country, e.Target, e.Good) ?? (e.On ? KnownRefusal(e.Country, e.Target, KnownPurpose.Embargo) : null));
 
     CommandResult SetEmbargo(int c, int target, int mask, bool on, string reason, string? why = null)
     {
@@ -410,6 +410,7 @@ public sealed partial class Simulation
         {
             double to = table.Pair[c * nc + target];
             if (target == c || to <= 0 || !State.Countries[target].Alive || AtWar(c, target)) continue;
+            if (KnownRefusal(c, target, KnownPurpose.Embargo) != null) continue; // known world (KW1): who their merchants are
             if (to / s.TotalExports >= D.AiEmbargoMaxShare) continue;
             bool sellsToEnemy = false;
             foreach (int e in enemies) if (table.Pair[target * nc + e] > 0) { sellsToEnemy = true; break; }

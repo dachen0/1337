@@ -98,19 +98,26 @@ public sealed partial class Simulation
         int o = row == wDiv ? p * DL : 0;
         double sum = 0;
         for (int b = 0; b < NB; b++) { have += w.Grain[p * NS + b]; sum += wt[b] = Math.Max(0, BandIncome(p, b, row, o).Take); }
-        double q = Math.Min(want, have);
+        // The bands' grain is the province's food kept a second time, and the two can differ in the last bit: grain that
+        // leaves the province is no more than its food, so neither goes below zero.
+        double q = Math.Min(want, dest != p ? Math.Min(have, Math.Max(0, State.Provinces[p].Food)) : have);
         if (q <= 0) return 0;
-        // Each band by its share of the take, as far as its grain goes; the rest from the others in proportion to their grain.
-        double taken = 0;
-        if (sum > 0)
-            for (int b = 0; b < NB; b++) { double x = Math.Min(q * wt[b] / sum, w.Grain[p * NS + b]); w.Grain[p * NS + b] -= x; taken += x; }
-        double left = q - taken, rest = 0;
-        for (int b = 0; b < NB; b++) rest += w.Grain[p * NS + b];
-        if (left > 0 && rest > 0) for (int b = 0; b < NB; b++) w.Grain[p * NS + b] -= left * w.Grain[p * NS + b] / rest;
+        if (q >= have)
+            for (int b = 0; b < NB; b++) w.Grain[p * NS + b] = 0; // all of it: nothing left over by rounding
+        else
+        {
+            // Each band by its share of the take, as far as its grain goes; the rest from the others in proportion to their grain.
+            double taken = 0;
+            if (sum > 0)
+                for (int b = 0; b < NB; b++) { double x = Math.Min(q * wt[b] / sum, w.Grain[p * NS + b]); w.Grain[p * NS + b] -= x; taken += x; }
+            double left = q - taken, rest = 0;
+            for (int b = 0; b < NB; b++) rest += w.Grain[p * NS + b];
+            if (left > 0 && rest > 0) for (int b = 0; b < NB; b++) w.Grain[p * NS + b] = Math.Max(0, w.Grain[p * NS + b] - left * w.Grain[p * NS + b] / rest);
+        }
         w.Grain[dest * NS + slot] += q;
         if (dest != p)
         {
-            State.Provinces[p].Food -= q; w.FoodRef[p] -= q;
+            State.Provinces[p].Food -= q; w.FoodRef[p] = Math.Max(0, w.FoodRef[p] - q);
             State.Provinces[dest].Food += q; w.FoodRef[dest] += q;
         }
         Count(p, WealthCounter.DuesKind, q * gv);
@@ -137,12 +144,13 @@ public sealed partial class Simulation
         else { dest = p; slot = WealthState.HolderBarn; } // a creditor gone: the place's holder
         if (dest < 0 || dest >= Map.Count || Map.Provinces[dest].Sea) return 0;
         double q = Math.Min(rations, Math.Max(0, w.Grain[p * NS + band]));
+        if (dest != p) q = Math.Min(q, Math.Max(0, State.Provinces[p].Food)); // no more than the province's food (as Deliver)
         if (q <= 0) return 0;
         w.Grain[p * NS + band] -= q;
         w.Grain[dest * NS + slot] += q;
         if (dest != p)
         {
-            State.Provinces[p].Food -= q; w.FoodRef[p] -= q;
+            State.Provinces[p].Food -= q; w.FoodRef[p] = Math.Max(0, w.FoodRef[p] - q);
             State.Provinces[dest].Food += q; w.FoodRef[dest] += q;
         }
         Count(p, WealthCounter.LoansRepaid, q * GrainValue(p));
