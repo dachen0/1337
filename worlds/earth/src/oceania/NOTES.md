@@ -580,39 +580,40 @@ Mokil, Pingelap, Rimatara, Temoe, the Laughlan islands, the Ninigo atolls, the H
 West Futuna, Ulithi, Ifalik, Eauripik, Lamotrek, Satawal, Faraulep, Ngulu, Namoluk, Losap and Nama, Murilo (the Halls),
 Pukapuka (Tuamotu). Many more atolls are in it only as a few vertices (52 places lie off its 0.1° raster).
 
-On the globe map of `main` as merged into this branch, 141 of my inhabited places fall on no passable land
-province within 8 pixels (the assembler's search), and these regions win no province, so their people are not placed:
+On the globe map of `main` as merged into this branch (`earthgen history --world globe`, see below), oceania's places fall
+in 435 provinces and 2119k of the 2,398k people are placed. 141 of my inhabited places lie on no
+passable land province within 8 pixels (my own check, which follows the assembler's search), and the assembler reports
+these regions without a province, so their people are not placed:
 
 | Region | People (thousand) | Why |
 |---|---:|---|
-| `oc_fj_lau` The Lau islands and the Moala group | 12.41 | its places share a province with a neighbouring region that outweighs them (map grain) |
+| `oc_ng_wahgi` The Wahgi, the Hagen basin and the Jimi | 60 | its places share a province with a neighbouring region that outweighs them (map grain) |
+| `oc_ng_eastern_highlands` The eastern highlands | 55 | its places share a province with a neighbouring region that outweighs them (map grain) |
 | `oc_massim_trobriand` The Trobriand islands | 12 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_mi_chuuk_outer` The outer islands of Chuuk: the Mortlocks, the Halls, Namonuito and Pattiw | 7 | its islands are not on the map |
-| `oc_mi_kiribati` The Gilbert islands (Kiribati) | 20 | its islands are not on the map |
-| `oc_mi_marshalls` The Marshall islands | 15 | its islands are not on the map |
-| `oc_mi_palau_sw` The south-west islands of Palau | 0.5 | its islands are not on the map |
-| `oc_mi_pohnpei_outer` Mokil, Pingelap, Sapwuahfik, Nukuoro and Kapingamarangi | 2.5 | its islands are not on the map |
-| `oc_mi_yap_outer` The outer islands of Yap: Ulithi to Satawal | 6 | its islands are not on the map |
+| `oc_sb_temotu` Santa Cruz, the Reefs, Utupua and Vanikoro | 8.01 | its places share a province with a neighbouring region that outweighs them (map grain) |
+| `oc_sb_outliers` The Polynesian outliers of the Solomons and Bougainville | 5.34 | its places share a province with a neighbouring region that outweighs them (map grain) |
+| `oc_vu_north` The Torres and Banks islands | 7.55 | its places share a province with a neighbouring region that outweighs them (map grain) |
+| `oc_vu_north_central` Maewo, Ambae and Pentecost | 16.98 | its places share a province with a neighbouring region that outweighs them (map grain) |
 | `oc_nc_north` The north of the Grande Terre and the Belep islands | 11 | its places share a province with a neighbouring region that outweighs them (map grain) |
 | `oc_nc_paici` The Paicî-Cèmuhî country | 13 | its places share a province with a neighbouring region that outweighs them (map grain) |
 | `oc_nc_south` The south of the Grande Terre and the Isle of Pines | 10 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_ng_eastern_highlands` The eastern highlands | 55 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_ng_lakes_plains` The Mamberamo, the Lakes Plains and the northern hinterland | 10 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_ng_paniai` The Paniai lakes and the Moni country | 25 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_ng_wahgi` The Wahgi, the Hagen basin and the Jimi | 60 | its places share a province with a neighbouring region that outweighs them (map grain) |
+| `oc_fj_lau` The Lau islands and the Moala group | 12.41 | its places share a province with a neighbouring region that outweighs them (map grain) |
+| `oc_mi_palau_sw` The south-west islands of Palau | 0.5 | its islands are not on the map |
+| `oc_mi_yap_outer` The outer islands of Yap: Ulithi to Satawal | 6 | its islands are not on the map |
+| `oc_mi_chuuk_outer` The outer islands of Chuuk: the Mortlocks, the Halls, Namonuito and Pattiw | 7 | its islands are not on the map |
+| `oc_mi_pohnpei_outer` Mokil, Pingelap, Sapwuahfik, Nukuoro and Kapingamarangi | 2.5 | its islands are not on the map |
+| `oc_mi_marshalls` The Marshall islands | 15 | its islands are not on the map |
+| `oc_mi_kiribati` The Gilbert islands (Kiribati) | 20 | its islands are not on the map |
+| `oc_po_tokelau_tuvalu` Tokelau and Tuvalu | 3.5 | its islands are not on the map |
 | `oc_po_leewards` The Leeward Society islands | 10 | its places share a province with a neighbouring region that outweighs them (map grain) |
 | `oc_po_mangareva` Mangareva, Temoe, Pitcairn and Henderson | 3.15 | its islands are not on the map |
-| `oc_po_tokelau_tuvalu` Tokelau and Tuvalu | 3.5 | its islands are not on the map |
-| `oc_sb_outliers` The Polynesian outliers of the Solomons and Bougainville | 5.34 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_sb_temotu` Santa Cruz, the Reefs, Utupua and Vanikoro | 8.01 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_vu_north` The Torres and Banks islands | 7.55 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| `oc_vu_north_central` Maewo, Ambae and Pentecost | 16.98 | its places share a province with a neighbouring region that outweighs them (map grain) |
-| **Total** | **313.9** | |
+| **Total** | **278.9** | |
 
-The island rows above are the input for the provinces the map's owner is adding below the grain. The highland regions
-of New Guinea (the Wahgi, the eastern highlands, the Paniai lakes, the Lakes Plains) lose to their neighbours in provinces
-of 15,000-30,000 km²; the highlands held some of the densest country of the region and want smaller provinces. The
-places on no land:
+Upolu is one province, so the Tui Atua (ATU) and the Malietoa (MLT) hold none: the assembler leaves their places with the
+Tui A'ana (AAN), whose seat outweighs them. The island rows above are the input for the provinces the map's owner is
+adding below the grain. The highland regions of New Guinea (the Wahgi and the eastern highlands) lose to their neighbours
+in provinces of 15,000-20,000 km² (Mt. Hagen, Goroka); the highlands held some of the densest country of the region and
+want smaller provinces. The places on no land:
 
 Mer (Murray island), Erub (Darnley island), Iama (Yam island), Masig (Yorke island), Gawa and Iwa (Marshall Bennett islands), Laughlan islands, Tanga islands, Baluan, Wuvulu and Aua, Ninigo atolls, Hermit islands, Kaniet islands, Nissan (Green islands), Carteret islands (Kilinailau), Reef islands, Tikopia, Anuta, Taumako (Duff islands), Ontong Java (Luangiua), Sikaiana, Takuu (Mortlock islands), Nukumanu, Nuguria (Fead islands), Merelava, Futuna (West Futuna), Tiga, Vanua Balavu, Cicia, Matuku, Kabara, Fulaga, Ono-i-Lau, Peleliu, Ngeaur (Angaur), Ngcheangel (Kayangel), Sonsorol (Dongosaro), Hatohobei (Tobi), Ulithi (Mogmog), Fais, Woleai, Ifalik, Eauripik, Lamotrek, Satawal, Faraulep, Ngulu, Anatahan, Satawan (the Mortlocks), Lukunor, Namoluk, Losap and Nama, Murilo (Hall islands), Ulul (Namonuito), Puluwat, Pulap, Mokil, Pingelap, Sapwuahfik (Ngatik), Nukuoro, Kapingamarangi, Majuro, Arno, Mili, Aur and Maloelap, Wotje, Likiep, Utrik and Ailuk, Jaluit, Ebon, Namorik, Ailinglaplap, Namu, Kwajalein, Rongelap, Bikini, Enewetak, Ujelang, Ujae and Lae, Wotho, Mejit, Butaritari and Makin, Marakei, Abaiang, Tarawa, Maiana, Abemama, Nonouti, Tabiteuea, Beru, Nikunau, Onotoa, Tamana and Arorae, Banaba (Ocean island), Nomuka, Kotu and the Lulunga islands, 'Ata, Niuatoputapu, Fakaofo, Nukunonu, Atafu, Nanumea, Niutao, Nui, Vaitupu, Funafuti, Nukulaelae, Nihoa, Maupiti, Tubuai, Raivavae, Rurutu, Rimatara, Mangaia, Aitutaki, Atiu, Mauke and Mitiaro, Tongareva (Penrhyn), Manihiki and Rakahanga, Pukapuka, Rangiroa, Fakarava, Anaa, Makemo, Napuka, Pukarua and Reao, Hikueru and Marokau, Takapoto and Manihi, Fangatau, Pukapuka (Tuamotu), Tatakoto, Kauehi and Aratika, Raroia and Takume, Apataki and Arutua, Takaroa, Hereheretue and the Duke of Gloucester islands, Vahitahi and Nukutavake, Rikitea (Mangareva), Taravai and Akamaru, Temoe, Pitcairn (Adamstown), Henderson (the north beach).
 
@@ -689,7 +690,7 @@ lands), Horton (AIATSIS map), and the standard gazetteers for island areas.
   (Gagil and Map on Yap; Vinapu and Hanga Roa on Rapa Nui).
 - `earthgen history --world earth` does not read this region (stage 1's world lists only centre, east, south and west), so
   I ran `dotnet run -c Release --project tools/Cli -- earthgen history --world globe`, which does: it assembled 13 regions
-  with oceania without error; TTO took 5 provinces (25k), SDL 1 (25k), RPN 1 (3k); the Samoan titles' provinces went to
-  their neighbours; the regions above won no province. The files it regenerated outside this folder were restored with
-  `git checkout`.
+  with oceania (14 regions after the merge) without error: TTO took 5 provinces (25k), SDL 1 (25k), RPN and MNU one each; ATU
+  and MLT none (Upolu is one province); the regions in the table above won none. The files it regenerated outside this
+  folder were restored with `git checkout`; nothing outside the folder is changed on this branch.
 
