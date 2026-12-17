@@ -667,12 +667,14 @@ Behind `family_enabled` (`data/common/defines/07_family.json`); off, a game save
   alone: as fewer children are born the share of women 15–44 rises (+6%), and the dearer deaths free a few holdings.
   The stable test uses the calibrated place, not 1.35.
 - **Off by default, by measurement.** Four seeds of 100 years on the generated world, on against off: the people
-  end within 10% of off (16–18M), the plague and the recurrences take what they took, and the family rows are in
-  range or near it. But noble pops' births less deaths at the start are +26 to +35 a 1,000 a year (validate, three
+  end within 10% of off (16–18M), the first wave takes what it took, the recurrences somewhat more (the susceptible
+  refill at the family's turnover: births about 51 a 1,000; the disease's to judge), and the family rows are in range
+  or near it. But noble pops' births less deaths at the start are +26 to +35 a 1,000 a year (validate, three
   worlds) against the peasants' +2 (three years younger at marriage, fertility ×1.15, mortality ×0.85, the want term
-  at its cap), and nothing in stage 1 moves a younger son out of the class. Nobles go from 1.6% to 4.4% of the people in a century (`econ.landowner_share`
-  1–3%) and those beyond the manors' places show as unemployment (0.4% to 3.5%). The elite's surplus sons going down
-  the ladder is the history (R§1, Clark's richer testators); its mechanism is stage 2's free young and class moves.
+  at its cap), and nothing in stage 1 moves a younger son out of the class. Nobles go from 1.6% to 4.4% of the people
+  in a century (the run's mean; `econ.landowner_share` 1–3%) and those beyond the manors' places show as unemployment
+  (the run's mean 0.4% off, 3.5% on; 6.2–6.8% by 1437). The elite's surplus sons going down the ladder is the history
+  (R§1, Clark's richer testators); its mechanism is stage 2's free young and class moves.
   Until then family is a mod (`mods/family_on`).
 - **Cost:** the pass is about 9 ms a simulated year on the generated world. The disease's immune stock reading the
   ages each month is the larger part (per province and disease); the cohort means of the schedule are a table.
