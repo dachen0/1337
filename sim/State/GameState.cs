@@ -48,6 +48,8 @@ public sealed class GameState
     public RealmState Realm = new();
     /// <summary>Armies by source: lords' contingents, free companies, muster terms (docs/design/armies.md).</summary>
     public MusterState Musters = new();
+    /// <summary>Claims, contests, risings' demands and wars for the throne (docs/design/succession_wars.md).</summary>
+    public SuccessionState Succession = new();
 
     public int NextArmyId = 1, NextWarId = 1, NextBattleId = 1, NextOfferId = 1, NextCharacterId = 1;
 

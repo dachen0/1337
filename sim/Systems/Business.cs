@@ -174,6 +174,8 @@ public static class BusinessKinds
         Register(new CompanyArrearsKind());
         Register(new CompanyOfferKind());
         Register(new CompanyContractKind());
+        Register(new LordsDemandKind());
+        Register(new ClaimantBackingKind());
     }
 
     public static IReadOnlyList<BusinessKind> All => all;

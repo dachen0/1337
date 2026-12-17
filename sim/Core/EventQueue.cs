@@ -43,6 +43,9 @@ public enum EventKind : ushort
     /// <summary>An infected ship reaches port. A = destination province, B = disease index + 256 x origin province.</summary>
     DiseaseVoyage = 501,
 
+    // Succession: contests, depositions, wars for the throne (10xx)
+    /// <summary>The lords decide a contested succession. A = contest id.</summary>
+    ContestDecides = 1000,
     // The realm's business (17xx)
     /// <summary>An item of business reaches the court of the realm it is addressed to. A = item id.</summary>
     BusinessArrives = 1700,

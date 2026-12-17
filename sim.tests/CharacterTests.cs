@@ -182,7 +182,11 @@ public class CharacterTests
         var fulk = Named(sim, "Fulk");
         Assert.Equal(fulk.Id, country.Ruler);
         Assert.True(country.Minority);
-        Assert.Equal(Named(sim, "Douce").Id, country.Regent);
+        // Where the realm has lords they choose the regent among the mother, the king's kinsmen and the greatest lords;
+        // without a majority a council governs (succession wars, "Regency politics"). Without lords, the mother.
+        if (sim.LordsOf(0).Count == 0) Assert.Equal(Named(sim, "Douce").Id, country.Regent);
+        else Assert.True(country.Regent == Named(sim, "Douce").Id || country.Regent == -1 || sim.Ch(country.Regent) is { Alive: true },
+                         $"regent {country.Regent}");
         Assert.Contains(sim.RulerModifiers(0), m => m.Label.StartsWith("Regency"));
         var b = new Breakdown();
         sim.CountryMod(0, ModKeys.TaxEfficiency, b);

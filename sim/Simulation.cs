@@ -209,6 +209,7 @@ public sealed partial class Simulation
             case EventKind.CompanyPay: CompanyMonth(e.A, e.B); break;
             case EventKind.ContingentArrives: ContingentArrives(e.A); break;
             case EventKind.CompanyContractEnds: CompanyContractEnds(e.A, e.B); break;
+            case EventKind.ContestDecides: OnContestDecides(e.A); break;
             default:
                 throw new InvalidOperationException($"No handler for scheduled event {e}");
         }
@@ -228,6 +229,7 @@ public sealed partial class Simulation
         Run("characters", MonthlyCharacters);
         Run("diplomacy", MonthlyDiplomacy);
         Run("armies_monthly", ArmiesMonthly);
+        Run("succession", MonthlySuccession);
     }
 
     void YearlyUpdate()

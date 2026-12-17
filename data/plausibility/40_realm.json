@@ -68,6 +68,10 @@
       "description": "Risings that ended in independence",
       "target": 0.12, "min": 0.0, "max": 0.25, "confidence": "low",
       "source": "research: early_modern_state_and_war, revolts table: the Dutch, Portugal (2 of 16)" },
+    { "id": "realm.revolts_crown_share", "group": "Realm", "unit": "share",
+      "description": "Risings that ended with their claimant crowned (the king deposed)",
+      "target": 0.08, "min": 0.0, "max": 0.2, "confidence": "low",
+      "source": "succession design: 1327, 1399, 1461, 1485 among England's risings 1215-1485" },
 
     // ------------------------------------------------------------------ armies by source (not measured until armies merge)
     { "id": "armies.unpaid_service_days", "group": "Armies", "unit": "days",

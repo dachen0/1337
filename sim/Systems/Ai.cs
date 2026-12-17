@@ -265,7 +265,7 @@ public sealed partial class Ai
         // A small realm is taken whole when the war score pays for all of it (half price if overrun with its capital);
         // not by rebels: they fight for their own land.
         var theirs = s.ProvincesOf(enemy);
-        if (theirs.Count <= D.AiAnnexMaxProvinces && !(attacker && w.Aim == WarAimKind.Independence))
+        if (theirs.Count <= D.AiAnnexMaxProvinces && !(attacker && Simulation.IsRising(w.Aim)))
         {
             var whole = t with { Provinces = theirs.OrderBy(p => p).ToArray() };
             if (s.CannotOfferPeace(c.Id, w, enemy, whole) == null && s.PeaceCost(w, enemy, whole) <= budget) return whole;
