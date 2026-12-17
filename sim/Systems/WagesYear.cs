@@ -395,15 +395,16 @@ public sealed partial class Simulation
             double cap = D.MigrationOutflowMax * size;
             double f = total > cap && total > 0 ? flow * cap / total : flow;
             if (f <= 1e-6 || size <= 0) continue;
-            MovePeople(from, to, c, f / size);
-            WagesMigrated?.Invoke(from, to, f);
+            double moved = MovePeople(from, to, c, f / size);
+            WagesMigrated?.Invoke(from, to, moved);
+            PopAccount?.Migrated(from, to, moved); // the population account (PopulationAccount.cs), counting only
             w.Flight[from] += f * w.Serfdom[from];
             if (State.Provinces[from].Owner >= 0) Ledger.Track("migrants", f, State.Provinces[from].Owner);
         }
     }
 
     /// <summary>Moves a share of a province's class to another province, group by group; expectations merge by size.</summary>
-    void MovePeople(int from, int to, int cls, double share)
+    double MovePeople(int from, int to, int cls, double share)
     {
         var src = State.Provinces[from];
         var dst = State.Provinces[to];
@@ -421,10 +422,11 @@ public sealed partial class Simulation
             groups.Add((g.Culture, g.Religion, m, g.Satisfaction));
         }
         foreach (var x in groups) AddPops(dst, cls, x.Cul, x.Rel, x.Size, x.Sat);
-        src.Pops.RemoveAll(g => g.Size < 0.001);
+        RemoveTinyPops(src, from);
         var w = Wg;
         double eFrom = w.Expected[from * nc + cls], eTo = w.Expected[to * nc + cls];
         if (before + moved > 0) w.Expected[to * nc + cls] = eTo <= 0 ? eFrom : (eTo * before + eFrom * moved) / (before + moved);
+        return moved;
     }
 
     /// <summary>Vacant burgher jobs turn peasants of the province into burghers, up to town_draw of the peasants a year.</summary>
@@ -453,7 +455,8 @@ public sealed partial class Simulation
                 groups.Add((g.Culture, g.Religion, take, g.Satisfaction));
             }
             foreach (var x in groups) AddPops(ps, burghers, x.Cul, x.Rel, x.Size, x.Sat);
-            ps.Pops.RemoveAll(g => g.Size < 0.001);
+            AccountMove(2, p, m); // a change of class inside the province (population account)
+            RemoveTinyPops(ps, p);
         }
     }
 }

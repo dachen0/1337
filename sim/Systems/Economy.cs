@@ -204,11 +204,13 @@ public sealed partial class Simulation
                     State.FamineDeaths += dead;
                     if (ps.Owner >= 0) Ledger.Track("famine_deaths", dead, ps.Owner);
                 }
-                g.Size += g.Size * PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger, null, p) / 12.0;
+                double rate = PopGrowthRate(g, growthMod, capacity, total, unemployed, hunger, null, p); // p: wages' living-standard terms
+                if (PopAccount is { } account) AccountGrowth(account, p, g, rate, growthMod, capacity, total, unemployed, hunger); // counting only
+                g.Size += g.Size * rate / 12.0;
                 if (owner != null)
                     g.Satisfaction += (SatisfactionTarget(owner, g, satMod, unemployed, p, null) - g.Satisfaction) * D.SatisfactionDrift;
             }
-            ps.Pops.RemoveAll(g => g.Size < 0.001);
+            RemoveTinyPops(ps, p);
         }
     }
 
@@ -228,17 +230,19 @@ public sealed partial class Simulation
                 {
                     double amt = g.Size * assim;
                     g.Size -= amt;
+                    AccountMove(0, p, amt);
                     moves.Add((g.Class, c.PrimaryCulture, g.Religion, amt, g.Satisfaction));
                 }
                 if (g.Religion != c.Religion && conv > 0)
                 {
                     double amt = g.Size * conv;
                     g.Size -= amt;
+                    AccountMove(1, p, amt);
                     moves.Add((g.Class, g.Culture, c.Religion, amt, g.Satisfaction));
                 }
             }
             foreach (var m in moves) AddPops(ps, m.Cls, m.Cul, m.Rel, m.Size, m.Sat);
-            ps.Pops.RemoveAll(g => g.Size < 0.001);
+            RemoveTinyPops(ps, p);
         }
     }
 

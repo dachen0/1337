@@ -338,7 +338,7 @@ simulation's event queue (a character is visited on its birthday), so thousands 
 The three skills are a placeholder. §5.12 and `docs/design/persons.md` say what replaces them: one hidden aptitude,
 knowledge by field gained from a person's career, ties that store facts, and a second, light tier of persons.
 
-### 5.4 Disease (sketch)
+### 5.4 Disease (round one built; round two follows the population account)
 
 Plague, and the endemic diseases of camps and towns, are systems: an outbreak has a state per place (susceptible,
 infected, recovered shares of the population), spreads along land routes, sea links and with armies, and is
@@ -347,6 +347,35 @@ fixed but it is likely within the first decades (the Black Death reached Europe 
 come from history). Recurrences hit those born since the last wave (the 1361 "children's plague"). Deaths fall on
 pop groups and characters (the elite died less often than the poor), leaving labour shortages that the jobs economy
 feels. Only infected places are simulated, on the event queue.
+
+**What the account found** (`docs/reviews/population_diagnosis.md`). Over 400 years the world does not recover: the
+generated world falls to under a fifth of its 1337 people and western Europe on the Earth map to a tenth or less,
+where history shows a trough about a century after the first wave and 1.2 to 1.4 times the 1337 numbers by 1737. A
+population account that counts every change by cause, and six runs with one switch changed each, put the causes in
+this order. No single one closes the gap, so none is to be tuned to the population figure; each is fitted to its
+own evidence and the population is read afterwards.
+
+1. **The plague never tapers** (80–96% of counted deaths). Three causes, each a system of its own:
+   - *Who can catch it* is refilled by a fixed waning of immunity, so 82–95% of people are susceptible again at each
+     later outbreak. It should be refilled by births and newcomers, which is what makes a recurrence a children's
+     plague and makes its toll fall where few have been born since the last one.
+   - *How hard it strikes* follows the terrain's settled density, fixed at the start, so an emptied country suffers
+     as a full one does. It should follow how many live there now and how they live: crowding, poverty, towns.
+   - *Where it comes from again* is a constant rate from the map's edge. It should follow contact with the places
+     where the disease persists (reservoirs, and the ports that trade with them), and meet quarantine, lazarettos and
+     cordons as practices (§5.7) that ports and then states adopt at a cost to their trade. History's count of
+     outbreaks collapses after about 1670; the simulation's does not.
+2. **Births do not answer to anything** (2.4 per 1,000 a year at any density, against 7 to 9 in England's ordinary
+   years). Wages that rise when land per hand rises, then marriage and births that answer to wages and holdings
+   (wages and rents, then family, §5.6 and §5.9).
+3. **An empty land starves as often as a full one.** Land in use that answers to people, and a wider margin over
+   need where land is plentiful (land and settlement; harvests).
+4. **Towns neither kill nor draw** (no urban penalty, no migration: towns, with wages).
+5. **Food that would pay to carry does not come** (markets and the sea carrying in volume).
+6. **War kills almost no one** (armies by source and campaigning carrying war's toll to the people).
+
+Each round reports the same account and the same one-switch runs, so that what a mechanism is worth is measured
+and not assumed.
 
 ### 5.5 Campaigning (sketch)
 
