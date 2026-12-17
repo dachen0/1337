@@ -256,8 +256,14 @@ public sealed partial class Simulation
         for (int p = 0; p < n; p++)
         {
             if (Map.Provinces[p].Sea) continue;
-            if (GrassClass(p, false, withHerd: false) is { } g) { hb[p * 6] = g.Gross; hb[p * 6 + 1] = g.LabourDays; }
-            if (GrassClass(p, false, withHerd: false, capacity: true) is { } gc) hb[p * 6 + 2] = gc.Workable * gc.System.Stock * gc.Climate;
+            // What the grass carried in 1337 is what its keepers kept: the area the herders' days work at the least care
+            // a hectare (the system's floor) at its stock, not the area the herding places would work were they all
+            // filled. Where grass is plentiful and people few (the pampas, the Somali plain, the Kolyma) the keepers bind.
+            if (GrassClass(p, false, withHerd: false) is { } g)
+            {
+                hb[p * 6] = g.Gross; hb[p * 6 + 1] = g.LabourDays;
+                hb[p * 6 + 2] = g.Workable * g.System.Stock * g.Climate;
+            }
         }
         var b = new double[n * k];
         Span<double> t = stackalloc double[k];
@@ -269,7 +275,7 @@ public sealed partial class Simulation
             HerdTargets(p, t);
             double lu = 0;
             for (int i = 0; i < k; i++) lu += t[i] * Data.Beasts[i].Lu;
-            double scale = lu > 1e-12 ? pr.Herd[p] / lu : 0;
+            double scale = lu > 1e-12 ? Math.Min(pr.Herd[p], lu) / lu : 0; // P1b's herd, at most what the keepers keep
             for (int i = 0; i < k; i++) b[p * k + i] = Math.Max(0, t[i] * scale);
             hb[p * 6 + 3] = Math.Min(1, DraughtCover(p));
             hb[p * 6 + 4] = GrainPrice(p); hb[p * 6 + 5] = WoolPrice(p);

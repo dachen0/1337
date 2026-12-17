@@ -42,6 +42,7 @@ static class ProductionReport
         int start = sim.Date.Year;
         if (opts.TryGetValue("trace", out var tr)) { Trace(sim, tr, years); return 0; }
         if (opts.TryGetValue("track", out var tk)) { Track(sim, tk, years, opts.TryGetValue("track-n", out var tn) ? int.Parse(tn) : 3); return 0; }
+        if (opts.TryGetValue("kind", out var kd)) { KindAt(sim, kd, opts.TryGetValue("top", out var tp) ? int.Parse(tp) : 25); return 0; }
         if (opts.ContainsKey("wage-terms")) { WageTerms(sim, years); return 0; }
         var (names, of) = PopAccountReport.Regions(sim);
         var first = new double[names.Length + 1, 4]; // ration × people, people over the first ten years, then the first year (England last)
@@ -463,6 +464,43 @@ static class ProductionReport
     }
 
     /// <summary>The herds by kind (stage P5a): world head against 1337's, and the means a province of care, draught cover and the goods job's factor.</summary>
+    /// <summary>The provinces holding most head of a kind at the start: where, how high, how many people and herders, what the grass carries.</summary>
+    static void KindAt(Simulation sim, string id, int top)
+    {
+        int ki = sim.Data.Beasts.IndexOf(id);
+        if (ki < 0) { Console.WriteLine($"no beast '{id}'"); return; }
+        for (int d = 0; d < 40; d++) sim.Tick(); // the herds are split by kind at the first month
+        var pr = sim.State.Production!;
+        int k = sim.Data.Beasts.Count;
+        var b = sim.Data.Beasts[ki];
+        var rows = new List<(int P, double Head)>();
+        double all = 0, pop = 0, recHead = 0, herdersAll = 0;
+        int held = 0, recN = 0;
+        var byElev = new SortedDictionary<int, (double Head, int N)>();
+        for (int p = 0; p < sim.Map.Count; p++)
+        {
+            if (sim.Map.Provinces[p].Sea || pr.Beasts.Length < (p + 1) * k) continue;
+            double h = pr.Beasts[p * k + ki];
+            if (h <= 1e-9) continue;
+            rows.Add((p, h)); all += h; pop += sim.TotalPop(p); held++;
+            if (sim.Data.BeastsHeld1337.ContainsKey(p)) { recHead += h; recN++; }
+            herdersAll += sim.GrassClass(p, false)?.Hands ?? 0;
+            int e = sim.Map.Geography?.Of(p) is { } g ? g.Elev / 1000 * 1000 : -1;
+            var x = byElev.GetValueOrDefault(e); byElev[e] = (x.Head + h, x.N + 1);
+        }
+        Console.WriteLine($"{b.Name}: {all:F0}k head ({all * b.Lu:F0}k LU) in {held} provinces of {pop:F0}k people; by the province's mean elevation: " +
+                          string.Join(", ", byElev.Select(kv => $"{kv.Key}m+ {kv.Value.Head:F0}k ({kv.Value.N})")) +
+                          $"; in provinces with a record {recHead:F0}k ({recN}), the rest by the neighbours'; their herders {herdersAll:F1}k hands");
+        Console.WriteLine("  province                    elev  max  temp climate      people  herders  grassLU  herdLU  head   head/person");
+        foreach (var (p, h) in rows.OrderByDescending(r => r.Head).Take(top))
+        {
+            var g = sim.Map.Geography?.Of(p);
+            double herders = sim.GrassClass(p, false)?.Hands ?? 0;
+            Console.Write(sim.Data.BeastsHeld1337.ContainsKey(p) ? "R" : "n");
+            Console.WriteLine($" {p,5} {sim.ProvinceName(p),-20} {g?.Elev ?? 0,5} {g?.ElevMax ?? 0,5} {g?.Temp ?? 0,5:F1} {g?.Climate ?? "",-10} {sim.TotalPop(p),7:F1} {herders,8:F2} {sim.HerdOnGrassLu(p),8:F1} {sim.Herd(p),7:F1} {h,7:F1} {h / Math.Max(1e-9, sim.TotalPop(p)),6:F1}");
+        }
+    }
+
     static void Herds(Simulation sim)
     {
         var kinds = sim.Data.Beasts.All;
