@@ -1,0 +1,31 @@
+// Bullion entering or leaving the map (docs/design/money.md §3 and §6, decisions 3 and 5; sim/Systems/Money.cs).
+// Placeholders until the ventures system (docs/design/ventures.md, decision "Bullion") supplies far shores' silver
+// fields and several eastern sinks as records of the same kind: a yearly flow by metal through named markets.
+// Gates: "places" by province name, or the gate_count busiest market towns within edge_band (a share of the map's
+// width, default 0.15) of an "edge" of the map; each gate takes its share by its market's output.
+{
+  // One East with several gateways. It sells spices and silk and takes western goods worth only 35-40% of them;
+  // bullion pays the rest (Munro, research: trade.md). The West spends spend_share of its income in silver on eastern
+  // goods, more as its prices rise against the East's (elasticity of luxuries 1.5, as the market good); silver piling
+  // up beyond the gateways raises the East's prices and slows the drain. spend_share is tuned so that the drain is
+  // about 1% of the West's coin a year at the start: the Levant's bullion flows of the 14th century are not
+  // measured (stylised; research: trade.md §7, Day and Spufford on the bullion famines).
+  "east": {
+    "name": "The East", "sink": true, "metal": "silver", "model": "east", "open": true,
+    "edge": "east", "gate_count": 6,
+    "spend_share": 0.0021, "bullion_share": 0.6, "elasticity": 1.5, "east_coin_multiple": 20, "east_absorb": 0.02,
+    "source": "trade.md: western goods 35-40% of Asian goods bought; drain size stylised"
+  },
+  // The western placeholder: overseas silver fields, closed until something opens them (in v1 only the harness's
+  // "west" scenario; decision 3: an Atlantic venture, later the ventures system). Landings rise over ramp_years to a
+  // peak of peak_share of the world's starting coin a year, then the ore runs down (reserve_years of peak output:
+  // Potosi's -1.4% a year). Seville took in 18 t a year in the 1540s and 271 t in the 1590s against a European coin
+  // stock of some thousands of tonnes [unverified] (research: early_modern_economy_and_world.md §3); losses at sea
+  // and the crown's fifth are small against that.
+  "west": {
+    "name": "The western shores", "metal": "silver", "model": "west", "open": false,
+    "edge": "west", "gate_count": 3, "ports_only": true,
+    "peak_share": 0.06, "ramp_years": 50, "reserve_years": 100, "loss_share": 0.03,
+    "source": "research EM §3: Seville 18 t (1540s) to 271 t (1590s), Potosi -1.4% a year after its peak"
+  }
+}

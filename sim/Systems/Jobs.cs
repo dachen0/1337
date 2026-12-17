@@ -275,6 +275,7 @@ public sealed partial class Simulation
 
     /// <summary>Gold a month per thousand workers in a slot now: food jobs follow the harvest and the local food price.</summary>
     double SlotValue(int p, in JobSlot slot, double landFactor = 1) => (slot.Food > 0 ? slot.Output * FoodValue(p, slot.Weather)
+        : slot.Good < 0 && slot.Origin == JobOrigin.Building && MoneyOn && slot.OriginId == D.MineBuilding ? MineSlotValue(p, slot) // money: ore left (MoneyMines.cs)
         : MarketsOn ? MarketSlotValue(p, slot) : slot.Output) // markets: market prices, less carriage and inputs (Markets.cs)
         * (slot.Origin == JobOrigin.Land ? landFactor : 1) // wages: land output per hand (Wages.cs)
         * TechniqueJobFactor(p, slot); // know-how (Technique.cs)

@@ -107,7 +107,7 @@ public class WagesTests
         // explain it either: with no fragility the rise was +1.9%, +6.7% and +7.8%. What differed was the value of a
         // worker's output at the two dates. On seed 2 it was 4% higher before the die-off and 4% lower after, along a
         // course with four wars instead of none.
-        var sim = Simulation.NewGame(NoPlague("{ \"know_how_enabled\": false }", assembliesOff: true), 2);
+        var sim = Simulation.NewGame(NoPlague("{ \"know_how_enabled\": false, \"money_enabled\": false }", assembliesOff: true), 2);
         foreach (int p in Land(sim)) sim.State.Wages!.Serfdom[p] = 0;
         Run(sim, 2 * 365);
         int pc = Peasants(sim);

@@ -1,0 +1,29 @@
+// NORTHEAST gazetteer for 1 January 1337: Japan, Goryeo and the Yuan's north-east, the Ryukyus, the Jurchen lands and the Amur, Sakhalin, Ezo, and Asia east of 150 E (Kamchatka, Chukotka, the Kurils). Schema: docs/design/earth.md, with the stage-2 fields of docs/design/orders.md and docs/design/bureaucracy.md.
+// Written from general historical knowledge and cited reference works; see NOTES.md. Generated from compact lists by scripts kept outside the repository.
+// Cultures of the northeast region; ids shared with other regions keep their group.
+[
+  {"id": "kamigata", "name": "Kamigata (Kinai and western Japanese)", "group": "japanese", "color": "#c8102e"},
+  {"id": "azuma", "name": "Azuma (eastern Japanese of the Kantō and Tōkai)", "group": "japanese", "color": "#d9534f"},
+  {"id": "chinzei", "name": "Chinzei (Kyushu)", "group": "japanese", "color": "#a8323e"},
+  {"id": "michinoku", "name": "Michinoku (Mutsu and Dewa)", "group": "japanese", "color": "#e07b7b"},
+  {"id": "okinawan", "name": "Okinawan", "group": "ryukyuan", "color": "#e8a33d"},
+  {"id": "amami", "name": "Amami islanders", "group": "ryukyuan", "color": "#d4913a"},
+  {"id": "sakishima", "name": "Sakishima (Miyako and Yaeyama) islanders", "group": "ryukyuan", "color": "#c9a24a"},
+  {"id": "korean", "name": "Korean", "group": "koreanic", "color": "#2f6db5"},
+  {"id": "tamna", "name": "Tamna (Jeju islanders)", "group": "koreanic", "color": "#4f8fd1"},
+  {"id": "ainu", "name": "Ainu of Ezo", "group": "ainu", "color": "#6a9a8a"},
+  {"id": "sakhalin_ainu", "name": "Sakhalin Ainu", "group": "ainu", "color": "#7fae9e"},
+  {"id": "kuril_ainu", "name": "Kuril Ainu", "group": "ainu", "color": "#8fbcae"},
+  {"id": "nivkh", "name": "Nivkh (Jilimi)", "group": "nivkh", "color": "#7b6aa8"},
+  {"id": "jurchen", "name": "Jurchen", "group": "tungusic", "color": "#4a8c3f"},
+  {"id": "amur_tungus", "name": "Amur peoples (Nanai, Ulch, Udege: the Water Tatars and Wuzhe)", "group": "tungusic", "color": "#5ea052"},
+  {"id": "evenk", "name": "Evenk", "group": "tungusic", "color": "#7fb069"},
+  {"id": "even", "name": "Even", "group": "tungusic", "color": "#8fbf7a"},
+  {"id": "mongol", "name": "Mongol", "group": "mongolic", "color": "#b8860b"},
+  {"id": "yukaghir", "name": "Yukaghir", "group": "yukaghir", "color": "#9a8f6a"},
+  {"id": "itelmen", "name": "Itelmen (Kamchadal)", "group": "chukotko_kamchatkan", "color": "#a0785a"},
+  {"id": "koryak", "name": "Koryak", "group": "chukotko_kamchatkan", "color": "#8c6a4f"},
+  {"id": "kerek", "name": "Kerek", "group": "chukotko_kamchatkan", "color": "#7d6048"},
+  {"id": "chukchi", "name": "Chukchi", "group": "chukotko_kamchatkan", "color": "#6e5640"},
+  {"id": "siberian_yupik", "name": "Siberian Yupik (Asiatic Eskimo)", "group": "eskaleut", "color": "#5f7f9a"}
+]

@@ -1,0 +1,126 @@
+using System.Diagnostics;
+using Sim;
+using Sim.Data;
+using Sim.State;
+
+/// <summary>
+/// Money for the CLI (docs/design/money.md): `money --years 200 [--seed 1] [--scenario closed|nomines|west] [--every 10]`
+/// runs the AI and prints the price level (world, western and eastern thirds of the map), coin, coin per head, mines,
+/// bullion in and out, velocity and the spread of levels, every few years; `--market <town>` ends with one market's
+/// coin flows and its level's decomposition.
+/// </summary>
+static class MoneyReport
+{
+    public static int Command(Dictionary<string, string> opts, Func<GameData> load)
+    {
+        var data = load();
+        var sw = Stopwatch.StartNew();
+        var sim = Simulation.NewGame(data, (ulong)(opts.TryGetValue("seed", out var s) ? int.Parse(s) : 1));
+        if (!sim.MoneyOn) { Console.WriteLine("Money is off (money_enabled, markets_enabled)."); return 1; }
+        if (opts.TryGetValue("scenario", out var scen))
+        {
+            var why = sim.ApplyMoneyScenario(scen);
+            if (why != null) { Console.Error.WriteLine(why); return 2; }
+        }
+        int years = opts.TryGetValue("years", out var y) ? int.Parse(y) : 100;
+        int every = opts.TryGetValue("every", out var e) ? int.Parse(e) : 10;
+        var mm = sim.State.Money!;
+        Console.WriteLine($"Money: {mm.Markets.Count} markets, world coin {mm.StartCoin:F0} gold of silver ({mm.StartCoin * sim.Data.Defines.SilverKgPerGold / 1000:F0} t), " +
+                          $"{mm.Fields.Count(f => f.Known)} known ore fields ({mm.Fields.Count} in all), nodes {string.Join(", ", mm.Nodes.Select(n => $"{n.Id}{(n.Open ? "" : " (closed)")}"))}" +
+                          (string.IsNullOrEmpty(mm.Scenario) ? "" : $"; scenario {mm.Scenario}") + $"; new game in {sw.ElapsedMilliseconds} ms");
+        Console.WriteLine(" year  world   west   east  coin%  g/head  mined t/y  landed t/y  drained t/y  worn t/y  velocity  CV    fields  realm N (largest)");
+        var prev = (Mined: mm.Mined, Landed: mm.Landed, Drained: mm.Drained, Worn: mm.Worn, Year: sim.Date.Year);
+        Line(sim, ref prev);
+        bool flows = opts.ContainsKey("flows");
+        var cum = new double[MarketMoney.Flows];
+        double kappa = sim.Data.Defines.MoneyMonths, need0 = mm.Markets.Sum(m => kappa * m.Mu * m.Output);
+        if (flows)
+        {
+            double y0 = mm.Markets.Sum(m => m.Output);
+            Console.WriteLine($"        start: output {y0:F0} g/m, mean μ {mm.Markets.Sum(m => m.Mu * m.Output) / Math.Max(1e-9, y0):F3}, need {need0:F0}, coin {mm.Markets.Sum(m => m.Coin):F0}");
+        }
+        for (int i = 0; i < years * 365; i++)
+        {
+            sim.Tick();
+            if (opts.ContainsKey("outputs") && sim.Date.IsFirstOfMonth)
+            {
+                double o = 0;
+                for (int p = 0; p < sim.Map.Count; p++) if (sim.State.Provinces[p].Pops.Count > 0) o += sim.ProvinceOutput(p);
+                Console.WriteLine($"    {sim.Date}: output {o:F0}");
+            }
+            if (flows && sim.Date.IsFirstOfMonth) for (int k = 0; k < cum.Length; k++) cum[k] += sim.State.Money!.WorldFlows[k];
+            if (sim.Date.IsFirstOfYear && (sim.Date.Year - 1337) % every == 0)
+            {
+                Line(sim, ref prev);
+                if (flows)
+                {
+                    var m2 = sim.State.Money!;
+                    double need = m2.Markets.Sum(m => kappa * m.Mu * m.Output), yy = m2.Markets.Sum(m => m.Output);
+                    double mu = m2.Markets.Sum(m => m.Mu * m.Output) / Math.Max(1e-9, yy);
+                    Console.WriteLine($"        need {need / need0 * 100:F1}% of start (output {yy:F0} g/m, mean μ {mu:F3}); flows since start: " +
+                                      string.Join(", ", Enumerable.Range(0, cum.Length).Where(k => Math.Abs(cum[k]) > 0.5).Select(k => $"{(CoinFlow)k} {cum[k]:F0}")));
+                }
+            }
+        }
+        if (opts.ContainsKey("spread"))
+        {
+            var order = Enumerable.Range(0, mm.Markets.Count).OrderBy(m => mm.Markets[m].Level).ToList();
+            foreach (int m in order.Take(4).Concat(order.Skip(order.Count - 4)))
+            {
+                var mk = mm.Markets[m];
+                Console.WriteLine($"  {sim.ProvinceName(mk.Town)} ({sim.CountryName(sim.MarketCountry(m))}): level {mk.Level:F2}, output {mk.Output:F0}, μ {mk.Mu:F2}, cut {mk.Cut * 100:F0}%: " +
+                                  string.Join(", ", sim.LevelCauses(m).Take(5).Select(c => $"{c.Name} {c.Log * 100:+0;-0}")));
+            }
+        }
+        if (opts.ContainsKey("fields"))
+            foreach (var f in mm.Fields)
+                Console.WriteLine($"  {f.Name} ({sim.CountryName(sim.State.Provinces[f.Province].Owner)}): {(f.Known ? "known" : "hidden")}{(f.FoundYear >= 0 ? $" (found {f.FoundYear})" : "")}{(f.ExhaustedYear >= 0 ? $" (worked out {f.ExhaustedYear})" : "")}, " +
+                                  $"peak {f.Peak * sim.Data.Defines.SilverKgPerGold / 1000:F2} t/y, last year {f.LastYear * sim.Data.Defines.SilverKgPerGold / 1000:F2} t, manning {sim.MineManning(f.Province) * 100:F0}%, " +
+                                  $"richness {sim.FieldRichness(f) * 100:F0}%, reserves {string.Join("/", f.Reserves.Select(r => (r * sim.Data.Defines.SilverKgPerGold / 1000).ToString("F0")))} t, extracted {f.Extracted * sim.Data.Defines.SilverKgPerGold / 1000:F0} t, prior {f.Prior:F2}");
+        if (opts.TryGetValue("market", out var which))
+        {
+            int p = int.TryParse(which, out var id) ? id : Array.FindIndex(sim.Map.Provinces, x => x.Name.Equals(which, StringComparison.OrdinalIgnoreCase));
+            int m = sim.MarketOf(p);
+            if (m >= 0) Console.WriteLine(sim.MarketMoneyText(m));
+        }
+        Console.WriteLine($"State hash {SaveGame.StateHash(sim.State)}");
+        return 0;
+    }
+
+    /// <summary>Output-weighted silver level of the markets whose towns lie in a band of the map's width (0..1).</summary>
+    public static double BandLevel(Simulation sim, double from, double to)
+    {
+        var mm = sim.State.Money!;
+        double w = 0, l = 0, width = sim.Map.Width;
+        foreach (var mk in mm.Markets)
+        {
+            double x = sim.Map.Provinces[mk.Town].CenterX / width;
+            if (x < from || x >= to) continue;
+            w += mk.Output;
+            l += mk.Output * mk.Level;
+        }
+        return w > 0 ? l / w : 1;
+    }
+
+    static void Line(Simulation sim, ref (double Mined, double Landed, double Drained, double Worn, int Year) prev)
+    {
+        var mm = sim.State.Money!;
+        double kg = sim.Data.Defines.SilverKgPerGold;
+        double dy = Math.Max(1, sim.Date.Year - prev.Year);
+        double coin = mm.Markets.Sum(m => m.Coin), y = mm.Markets.Sum(m => m.Output), py = mm.Markets.Sum(m => m.Output * m.Level);
+        double pop = 0;
+        for (int p = 0; p < sim.Map.Count; p++) pop += sim.TotalPop(p);
+        double mean = y > 0 ? py / y : 1, var = 0;
+        foreach (var mk in mm.Markets) var += mk.Output * (mk.Level - mean) * (mk.Level - mean);
+        double cv = y > 0 ? Math.Sqrt(var / y) / mean : 0;
+        int largest = -1;
+        double best = 0;
+        foreach (var c in sim.State.Countries)
+            if (c.Alive && sim.CountryPopulation(c.Id) > best) { best = sim.CountryPopulation(c.Id); largest = c.Id; }
+        string realm = largest >= 0 ? $"{sim.State.Countries[largest].Tag} {sim.State.Countries[largest].Finance.Prices:F2} (coin {sim.State.Countries[largest].Finance.Coin * 100:F0}%)" : "";
+        Console.WriteLine($" {sim.Date.Year}  {mean,5:F2}  {BandLevel(sim, 0, 1 / 3.0),5:F2}  {BandLevel(sim, 2 / 3.0, 1.01),5:F2}  {coin / mm.StartCoin * 100,5:F0}  {(pop > 0 ? coin * kg / pop : 0),6:F1}" +
+                          $"  {(mm.Mined - prev.Mined) / dy * kg / 1000,9:F1}  {(mm.Landed - prev.Landed) / dy * kg / 1000,10:F1}  {(mm.Drained - prev.Drained) / dy * kg / 1000,11:F1}  {(mm.Worn - prev.Worn) / dy * kg / 1000,8:F1}" +
+                          $"  {(coin > 0 ? 12 * py / coin : 0),8:F1}  {cv,4:F2}  {mm.Fields.Count(f => f.Known),3}/{mm.Fields.Count(f => f.Known && f.ExhaustedYear < 0),-3}  {realm}");
+        prev = (mm.Mined, mm.Landed, mm.Drained, mm.Worn, sim.Date.Year);
+    }
+}

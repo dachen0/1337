@@ -409,6 +409,7 @@ public sealed partial class Simulation
         {
             double got = Ravage(co, p, co.Men, 1);
             co.Purse += got;
+            Book(MoneyCause.CompanyRavage, HolderKind.None, HolderKind.Company, got); // money account (MoneyAccount.cs): counting only
         }
         Wander(co);
         OfferService(co);
@@ -496,6 +497,7 @@ public sealed partial class Simulation
     void Dissolve(Company co, string why)
     {
         if (ArmyById(co.ArmyId) is { } a) RemoveArmy(a);
+        Book(MoneyCause.CompanyEnded, HolderKind.Company, HolderKind.None, co.Purse); // money account (MoneyAccount.cs): counting only
         Mu.Companies.Remove(co);
         Mu.Stats.CompaniesDissolved++;
         foreach (var r in Mu.Requests.Where(r => r.Subject == co.Id && r.Kind is MusterRequestKind.Arrears or MusterRequestKind.Offer or MusterRequestKind.ContractEnding).ToList())
@@ -551,6 +553,7 @@ public sealed partial class Simulation
                 Mu.Stats.CompaniesStanding++;
                 if (IsPlayer(co.Employer)) Post(MessageKind.Good, $"{co.Name}, in our pay for {(State.Day - co.ServingSince) / 365} years, is taken into the household for good.", co.Employer);
                 if (co.Hired >= 0) { Mu.Stats.ContractDaysSum += State.Day - co.Hired; Mu.Stats.ContractsEnded++; }
+                Book(MoneyCause.CompanyEnded, HolderKind.Company, HolderKind.None, co.Purse); // money account (MoneyAccount.cs): counting only
                 Mu.Companies.Remove(co);
                 if (Ch(co.Captain) is { Alive: true } cap) cap.Country = a.Owner;
                 MusterVersion++;

@@ -174,6 +174,7 @@ public sealed partial class Simulation
         State.Countries[s.Country].Treasury -= cost;
         var lords = LordsOf(s.Country);
         foreach (int id in lords) State.Realm.Lords[id].Treasury += cost / Math.Max(1, lords.Count);
+        if (MoneyAcct != null) BookShared(MoneyCause.SuccessionGifts, s.Country, lords, cost); // money account (MoneyAccount.cs): counting only
         AddClaim(heir.Id, s.Country, ClaimBasis.SwornHeir, pressed: false);
         SuccessionOf(s.Country).Secured = State.Day;
         Ledger.Track("succession_gifts", cost, s.Country);

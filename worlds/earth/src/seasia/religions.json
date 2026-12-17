@@ -1,0 +1,14 @@
+// SEASIA gazetteer for 1 January 1337 (mainland and island South-East Asia, the Philippines, the Moluccas and New Guinea's coast; also Sipsongpanna and the Wa hills, and Taiwan, placed here for the china region: see NOTES.md). Schema: docs/design/earth.md, docs/design/orders.md, docs/design/bureaucracy.md.
+// Written from general historical knowledge and cited reference works; see NOTES.md.
+[
+  {"id": "theravada", "name": "Theravada Buddhism", "group": "buddhist", "color": "#f1c40f"},
+  {"id": "mahayana", "name": "Mahayana Buddhism (Thiền and the Vietnamese sangha)", "group": "buddhist", "color": "#f39c12"},
+  {"id": "tantric_buddhist", "name": "Tantric (Vajrayana) Buddhism of the archipelago", "group": "buddhist", "color": "#e67e22"},
+  {"id": "shaiva", "name": "Śaiva Hinduism (the Śiva-Buddha courts of Java, Bali, Champa and Kutai)", "group": "hindu", "color": "#e74c3c"},
+  {"id": "hindu", "name": "Hinduism", "group": "hindu", "color": "#ff9933"},
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57"},
+  {"id": "tai_folk", "name": "Tai spirit religion (phi and the ancestors)", "group": "folk", "color": "#8e9e5e"},
+  {"id": "hill_animist", "name": "Hill spirit religion of the mainland", "group": "folk", "color": "#7e8e4e"},
+  {"id": "austronesian_folk", "name": "Ancestral religion of the islands", "group": "folk", "color": "#6e8e6e"},
+  {"id": "papuan_folk", "name": "Religions of New Guinea", "group": "folk", "color": "#5e7e5e"}
+]

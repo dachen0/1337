@@ -1,0 +1,19 @@
+// Bullion beyond the earth map (replaces data/common/bullion/00_nodes.json for this world; same format). The map ends
+// at Delhi, Gujarat and the Tarim: the East is Hindustan, the Indian Ocean and China. Silver left through the Gujarat
+// ports, the Gulf, the Red Sea, into Hindustan and along the caravan road to China (trade.md §7); the Levant and Egypt
+// are on the map, so the West's purchases of spices there move coin between markets, and the sink is where it leaves. The ventures system will replace this one
+// East with several sinks and the West with far shores' fields (docs/design/ventures.md, decision "Bullion").
+{
+  "east": {
+    "name": "The Indies", "sink": true, "metal": "silver", "model": "east", "open": true,
+    "places": ["Cambay", "Hormuz", "Mecca", "New Delhi", "Hami"],
+    "spend_share": 0.0021, "bullion_share": 0.6, "elasticity": 1.5, "east_coin_multiple": 20, "east_absorb": 0.02,
+    "source": "trade.md: western goods 35-40% of Asian goods bought; drain size stylised"
+  },
+  "west": {
+    "name": "The Indies of Castile", "metal": "silver", "model": "west", "open": false,
+    "places": ["Seville", "Lisbon"],
+    "peak_share": 0.06, "ramp_years": 50, "reserve_years": 100, "loss_share": 0.03,
+    "source": "research EM §3: Seville 18 t (1540s) to 271 t (1590s), Potosi -1.4% a year after its peak"
+  }
+}

@@ -1,0 +1,19 @@
+// CHINA gazetteer for 1 January 1337 (China proper under the Yuan: the Central Secretariat and the branch secretariats of Liaoyang (south), Henan-Jiangbei, Shaanxi, Sichuan, Gansu (east of the Hexi far side), Yunnan, Jiangzhe, Jiangxi and Huguang, with Hainan). Schema: docs/design/earth.md, with the stage-2 fields of docs/design/orders.md and docs/design/bureaucracy.md.
+// Generated from the Yuanshi geography treatise (ch. 58-63) and revenue chapters (ch. 93-95), Wikidata (CC0) coordinates for county seats, and hand lists; see NOTES.md. New fields carry a source in field_sources or the word guess.
+// Religions used by the china places; ids shared with other regions where they exist.
+[
+  {"id": "chinese_folk", "name": "Chinese popular religion and Daoism", "group": "chinese", "color": "#c05050"},
+  {"id": "mahayana", "name": "Mahayana Buddhism (Chan, Tiantai, Pure Land and the Chinese and Bai sangha)", "group": "buddhist", "color": "#e0a020"},
+  {"id": "sakya", "name": "Sakya Buddhism", "group": "dharmic", "color": "#d8902a"},
+  {"id": "white_lotus", "name": "White Lotus and Maitreya societies", "group": "buddhist", "color": "#d8d0c0"},
+  {"id": "manichaean", "name": "Manichaeism (Mingjiao)", "group": "manichaean", "color": "#7a7a9a"},
+  {"id": "sunni", "name": "Sunni Islam", "group": "muslim", "color": "#2e8b57"},
+  {"id": "church_of_the_east", "name": "Church of the East", "group": "christian", "color": "#7c5a96"},
+  {"id": "catholic", "name": "Catholic", "group": "christian", "color": "#3a4ac0"},
+  {"id": "jewish", "name": "Judaism", "group": "jewish", "color": "#c0a030"},
+  {"id": "hindu", "name": "Hinduism", "group": "dharmic", "color": "#e07020"},
+  {"id": "tengri", "name": "Mongol and Turkic shamanism", "group": "pagan", "color": "#8a7a5a"},
+  {"id": "tai_folk", "name": "Tai spirit religion (phi and the ancestors)", "group": "pagan", "color": "#a89a50"},
+  {"id": "hill_animist", "name": "Hill spirit religion of the mainland", "group": "folk", "color": "#7a8a50"},
+  {"id": "siberian_shamanism", "name": "Tungus, Yukaghir and Yeniseian shamanism", "group": "pagan", "color": "#7a6a4a"}
+]
