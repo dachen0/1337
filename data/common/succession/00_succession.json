@@ -71,6 +71,9 @@
   "backer_min": 20,                 // a neighbour backs a pretender out of dislike of the crown or kinship (France for Bolingbroke 1399, for Henry Tudor 1485)
   "backer_kin": 30,
   "foreign_backing": 10,            // lords lean to a candidate with foreign troops and gold behind him
+  "edge_days": 14,                  // independence only from the realm's edge: the seat this far by messenger from the crown (half for another people);
+                                    // Portugal (Lisbon 2-3 weeks from Madrid), the Netherlands, Scotland 1306; nearer risings won charters (1215, 1258)
+  "edge_max_share": 0.4,            // and the lesser part of the realm: a rising of most of it is the realm and aims at the crown
   "depose_weakness": -10,           // only a weak king: a minor, mad, captive, defeated or a usurper (not merely sonless)
   "depose_rate": 0.04,              // monthly: the lords must act together; Edward II's fall took two years of crisis
   "settle_years": 2,                // a new king's party is in arms around him (Henry IV's first rising came in 1400)

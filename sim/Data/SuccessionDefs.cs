@@ -58,6 +58,10 @@ public sealed class SuccessionWarRules
     public double RiseShare = 0.35, RiseShareForeign = 0.25;
     public double RiseRate = 0.05;
     public double DeposeShare = 0.7;
+    /// <summary>An edge rises for independence only with its leader's seat this many messenger days from the crown's nearest seat (half for another people).</summary>
+    public double EdgeDays = 14;
+    /// <summary>...and holding less than this share of the realm's land: a rising of most of the realm is the realm.</summary>
+    public double EdgeMaxShare = 0.4;
     /// <summary>A foreign ruler backs a claimant at this much will (dislike of the crown, kinship) or more.</summary>
     public double BackerMin = 20;
     /// <summary>A claimant who is the ruler's kinsman: this much more will to back him.</summary>

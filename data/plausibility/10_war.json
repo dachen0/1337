@@ -116,7 +116,7 @@
     { "id": "war.independence_land_share", "group": "War", "unit": "share",
       "description": "Median share of its realm that a rising takes when it wins independence",
       "target": 0.2, "min": 0.0, "max": 0.4, "confidence": "low",
-      "source": "succession design: only a coherent edge leaves (Portugal 1640, the Dutch 1581); revolt_independence_max_share" },
+      "source": "succession design: only a coherent edge leaves (Portugal 1640, the Dutch 1581); a rising's aim (edge_days, edge_max_share)" },
     { "id": "war.realms_born", "group": "War", "unit": "per 100 realms a century",
       "description": "Realms alive at the end that did not exist at the start (risings that won their independence)",
       "target": 2, "min": 0, "max": 5, "confidence": "low",

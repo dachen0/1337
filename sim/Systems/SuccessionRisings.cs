@@ -90,7 +90,8 @@ public sealed partial class Simulation
     /// <summary>
     /// The aim of a rising from its structure: for the crown when the rebels are most of the realm's strength
     /// (<c>crown_aim_share</c>) or a claimant stands with them; for independence when its leader's seat is the realm's
-    /// edge and the lords near it could stand alone (<see cref="CanLeaveFrom"/>); otherwise for redress.
+    /// edge and the lords near it could stand alone (<see cref="EdgeCanLeave"/>); otherwise for redress. The aim is the
+    /// whole test: a rising for redress or the crown never ends in a new realm, one for independence does when it wins.
     /// </summary>
     public RisingPlan PlanRising(Lord leader, List<int> rebels, Breakdown? why = null)
     {
@@ -128,7 +129,7 @@ public sealed partial class Simulation
         foreach (int id in edge) { mine += HoldingsOf(id).Count; edgeStrength += LordStrength(id); }
         int theirs = ProvincesOf(crown).Count - mine;
         var house = HouseById(leader.House);
-        if (edgeStrength >= RR.RevoltPowerRatio * loyal && CanLeaveFrom(leader.CapitalDays, house?.Culture ?? -1, mine, theirs, crown, why))
+        if (edgeStrength >= RR.RevoltPowerRatio * loyal && EdgeCanLeave(leader.CapitalDays, house?.Culture ?? -1, mine, theirs, crown, why))
         {
             plan.Aim = RisingAim.Independence;
             plan.Rebels.Clear();
@@ -141,6 +142,22 @@ public sealed partial class Simulation
         plan.Aim = RisingAim.Liberties;
         why?.Note("They are the lesser part of the realm and at its heart: they rise for redress of their grievances");
         return plan;
+    }
+
+    /// <summary>
+    /// Whether an edge of the realm could leave it rather than bind its king: its leader's seat far from the crown by
+    /// messenger (<c>edge_days</c>; half as far where its people are not the crown's: Portugal 1640, the Netherlands
+    /// 1568-81, Catalonia 1640), and its lands the lesser part of the realm (<c>edge_max_share</c>): lords who beat their
+    /// king at the heart of the realm do not found a kingdom there (1215, 1258, 1388 ended in charters and councils).
+    /// </summary>
+    public bool EdgeCanLeave(double days, int culture, int mine, int theirs, int crown, Breakdown? b = null)
+    {
+        double share = mine + theirs > 0 ? (double)mine / (mine + theirs) : 1;
+        bool foreign = crown >= 0 && crown < State.Countries.Count && culture >= 0 && culture != State.Countries[crown].PrimaryCulture;
+        double need = foreign ? SR.EdgeDays / 2 : SR.EdgeDays;
+        b?.Add($"Its seat is {days:F0} days from the crown's nearest seat (it needs {need:F0}{(foreign ? ": its people are not the crown's" : "")})", days - need);
+        b?.Add($"It holds {share:P0} of the realm's land (it must hold less than {SR.EdgeMaxShare:P0})", SR.EdgeMaxShare - share);
+        return days >= need && share < SR.EdgeMaxShare;
     }
 
     /// <summary>The leader and the rebels whose seats lie within <c>edge_join_days</c> of its seat (an edge rises together).</summary>
@@ -622,7 +639,7 @@ public sealed partial class Simulation
 
     /// <summary>
     /// A rising's war has ended (a peace, or its years run out): how it ends follows its aim. Independence as before
-    /// (only from the edge: <see cref="CanLeave"/>); redress: terms or attainder, never a new realm; the crown: the
+    /// (the aim was set only for an edge: <see cref="EdgeCanLeave"/>); redress: terms or attainder, never a new realm; the crown: the
     /// claimant crowned (or a council) when the rebels are well ahead, the claimant made heir near a draw, else attainder.
     /// </summary>
     public void EndRising(int rebel, int crown, bool atPeace)
@@ -645,7 +662,7 @@ public sealed partial class Simulation
                 else Attaint(rebel, crown, score < 0 || !keptLand ? "it lost the war" : "it won no terms");
                 break;
             default:
-                if (score >= RR.RevoltIndependenceScore && keptLand && CanStandAlone(rebel) && CanLeave(rebel, crown)) WinIndependence(rebel, crown);
+                if (score >= RR.RevoltIndependenceScore && keptLand && CanStandAlone(rebel)) WinIndependence(rebel, crown);
                 else if (!keptLand || score < RR.RevoltTermsScore) Attaint(rebel, crown, atPeace ? (score < 0 || !keptLand ? "it lost the war" : "it won no terms") : "its cause is lost");
                 else SubmitOnTerms(rebel, crown);
                 break;
