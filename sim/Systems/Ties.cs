@@ -805,7 +805,8 @@ public sealed partial class Simulation
         }
     }
 
-    /// <summary>The share of a ring's people still tied to the same overlord now (the after-founder rows).</summary>
+    /// <summary>The share of a ring's people still tied to the same overlord now, or taken into his realm (absorbed: the ring
+    /// did not come apart there) (the after-founder rows).</summary>
     public double TieCircleKept(TieCircle c)
     {
         double all = 0, kept = 0;
@@ -813,6 +814,11 @@ public sealed partial class Simulation
         {
             all += c.People[i];
             int s = c.Subjects[i];
+            if (s >= 0 ? !State.Countries[s].Alive && State.Countries[s].AnnexedBy == c.Overlord : State.Provinces[-1 - s].Owner == c.Overlord)
+            {
+                kept += c.People[i];
+                continue;
+            }
             foreach (var t in RealmTies)
                 if (t.Overlord == c.Overlord && (s >= 0 ? t.Subject == s : t.Subject < 0 && t.People == -1 - s)) { kept += c.People[i]; break; }
         }

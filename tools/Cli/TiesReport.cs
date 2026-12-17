@@ -47,7 +47,7 @@ static class TiesReport
         {
             var s = sim.TieSubjectSum(t);
             o.AppendLine($"    {sim.TieSubjectName(t),-34} → {sim.CountryName(t.Overlord),-24} {Simulation.GradeName(t.Grade),-8} {(t.Payment == TiePayment.Goods ? "goods" : "coin "),-5} " +
-                         $"due {sim.TieDueNow(t),7:F1} ({t.Share:P1}) every {t.EveryMonths,2}m  {t.Days,5:F0}d  pull {s.Pull:F2}  refuse {s.Sum,7:F1} vs pay {s.Cost,7:F1}" +
+                         $"due {sim.TieDueNow(t),7:F1} ({t.Share:P1}) every {t.EveryMonths,2}m  {(double.IsFinite(t.Days) ? $"{t.Days,5:F0}d" : "  far")}  pull {s.Pull:F2}  refuse {s.Sum,7:F1} vs pay {s.Cost,7:F1}" +
                          $"{(t.Open ? "  OPEN" : "")}{(t.Arrears > 0 ? $"  arrears {t.Arrears:F1}" : "")}  [{t.Origin}{(t.Record != null ? " " + t.Record : "")}, since {new Date(t.Since).Year}]");
         }
         return o.ToString();
