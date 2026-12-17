@@ -1,0 +1,13 @@
+// SOUTH_AMERICA gazetteer for 1 January 1337: the continent south and east of the Isthmus of Panama (Colombia from the Darién gap), with Trinidad and Tobago, Aruba, Curaçao, Bonaire, Margarita and the islands off Venezuela, the Galápagos and the Falklands (uninhabited), and Tierra del Fuego. Schema: docs/design/earth.md, docs/design/orders.md, docs/design/production.md.
+// Nothing written survives from 1337 in South America: Spanish and Portuguese accounts of the 16th century, the dynastic traditions recorded then, and archaeology carry the weight; every record says which. See NOTES.md.
+// Religions: the folk religions of the continent's culture areas (no scriptural religion had reached it).
+[
+  {"id": "sa_andean", "name": "Andean religion (huacas, the ancestors' bodies, the mountain and water lords; oracles of Pachacamac and the coast)", "group": "folk", "color": "#b8860b"},
+  {"id": "sa_muisca_religion", "name": "Muisca religion (Sué and Chía, Bachué and Bochica; the temples of Sugamuxi and the sacred lakes)", "group": "folk", "color": "#d4a017"},
+  {"id": "sa_northern_andean", "name": "Religion of the northern Andes and the Caribbean coast (chiefs' ancestors, priest-shamans, the mamas of the Sierra Nevada)", "group": "folk", "color": "#a0782a"},
+  {"id": "sa_amazonian", "name": "Religions of the Amazon and Orinoco peoples (shamans, the ancestors, sacred flutes)", "group": "folk", "color": "#4f7a3a"},
+  {"id": "sa_tupi_guarani_religion", "name": "Tupi-Guaraní religion (the pajé and the karaí prophets; Tupã; the land without evil)", "group": "folk", "color": "#6b8e23"},
+  {"id": "sa_je_religion", "name": "Religions of the Jê and the peoples of the plateaux, the Chaco and the Pampas", "group": "folk", "color": "#8a7a4a"},
+  {"id": "sa_mapuche_religion", "name": "Mapuche religion (the machi, the ancestors, the pillán)", "group": "folk", "color": "#5a6e8a"},
+  {"id": "sa_fuegian_religion", "name": "Religions of Patagonia and the far south (Tehuelche, Selk'nam, Yaghan, Kawésqar)", "group": "folk", "color": "#7a7a8a"}
+]
