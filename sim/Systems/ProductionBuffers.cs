@@ -254,7 +254,7 @@ public sealed partial class Simulation
     /// herd against what the land carries. Null with pastoral off or no grass. <paramref name="capacity"/>: with the
     /// herding jobs' places all filled (the herd's normal).
     /// </summary>
-    public CropClass? GrassClass(int p, bool actual, bool withHerd = true, bool capacity = false)
+    public CropClass? GrassClass(int p, bool actual, bool withHerd = true, bool capacity = false, double handsAt = -1)
     {
         if (!ProductionPastoralOn || Map.Provinces[p].Sea) return null;
         var sys = GrassSystemOf(p);
@@ -271,9 +271,12 @@ public sealed partial class Simulation
             hands += x;
             tw += x * TechniqueJobFactor(p, slot);
         }
+        double tech = hands > 1e-12 ? tw / hands : 1;
+        if (!capacity && handsAt >= 0) hands = handsAt; // stage P1d (ProductionHands.cs)
+        else if (!capacity && HandsSplit(p)) hands = PooledLandHands(p) * Prod.HerdShare[p];
         var c = new CropClass
         {
-            Water = -2, System = sys, Area = area, Worth = area, Sown = 1, Level = sys.Level, Technique = hands > 1e-12 ? tw / hands : 1,
+            Water = -2, System = sys, Area = area, Worth = area, Sown = 1, Level = sys.Level, Technique = tech,
             Hands = hands, LabourDays = hands * D.ProductionDaysAHand * ProductionHealth(p),
         };
         c.Climate = ClimateFit(p, sys);

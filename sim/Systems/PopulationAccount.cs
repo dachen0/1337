@@ -26,6 +26,10 @@ public enum PopFlow
     MigrationOut,
     /// <summary>Pop groups too small to keep (under one person in a thousand), removed.</summary>
     Dropped,
+    /// <summary>Family on (Family.cs): births, before hunger's toll (which is FamineBirths). Natural then holds only the pop_growth modifiers other than war's.</summary>
+    Births,
+    /// <summary>Family on: ordinary deaths by age, infants included (negative).</summary>
+    Deaths,
     /// <summary>Deaths from epidemics: <c>Disease0 + disease index</c>.</summary>
     Disease0,
 }
@@ -79,7 +83,7 @@ public sealed class PopulationAccount
     public static string CauseName(Simulation sim, int cause) =>
         cause >= (int)PopFlow.Disease0 ? sim.Data.Diseases[cause - (int)PopFlow.Disease0].Id : CauseNames[cause];
 
-    static readonly string[] CauseNames = { "natural", "war", "unemployment", "famine_births", "famine_deaths", "migration_in", "migration_out", "dropped" };
+    static readonly string[] CauseNames = { "natural", "war", "unemployment", "famine_births", "famine_deaths", "migration_in", "migration_out", "dropped", "births", "deaths" };
 }
 
 public sealed partial class Simulation

@@ -415,6 +415,7 @@ public sealed partial class Simulation
             total += x;
         }
         PopAccount?.AddDisease(o.Disease, p, -total);
+        if (FamilyOn) FamilyEpidemicKill(o, p, total); // family (Family.cs): the dead by age
         return total;
     }
 
@@ -511,6 +512,7 @@ public sealed partial class Simulation
         };
         Epi.Active.Add(o);
         outbreakAt[d][p] = o;
+        if (FamilyOn) o.PriorYears = FamilyPriorYears(ds.LastStart[p]); // family (Family.cs): who was born since the last one
         ds.LastStart[p] = State.Day;
         ds.LastToll[p] = 0;
         ds.LastSeverity[p] = s;

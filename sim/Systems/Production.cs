@@ -341,7 +341,7 @@ public sealed partial class Simulation
     /// fit) and the technique: what the wild (ProductionCrops.cs WildYear) takes its share of the days against. The
     /// crops' days are the crop jobs' less the wild's share (foraging, fishing: in proportion to normal output).
     /// </summary>
-    List<CropClass> CropYear(int p, bool actual, List<CropClass> into, out double hands, out double days, out double norm, out double tech)
+    List<CropClass> CropYear(int p, bool actual, List<CropClass> into, out double hands, out double days, out double norm, out double tech, double handsAt = -1)
     {
         into.Clear();
         hands = days = norm = 0; tech = 1;
@@ -360,6 +360,9 @@ public sealed partial class Simulation
             cnt += slot.Count; tc += slot.Count * t;
         }
         tech = hands > 1e-12 ? tw / hands : cnt > 0 ? tc / cnt : 1;
+        // Stage P1d (ProductionHands.cs): the land's hands go to the crops and the grass by what a hand returns.
+        if (handsAt >= 0) hands = handsAt;
+        else if (HandsSplit(p)) hands = PooledLandHands(p) * (1 - Prod.HerdShare[p]);
         days = hands * D.ProductionDaysAHand * ProductionHealth(p);
         var s = Sett;
         double arable = s.Arable[p];
@@ -754,6 +757,7 @@ public sealed partial class Simulation
         for (int p = 0; p < n; p++)
             if (!Map.Provinces[p].Sea && State.Provinces[p].Pops.Count > 0)
                 State.Provinces[p].NormalHarvest = State.Provinces[p].Harvested = Gather(p, false, null);
+        EnsureHands(); // stage P1d (ProductionHands.cs): the hands as the fill has them, and 1337's returns
     }
 
     /// <summary>

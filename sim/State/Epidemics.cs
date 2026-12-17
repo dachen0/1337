@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace Sim.State;
 
 /// <summary>
@@ -94,6 +95,12 @@ public sealed class Outbreak
     public double[] DeathsByClass = Array.Empty<double>();
     /// <summary>Thousands who were infected so far (dead or recovered).</summary>
     public double Cases;
+    /// <summary>
+    /// Family (Family.cs): years from the province's previous outbreak of the disease to this one's start, −1 if there
+    /// was none; the people born since have no immunity. Set only with family on (0, the default, is not written: every
+    /// age then counts as having lived through it).
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double PriorYears;
     /// <summary>
     /// Town and country, when the province's people are taken in two parts (disease_town_country_enabled,
     /// DiseaseSplit.cs). Then <see cref="Infected"/> is still the whole province's share and is worked out from the two

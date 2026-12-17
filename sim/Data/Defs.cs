@@ -198,13 +198,15 @@ public static class ModKeys
     public const string TechniqueSpread = "technique_spread";
     /// <summary>Change in how much a port learns and trades by sea (shipbuilding, navigation).</summary>
     public const string Shipping = "shipping";
+    /// <summary>Change in ordinary mortality at every age (family: × the group's level).</summary>
+    public const string Mortality = "mortality";
 
     public static readonly HashSet<string> All = new()
     {
         TaxEfficiency, ProductionEfficiency, Manpower, PopGrowth, PopCapacity, Satisfaction,
         Assimilation, Conversion, FortLevel, Defence, ArmyMorale, ArmyMaintenance, CombatAbility,
         SiegeAbility, BuildCost, Harvest,
-        HarvestVariability, Interest, Quarantine, TechniqueSpread, Shipping,
+        HarvestVariability, Interest, Quarantine, TechniqueSpread, Shipping, Mortality,
     };
 
     /// <summary>Keys shown as absolute numbers rather than percentages.</summary>
