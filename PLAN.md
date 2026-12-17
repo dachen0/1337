@@ -338,7 +338,7 @@ simulation's event queue (a character is visited on its birthday), so thousands 
 The three skills are a placeholder. §5.12 and `docs/design/persons.md` say what replaces them: one hidden aptitude,
 knowledge by field gained from a person's career, ties that store facts, and a second, light tier of persons.
 
-### 5.4 Disease (round one built; round two follows the population account)
+### 5.4 Disease (round one built; round two built 17 December, its findings below)
 
 Plague, and the endemic diseases of camps and towns, are systems: an outbreak has a state per place (susceptible,
 infected, recovered shares of the population), spreads along land routes, sea links and with armies, and is
@@ -376,6 +376,17 @@ own evidence and the population is read afterwards.
 
 Each round reports the same account and the same one-switch runs, so that what a mechanism is worth is measured
 and not assumed.
+
+**Round two as built (17 December; `docs/design/disease.md`).** The three causes under item 1 are systems now: who can
+catch it is refilled by births and newcomers, how hard it strikes follows who lives there now, and it returns by
+contact with the places where it persists and meets quarantine as a practice. On one seed of the generated world
+the people stand at half their 1337 number a century on (a quarter without the round) and still fall to under a
+third by 1737. What is left, by the round's own evidence: later plague still takes 6 to 7 per 1,000 a year against
+about 2.5, and the intervals between returns are not reproduced, because a province is too coarse a unit for an
+outbreak (towns and villages within it: land and settlement's next stage); controls are barely adopted; and items 2
+to 6 above are untouched by it. Next in the chain, in order: what output is made of (§5.15, stage P1 under way),
+household formation answering to land and wages (family), then towns. On the whole Earth one more: ships must carry
+sickness only where ships sail (under way), or an ocean is no barrier.
 
 ### 5.5 Campaigning (sketch)
 
@@ -523,7 +534,7 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | design `settlement.md`; built after wages; climate over time building |
 | **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; first version built on `agent/money`; extended by §5.14 (one ledger, mines as the only source of coin) |
 | **How states grow** | Capacity as six things each held by someone (registers, collectors, consent, commissions, creditors, standing companies); the chain from taxpayer to treasury with each hand's share; offices sold, farmed or salaried; the war ratchet and where it fails; the nobility's stake in the state; how much the ruler weighs, by who holds each function | Without it 1737 is 1337 with larger numbers. The divergence between tax states, venal monarchies, noble republics, farmed empires and composite monarchies is the period's main political story; it must come from bargains priced at each crown's own borrowing rate, not from reforms that fire | design `state.md` |
-| **Ventures (to be revised: the whole Earth is on the map, Phase 6c)** | Written for the world past the map's edge as a few dozen records: far shores as market nodes (people, rulers, offers, diseases) and the legs to them. On the whole Earth the shores are real provinces and peoples and the legs are sea routes; what remains is who pays for an attempt, what comes back and who learns of it. Routes learned by paid attempts and leaked through pilots and charts; ventures by crowns, towns, merchants and chartered companies; posts and colonies held through governors over months of sailing; American silver and its drain east; the forced trade in people, Atlantic and Mediterranean, as flows with their dead; new crops and diseases | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `ventures.md` |
+| **Ventures and the known world** | Who knows of what, how well and as of when (rumour, report, itinerary, chart; by region, sea zone and route; held by courts and trading communities, carried by people; learned by going, talking at shared markets, hiring pilots, buying, capturing and print; lost when not sailed or not written). Within regular contact a court's picture is as old as its couriers; beyond it news comes only when someone returns. A venture is an investment with named funders paid through the ledger, sailed leg by leg on the map's winds and currents, that brings back goods and knowledge or does not come back. Forced trade in people as flows with their dead; posts and colonies through frontiers, settlement and production | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `known_world.md` (stages KW0–KW5), `ventures.md` (revised 17 December) |
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
 | **Bureaucratic empires** | Rule by salaried, examined, rotating officials over a registered peasantry: a gentry whose cooperation collection needs, registers that go stale, fixed quotas, granaries as a duty; decay and recovery from mechanisms, never a clock; the tribute order and sea bans | the state, realm, harvests | design `bureaucracy.md` (officials as a body with oversight; clerks; the gentry as a body per region; registers and quotas that decay from visible causes; public stores; investiture on ties; sea bans); built after the state's first stage |
 | **Woodland, fuel and materials** | A second material constraint beside food: one stock of wood per province drawn on by hearths, iron, salt, building and ships; fuel in the cost of living; peat and coal as practices; ship timber and naval stores as strategic trade; forest rights as a grievance | settlement, markets, know-how | design `woodland.md` (a yearly wood account per province; fuel, coal, timber and naval stores as goods moved by water; coal replacing wood use by use; ship oak that takes a century); built after settlement and the markets' speed work |
@@ -832,6 +843,14 @@ treasuries, lords' chests and markets hold a balance; pops, the church, towns, l
 carriers are named and hold nothing. The first version of money (`docs/design/money.md`) is closed inside the
 markets (its only outside flows are coin struck, worn and drained), but treasuries and chests sit outside it.
 What follows closes the rest.
+
+**Where it stands (17 December).** The ledger is built (`ledger_enabled`, off): coin by holder and metal, every
+payment from coin that exists, dues in coin and kind, coinless markets on the whole Earth. With it on the books
+close: nothing is made from nothing or paid to no one. It stays off because it exposes the next gap: lords keep
+what is left of each half-year, hold two thirds of the world's metal within thirty years, and prices fall by about
+70 percent. The saving was there before as bare numbers. The cure is not a rule on hoards but the spending that
+history shows (households, wages, building, plate, alms) paid to holders who exist: pop wealth by holding band,
+under way.
 
 **One ledger.**
 
@@ -1149,12 +1168,15 @@ Rough sizes assume **one developer, part-time**. Treat them as orders of magnitu
   with its people where thin; nobody is dropped, except, today, 1.06 million on islands smaller than the map's
   grain. It costs about twenty seconds a simulated year, the courts' decisions the largest share. What a court
   lacks is knowledge of far places, not map: each realm has a known world that grows by people who went and came
-  back (design under way: `docs/design/known_world.md`).
+  back (design: `docs/design/known_world.md`; stages KW0–KW5).
 - What the whole Earth asks of the rules: crops, animals and diseases as data on places and peoples, carried only
   by people; seasons by true latitude; winds and currents as sea data; ventures (§5.9) revised from records
   beyond the map's edge to attempts on real seas and shores.
 - **Done when:** `--world earth` loads, validates and runs 400 years, and an independent review of the borders
-  and rulers against a historical atlas finds no gross errors.
+  and rulers against a historical atlas finds no gross errors. And nothing in the opening of the oceans is tied to a
+  year: a run with the calendar shifted by a century ends on the same state, and across 20 seeds of 400 years the
+  long-run report shows when, if ever, the Atlantic, the Cape route and the Pacific return were opened, by whom
+  and why.
 
 ### Phase 7: Depth layer B: economy and narrative (8–12 weeks)
 - Goods and markets with prices (wages and building profits now follow them), trade between markets, technology/innovation spread,
