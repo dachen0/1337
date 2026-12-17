@@ -164,4 +164,22 @@ public class GlobeTests
         Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
         foreach (var army in a.State.Armies) Assert.False(data.Map.Provinces[army.Location].Impassable);
     }
+
+    /// <summary>
+    /// The globe saved in the middle of a month and loaded goes on exactly as the game it was saved from: every index and
+    /// cache the simulation keeps between days (rulers and regents by country, the living by country and house, armies by
+    /// owner, the sea flows by port, the borders' and wars' matrices) is rebuilt from the state alone.
+    /// </summary>
+    [SlowFact]
+    public void GlobeSaveAndLoadContinuesIdentically()
+    {
+        var data = LoadGlobe();
+        var a = Simulation.NewGame(data, 1337);
+        for (int i = 0; i < 200; i++) a.Tick();
+        var b = SaveGame.Load(data, SaveGame.Serialize(a), out var warnings);
+        Assert.Empty(warnings);
+        Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
+        for (int i = 0; i < 200; i++) { a.Tick(); b.Tick(); }
+        Assert.Equal(SaveGame.StateHash(a.State), SaveGame.StateHash(b.State));
+    }
 }
