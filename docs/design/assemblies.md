@@ -193,3 +193,115 @@ regencies, elective capitulations, other assemblies.
   gazetteer; the map assembler passes them through.
 - **Taxing without consent at half yield** stays as a placeholder, marked unverified in the defines, on the recheck
   list.
+
+## As implemented (agent/assemblies)
+
+Code: `sim/Systems/Assemblies.cs` (state, collection, depth, grievances, promises, the interfaces),
+`AssembliesStance.cs` (who sits, estate weights, the one stance function, the forecast), `AssembliesSession.cs`
+(commands, summons, the session, petitions, grants, taxing without consent), `AssembliesAi.cs`,
+`AssembliesBusiness.cs` (the questions put to the player through the realm's business); `sim/State/Assemblies.cs`,
+`sim/Data/AssemblyDefs.cs`; data in `common/assemblies/00_assemblies.json` (every rule with its source or marked
+[estimate] / [unverified]) and `assembly` on each realm type. Front end `game/src/UI/AssemblyUi.cs` (one
+`[UiModule]`: the assembly panel, G, `--panel=assembly[:TAG]`; a country-panel section; the Assemblies map mode).
+Harness: `sim/Stats/AssembliesCollector.cs`, targets in `data/plausibility/45_assemblies.json`; CLI
+`p1337 assemblies [--years N] [--seed S] [--country TAG] [--save f] [--war-budget]`. Events 1360 (`AssemblyOpens`)
+and 1361 (`AssemblyDecides`). Off (`rules.enabled` false): no state, the realm's war rate as before, hashes equal
+realism's.
+
+- **One assembly per realm** (coordinator), of the kind its realm type names (fragmented: diet, lords collect;
+  feudal: estates general, royal receivers, decided by majority; parliamentary: parliament, the estates' own
+  receivers; household: none). Per-polity overrides from the gazetteer are not wired (the gazetteer's realm types do
+  not reach the sim yet); `Assembly.Kind` is per assembly, so they can be.
+- **Who sits.** Each lord answers for itself; knights, clergy, towns and commons are blocs. Weights: lords by levy
+  pool and land; `ClergyWeight` and `TownsWeight` are interim (the clergy's and burghers' share of class output) until
+  the church's sees and chartered towns are holders. An estate's vote is its seats × √(weight / mean weight).
+- **One stance function** (`EstateStance`, shaped like `WarBacking`): custom of the kind, necessity (invaded,
+  attacked, a war it backs or not, an ally's war, debts), its own lands at stake, loyalty (lords) or contentment and
+  the ruler's standing (blocs), the last grant's failure, each grievance × (1 + depth), hard times, then the ask's
+  terms (the burden on its class in months of income, who collects, the concessions offered). Points become a share
+  by a logistic curve; the estates' shares combine by the kind's rule (weighted, majority, all). The forecast the
+  player sees is the same call.
+- **The bargain.** Each estate attaches petitions (the concession that redresses its worst grievance); those that
+  would move the grant are conditions. The crown answers each (`AnswerPetitionCmd`) or all (`AnswerAllPetitionsCmd`);
+  a refusal or lapse is the grievance "Our petitions were refused". Promises (no new tax for a year, no levy without
+  consent for twenty years, sound money, no confiscation) are kept by id and broken by the commands that contradict
+  them ("The king broke his word" on every lord and as a grievance). Court step 3 can read `Assembly.Promises`
+  (`Kind`, `Since`, `Until`, `Session`) as commitments.
+- **Grants** are collected monthly over their months from the named classes of the named provinces at
+  `efficiency_base + efficiency_depth × depth` (× grip for royal receivers, × compliance for lords); appropriated grants
+  stop at the peace. A grant is a row of state.md's collection chain (`Grant`: channel, collector, rates, consent,
+  last gross and net).
+- **Without consent** (`LevyWithoutConsentCmd`): half the yield (placeholder, unverified), "Taxed without consent" on
+  every lord × (1 + 2·depth), lenders' premium, the risings' new-tax term ×1.5, a grievance.
+- **Depth** moves yearly by grants weighted by who collects (coordinator's definition): d += 0.08·u·(1−d) −
+  0.025·d·(1−u) (decay lowered from structures.md's 0.04: with 0.04 most estates lapsed within twenty years of peace,
+  while France's general estates met about once a decade for 1340–1484 without lapsing). Stages: no longer summoned,
+  summoned at need, meets regularly, holds the purse (from which the estates collect).
+- **Business** (docs/design/business.md): `estate_petition` (one per petition, Actor `Estate` with the estate as Sub)
+  and `grant_answer` (the answer to an ask with conditions: grant them, refuse them, or "those worth their price", the
+  AI's rule). AI realms decide by `AiGrantsPetition` whether or not routed (tested equal over six years).
+- **Interfaces.** Risings: `TaxBurden(p, class)` (gold a head a year), `HeadTaxNow`, `TaxedWithoutConsentNow`,
+  `LastGrantDay(country)`. State: `GrantsBeingCollected`, `Grant` rows, `ClassTaxBurden`, `GrantIncome`,
+  `ExtraordinaryIncome`. Structures: `EstateMembers`, `EstateStance`, `EstatesMood`, `ClergyWeight`, `TownsWeight`.
+  Inbox: `OpenPetitions`, `PetitionBreakdown`, `PetitionValue`. Finance: `AssemblyRateTerm` (a guarantee lowers the
+  rate), the establishment follows ordinary revenue only. Not yet: `Succession.ExtraVoters` still returns nothing
+  (below).
+
+### What a granted war tax does to the men a crown keeps (16 December, fictional world)
+
+`p1337 prospects --years 100 --seeds 1,2,3,4`, assemblies on and off at the same code (off: the realm's war rate of
+dues as before). Wars declared by the AI, by twenty-year period:
+
+| Period | Took land (off / on) | Budget keeps no regiment at war | 0–1 regiments | Median muster | Mean war regiments |
+|---|---|---|---|---|---|
+| 1337–56 | 33.3% / 35.9% | 9.2% / 7.4% | 44.7% / 35.7% | 2,000 / 2,000 | 2.42 / 2.77 |
+| 1357–76 | 17.7% / 19.6% | 28.0% / 18.4% | 65.9% / 56.4% | 1,000 / 1,000 | 1.58 / 1.91 |
+| 1377–96 | 10.0% / 11.7% | 41.4% / 26.9% | 83.5% / 75.0% | 1,000 / 1,000 | 0.85 / 1.27 |
+| 1397–1416 | 6.3% / 5.8% | 45.7% / 38.9% | 88.2% / 82.1% | 1,000 / 1,000 | 0.77 / 0.99 |
+| 1417–36 | 3.2% / 2.4% | 60.7% / 40.7% | 94.4% / 86.6% | 0 / 1,000 | 0.49 / 0.84 |
+
+Grants move the war budget (a third more regiments at war, a third fewer wars with none) but not the outcome: the
+median crown still keeps one regiment, which cannot hold a siege, and the share of wars that take land falls as
+before. `p1337 assemblies --war-budget` (seeds 1 and 2, medians over realms at war, money in one regiment's monthly
+upkeep) locates it: the median realm at war has revenue for 1.2–1.6 regiments in the 1330s and 0.6–0.9 by the
+1420s, on or off; what its ordinary charges leave free falls from about 0.5 to under 0.1; grants are 10–16% of the
+revenue of realms at war. In England's war years a lay subsidy was worth more than a year of ordinary revenue
+(£38,000 against about £30,000, Unwin and Ramsay above) and one or more came every war year (1337: a three-year
+grant and a second levy within the year), so grants were most of the war revenue; here a subsidy is sized to output
+as England's was (0.8%), but the crowns' ordinary revenue is about 2.5% of output (England's £30,000 was about 0.6%
+of £4.7m), so a subsidy is a third of a year of it. The rest belongs elsewhere:
+
+- *The population and the economy* (population recovery, wages, settlement): revenue per regiment's upkeep halves
+  over the century because the population never recovers from the plague.
+- *Finance* (ordinary charges): the establishment absorbs nearly all ordinary revenue; the free margin is under a
+  tenth by 1400.
+- *Armies by source and the AI's war plan* (`agent/armies`): the war budget is sized to revenue, and the AI asks for
+  a grant to cover the deficit of that budget; a crown asked for the money for the army its aim needed [unverified
+  here: the usual reading of Edward III's grants of 1337 and 1346]. Sizing the ask to the prospect's muster is the next step here,
+  once the armies work says what an army for an aim is. One regiment never completing a siege is theirs.
+- *Customs grants* (assemblies with markets): England's wool subsidy, granted by parliament, yielded about as much as
+  the direct taxes [unverified here]; it is not a grant form yet (`markets.wool_exporter_customs_share_revenue` is low for the same reason).
+- *Withered assemblies* (here, with state capacity, state.md): where the general assembly lapsed the crown did not
+  go without war taxes but made them permanent (France: the aides and fouage after 1360, the taille from 1439; under
+  Charles V Normandy alone yielded 400,000–450,000 l.t. a year besides the gabelle, Radding, "Royal Tax Revenues in
+  Later Fourteenth-Century France", Traditio). Here a lapsed assembly (57% at year 100) leaves the crown with no war
+  tax unless it levies without consent (0.5 per realm-century); the tax for ever arises only in long defensive wars.
+
+### Rows (4 seeds × 100 years, on / off at the same code)
+
+In range: sittings in war, parliamentary 7.3 a decade [4–15]; refusals 15% [0–20%]; share granted 0.56 [0.45–1];
+a grant 1.2 years of ordinary revenue [0.3–3]; collection efficiency 0.69 [0.6–0.9]; depth drift +0.37 where
+granting often, −0.23 where rarely; `finance.defaults_per_century` 1.29 (off 1.65), `pop.growth_per_decade` now in
+range. Out of range: `assembly.sittings_war.feudal` 6.1 [0.5–6] and `.fragmented` 4.7 [0–4] (high: one assembly
+per realm stands for the general and the provincial estates together, while the target counts France's general
+estates only; owner: regional estates, a later version here with titles.md); `assembly.war_spending_share` 0.16
+[0.2–0.7] and `econ.crown_share_war` 2.9% [3–5%] (low: above); `finance.war_spending_with_loans` 4.8% [5–6%]
+(low, closer than off). The fork: 11% of assemblies hold the purse and 57% are no longer summoned at year 100.
+
+### Not yet
+
+`Succession.ExtraVoters`: an assembly's voice in a contested succession (§8: England 1327 and 1399, the Compromise
+of Caspe in 1412). No source gives the weight of the estates beside the lords' men; to be decided with the
+succession work. Regional estates; per-polity variants from the gazetteer; customs as a grant form; the ask sized to
+an army's plan; elective capitulations (Poland).
+

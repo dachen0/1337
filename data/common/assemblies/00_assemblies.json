@@ -12,7 +12,10 @@
     "enabled": true,                     // false: no assemblies; the realm's war rate of dues as before (saves unchanged)
 
     // ---- the ask
-    "subsidy_share": 0.008,              // a standard subsidy: England's fifteenth and tenth of 1334, £38,000, ≈ 0.8% of a year's output [calc] (assemblies.md §3); frozen until a new assessment
+    "subsidy_share": 0.008,              // a standard subsidy: England's fifteenth and tenth of 1334, £38,000 (Unwin ed., Finance and Trade under
+                                         // Edward III, 1918, "The estate of merchants", british-history.ac.uk/node/26122: "the normal Parliamentary
+                                         // grant of direct taxation brought in £38,000", against ordinary revenue of about £30,000, Ramsay's estimate),
+                                         // against England's output of £4.7m (Broadberry et al. 2010): ≈ 0.8% of a year's output [calc]
     "tenth_share": 0.1,                  // a clerical tenth: a tenth of the clergy's income (yield £16,000, 0.42 of a lay subsidy: church_towns_estates parameters)
     "max_subsidies": 6,                  // the most asked at once (England granted up to three fifteenths and tenths in a session [unverified])
     "max_tenths": 3,                     // "up to 3 in one grant" (church_towns_estates, modelling note 2)
