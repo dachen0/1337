@@ -64,9 +64,11 @@ Consequences recorded here so they are not forgotten:
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | running |
-| S1 | implement | Succession wars and rising aims (resumed; finishes its merge of `realism`; removes `CanLeave`) | `agent/succession` | running |
+| S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
+| C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
+| B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** structures (C1), armies (B2), HUD phase B (U2), know-how's last merge (K1),
+**Queue, in order as slots free:** HUD phase B (U2), know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -188,6 +190,19 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **agent/succession → realism (951541c): clean.** 230/230 tests; both worlds validate (start hashes `0CEAB8E9D41A7B3C`
+  fictional, `CA47C90CBA0F8B3A` earth); earth 12 years with invariants clean. Contested successions, depositions, wars
+  for the throne (a truce can suspend one), rising aims (throne, redress, independence at the edge) in place of the
+  coordinator's `CanLeave` stopgap, which is removed with its defines; demands and backing a claimant are business
+  kinds. Four seeds: risings crushed/terms/independent 49/44/1.4% (was 29/70/0.5), reigns ending violently 19% (41),
+  armed crises per large realm per century 4.6 (10.2). Left out of range as diagnoses: depositions 0.11 per
+  realm-century (target 1.4) and wars for the throne 0.25 (1.75), because a royal claimant holds no land and has no
+  following (apanages: titles, persons, the court); attainders reversed 10% (66%), because 74% of attainted houses
+  are extinct before a restoration is weighed (landless houses are not kept going: family, persons); line failures
+  within 25 years 44% against a historical quarter per generation (family). Interfaces for others: `Choose`,
+  `Candidates`, `OpenLaw` (hordes); `SetAsideHeir`, `AddClaim`, `BackerOf` (titles); `ExtraVoters` (assemblies,
+  towns); `OnClaimantDied` (battles). The business panel's "council's view" is one summed score: the court work
+  replaces it with separate opinions.
 - **16 Dec, after the reboot: the map's identity is a content hash (f93808f).** Two pinned-hash tests failed on the
   system .NET that had passed the night before on Microsoft's build of the same runtime version (10.0.16). Cause:
   `MapData.Hash` was FNV over the PNG file's bytes, and the two builds compress differently (bundled zlib-ng against
