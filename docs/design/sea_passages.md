@@ -127,7 +127,7 @@ research asks; Genoa's rumours of Gáldar and Cairo now come from the file too.
 - **SeaFleets** (`SeaFleets.cs`): unchanged except `MonthIndex`, which now shifts the season by the hemisphere only
   under `geo_season_by_place` (`SeasonShiftMonths`). The globe has it on (no change); on the generated world and Earth
   it is off, so fleets in southern zones there now read the calendar month: the generated world's 20-year hash
-  (seed 1) moves from `33A529E5C7E74B14` to `EA871789F0188ECB`; its start hash and every test pin stay.
+  (seed 1) moves from `4FD17AA9728E9A4F` to `4B850A3F2B3CF361`; its start hash and every test pin stay.
 
 ## 7. Saving and determinism
 
@@ -158,20 +158,21 @@ new year's reform). The diagnostics `PassageWorldMs` and `PassageLinks*` are tim
 
 ## 9. The globe before and after (17 December)
 
-Before: the zone count (`--mods sea_passages_off`); after: passages. Seed 1; runs under `out/tmp/sea_passages/`.
+Before: the zone count (`--mods sea_passages_off`); after: passages. Seed 1, on main e53f168 merged; runs under
+`out/tmp/sea_passages/m/`.
 
 | | Zone count | Passages |
 |---|---|---|
-| Sea links | 22,353 | 2,858 |
+| Sea links | 22,353 | 2,857 |
 | Markets with a port / with a sea link | 1,883 / 1,847 | 1,853 / 1,712 |
-| Link km: median, 90%, 99%, max | 906, 1,537, 2,157, 3,553 | 186, 653, 1,529, 2,988 |
-| Links over 1,000 / 2,000 / 3,000 km | 9,364 / 478 / 12 | 104 / 10 / 0 |
+| Link km: median, 90%, 99%, max | 907, 1,537, 2,157, 3,553 | 186, 653, 1,529, 2,988 |
+| Links over 1,000 / 2,000 / 3,000 km | 9,365 / 478 / 12 | 104 / 10 / 0 |
 | Link days: median, 90%, max | 15, 26, 59 | 3, 8, 26 |
-| Sea trade, 24 months | 18,760 gold a month (41.7% of trade between markets), 19,024 units | 8,675 gold a month (20.9%), 8,549 units |
-| New game (CPU) | 84.5 s | 84.6 s: the passage world 83 ms, the links 2.1 s |
-| 20 years (wall, loaded machine) | 853 s | 802 s (the markets' step 20.4 s → 12.8 s: fewer links) |
+| Sea trade, 24 months | 18,717 gold a month (42.0% of trade between markets), 18,951 units | 8,576 gold a month (20.9%), 8,475 units |
+| New game (CPU) | 42.2 s | 34.2 s: the passage world 96 ms, the links 2.1 s |
+| 20 years `--disease` (wall, shared machine) | 626 s | 571 s (the markets' step 23.6 s → 15.3 s: fewer links) |
 | Known world, 1337 check | 68 of 68 (derivation alone 39) | 68 of 68 (derivation alone 37) |
-| Start hash: globe / Earth / generated | `33525AA8E3463492` / `348C89BDB0664037` / `A4E1F8BC5A5590F5` | `209A35A35D8F3F01` / `DF6F649CBB2CEDAA` / unchanged |
+| Start hash: globe / Earth / generated | `A4FB69AF93F6C87F` / `FCDD704EED69C352` / `F523DB92398E17AB` (main's; the define off gives them exactly) | `6DC2973044BDFC5C` / `056A762A7BE4D92D` / unchanged |
 
 The longest links now: Socotra–Kollam (sewn ship, 2,988 km, 24 days), Hobyo–Nosy Be, Iceland to Asturias, Galicia
 and Cardiff (the knarr, a merchant ship, to any town within its 45 days: the known world's seam is where these would
@@ -184,12 +185,15 @@ Cape and Patagonian coasts), 16 open as a passage but no link (a port on the way
 trade with, 5 no people at the far end.
 
 **Ship-borne pandemic reach**, the Great Plague started at Caffa on 1 January 1337 (`run --outbreak
-great_plague:4053 --disease`, 20 years): by sea 295 introductions (347 before), 216 first infections by sea (253),
-sea hops at a median 3.3 km a day (4.5); 1% of people reached after 0.7 years (0.5), 25% after 3.5 (2.4), 27% in all
-(27%); 44.4M dead (43.7M). The same continents in both (the Pontic steppe, West Asia, Europe, Africa by Crete, Central
-Asia, Iran, North Asia); in neither India, China, the Americas, Iceland, Greenland or Oceania. Left to the game's own
-draw on seed 1 the plague began inland (Tash Komur with passages, Ergeni without) and reached no port; the bloody flux
-came in by sea 112 times (109 before).
+great_plague:4053 --disease`, 20 years; with main's town-and-country disease): by sea 1,818 introductions (2,182
+before), 477 first infections by sea (583), sea hops at a median 7.8 km a day (9.3); 25% of people reached after 1.2
+years (0.9), 90% after 2.8 (2.7), 92% in all (92%); 169.4M dead (171.0M). The zone count carried it by sea to Iceland
+(1338), Kamchatka (1339) and Guam (1340); passages did not in this run (Iceland is linked by the knarr and could be
+reached; Guam's links are the proa's, to Palau and the Carolines, none to the Philippines). In neither the Americas
+or Greenland. Left to the game's own draw on seed 1 the plague began in 1346 in Central Asia (Namangan with passages,
+Tash Komur without) and reached 92% of people in both: by sea 934 introductions (1,062), 493 first infections by sea
+(532), 25% of people after 1.1 years (0.9); the zone count carried it by sea to Western Australia (Ningaloo, 1347)
+and Guam (1348), passages to neither (Oceania only by land, at Vanimo in New Guinea).
 
 **The 1337 check:** 51 of 51 firm checks met, 8 at the edge (the research note §3; the table and reasons in
 `p1337 sea-passages check --world globe`). Open: the monsoon crossings by sewn ship (Aden–Calicut 50 days out in
@@ -207,7 +211,34 @@ Labrador, the road by which Norse things reached Skraeling Island; no passage cr
 
 On stage-1 Earth the check meets 12 of 12 on its map (44 off it).
 
-## 10. Next
+`--check` runs, every monthly check clean: generated 100 years `5D3C72F55BC34C79`, Earth 12 years
+`B4D29FD483D42D5C`, globe 5 years `6D3122245905D528` (seed 1).
+
+## 10. Reads and writes
+
+Sea passages write no saved state. `BuildNet` runs at the start, after a load, when the markets reform with a change
+(in January, every `market_reform_years`) and when a trade building (a harbour) is finished (`Economy.cs`).
+
+| State (owner) | Read or write | Where | When |
+|---|---|---|---|
+| The map: provinces, neighbours, coordinates, areas, straits (map loader) | read | `BuildPassageWorld` | once a game (the first `BuildNet` after a start or a load) |
+| The geography file: rain, rivers (`Geo`) | read | `BuildPassageWorld` (where water is) | once a game |
+| Harbour quality (`HarbourQuality`, the geography file, static) | read | `FormPassageLinks` | each `BuildNet` |
+| The sea data, `map/sea_climate.json` (data) | read | `LegSearch`, `Voyage` (`ZoneClosed`, `StepDays`) | one leg search per tradition and port a game (cached); `Voyage` only on demand |
+| The start: `history/setup.json` pops (culture, class, size), pop classes, `market_town_class` (data) | read | `BuildPassageWorld` (holders, towns, people) | once a game |
+| The traditions and defines (data) | read | everywhere | static |
+| The markets: each market's town (`State.Markets.List`) | read | `TownsNear` | each `BuildNet` |
+| The network being built: ports, days to town, land and river links (markets, `BuildNet`) | read | `FormPassageLinks` | each `BuildNet` |
+| The network's sea links (`MarketLink`, mode sea: ends, ports, days, km, carting days) (markets) | write | `FormPassageLinks` fills `BuildNet`'s sea links | each `BuildNet` |
+| The network's ports (markets) | filtered: a port needs people (`PassagePeopled`) | `BuildNet`'s port loop | each `BuildNet` |
+| The network's ports and links, a province's market (markets) | read | `SeaPassage(from, to)` | on demand (the CLI, tests); never in the tick |
+| `geo_season_by_place`, a zone's latitude (geography) | read | `SeaFleets.MonthIndex` (the fix in this change) | each fleet step, daily |
+
+Its own derived caches (the passage world, the legs, timings) are not saved and read nothing that changes in a game.
+Downstream, unchanged: the market flows (monthly), `DiseaseSailing.SailedLinks` (cached a day), the known world
+(`MarketLinks`), the map's trade view.
+
+## 11. Next
 
 - **Disease** (its owner): the coasting share, §6.
 - **Seasons** (their owners): `Campaign.cs` (line 59, the campaigning tables) and `Geography.cs` (237, the harvest
