@@ -83,6 +83,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CommitmentState? Commitments;
     /// <summary>Persons (Persons*.cs): aptitude, knowledge, careers and ties beside the family record; null, and not saved, while persons are off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PersonsState? Persons;
+    /// <summary>The known world (KnownWorld*.cs): who knows of what; null, and not saved, while known_world is off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public KnownWorldState? KnownWorld;
 }
 
 public sealed class ProvinceState

@@ -161,6 +161,7 @@ public sealed partial class Simulation
         sim.AssessThreats();
         sim.StartChronicle();
         if (sim.D.CourtCommitments) sim.StartCommitments(); // court step 3 (Commitments.cs)
+        if (sim.D.KnownWorldEnabled) sim.InitKnownWorld(); // the known world of 1337 (KnownWorld.cs): last, it reads markets, ties and know-how
         return sim;
     }
 
@@ -281,6 +282,7 @@ public sealed partial class Simulation
         YearlyPopulation();
         Run("structures", YearlyStructures);
         Run("prune_characters", PruneCharacters);
+        if (KnownWorldOn) Run("known_world", YearlyKnownWorld); // the known world (KnownWorld.cs): contact, talk, loss
     }
 
     // ------------------------------------------------------------------ lookups
