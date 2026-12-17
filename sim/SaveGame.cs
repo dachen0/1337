@@ -47,8 +47,15 @@ public static class SaveGame
     /// 17: a disease's carrier (DiseaseState.CarrierTown and CarrierCountry, written from the first carried outbreak;
     /// OutbreakSplit.Carried and the infected carriers of each part). Older saves still load; an outbreak under way in
     /// one is not carried and runs on as it began.
+    /// 18: raised once for a set of systems merged on 17 December, each behind a switch that is off: ended ties and
+    /// lineage (TiesState's log of ended ties, the lineage keys), the town record (GameState.Urban), merchants, firms
+    /// and guilds (the ledger's Firm, FirmSeat, Guild and GuildTown; WealthState.Firms, Guilds and GuildSeed), the
+    /// carried disease's window and seeds (OutbreakSplit.TownF and CountryF), the uses of grain beyond bread
+    /// (ProductionState.GrainOther) and the family's moves between classes. Older saves still load: each of these is
+    /// absent or empty in them and is made at first use. The number rises so that older code refuses a save that
+    /// carries any of them instead of dropping it unseen.
     /// </summary>
-    public const int FormatVersion = 17;
+    public const int FormatVersion = 18;
 
     /// <summary>The oldest format this build still reads, migrating it on load.</summary>
     public const int OldestReadableVersion = 7;
