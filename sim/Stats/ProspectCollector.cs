@@ -96,7 +96,7 @@ public sealed class ProspectCollector : StatsCollector, IProspectObserver
         public int MonthsKept;
         public bool Lost;
         public int SeparatePeaces;
-        public bool Rising => Aim == WarAimKind.Independence;
+        public bool Rising => Simulation.IsRising(Aim);
     }
 
     public readonly List<WarRecord> Wars = new();
