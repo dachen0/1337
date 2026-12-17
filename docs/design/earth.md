@@ -228,6 +228,16 @@ name when it is written); in short:
   emperors); and on the polity `"titular": [{ "title", "name", "born", "house" }]` for those who held a great title
   and ruled nothing (the northern court's emperors under the Ashikaga, the caliph in Cairo). Succession and titles
   read these when they are built; until then they are kept and shown.
+- **Additions from the Mesoamerica gazetteer (17 December 2026).** `"body"` may also be `"pair"` (a lord and lady
+  ruling jointly, a ruler with a co-ruler). A place with a `people` may carry `"order":
+  "bands|villages|chiefdoms|lordships"`, how that people was ruled: where it says `lordships` (the Huastec,
+  Totonac and southern Mixtec towns: many petty lords with tribute, nobles and commoners, no one over them) the
+  assembler makes small polities of the realm type the region's notes give, one to a town and its country, not
+  one `tribal` polity. `"uninhabited": true` marks land nobody had reached (islands): it is waste until found.
+  Works may be of kind `drainage` or `road`; deposits of kind `obsidian`, `mercury`, `turquoise`, `jade`; money
+  `means` take any id a region needs (`copper_axes`, `shell_beads`, `jade_beads`, `copper_bells`, `cacao`), each
+  explained in the record's note. A shrine whose reach went beyond its ruler's (Cholula, Cozumel, the Sacred
+  Cenote) has no field yet: it belongs to the belief design's pilgrimage, and is kept in notes until then.
 
 ## Stage 3: the Americas and Oceania (added 16 December 2026)
 
