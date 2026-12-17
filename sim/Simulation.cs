@@ -345,12 +345,23 @@ public sealed partial class Simulation
     {
         if (armiesDirty)
         {
-            foreach (var l in armiesAt) l.Clear();
-            foreach (var a in State.Armies) if (a.Fleet == 0) armiesAt[a.Location].Add(a); // aboard a fleet: at sea (Sea.cs)
+            // Only the provinces that held armies are cleared (a few hundred of 17,600, after every move).
+            foreach (int p in armiesAtUsed) armiesAt[p].Clear();
+            armiesAtUsed.Clear();
+            foreach (var a in State.Armies)
+            {
+                if (a.Fleet != 0) continue; // aboard a fleet: at sea (Sea.cs)
+                var l = armiesAt[a.Location];
+                if (l.Count == 0) armiesAtUsed.Add(a.Location);
+                l.Add(a);
+            }
             armiesDirty = false;
         }
         return armiesAt[province];
     }
+
+    /// <summary>The provinces whose list in <see cref="armiesAt"/> the last rebuild filled.</summary>
+    readonly List<int> armiesAtUsed = new();
 
     public Army? FindArmy(int id)
     {
