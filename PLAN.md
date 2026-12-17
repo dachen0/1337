@@ -521,7 +521,7 @@ express. Same rules: rates from research, no scripts, a design note and plausibi
 | **Steppe and household states** | Herds, pasture and mobility as an economy; raid and tribute as revenue; the horde that splits on succession. Rule by revocable grants and a slave household (iqta, timar, mamluks, devshirme), where office is not inherited and the centre is strong until the household turns on it | Half of the stage-1 map is ruled this way (the Horde, the Mamluks, the Ottomans, the Ilkhanate's heirs, Delhi). Modelling them as European kingdoms with other names would be wrong in every number | design `hordes_households.md`; building (first version) |
 | **Law, justice and order** | Who judges whom: royal, lordly, church and town courts competing for cases; justice as income and as the crown's reach; appeals; private war and feud where no court holds; banditry; lawyers as a rising group | Courts are how crowns actually grew between 1337 and 1737, and the main thing a lord's subjects wanted from a king | design `justice.md`; building (first version) |
 | **Land and settlement** | Cultivated land as something that grows and shrinks: clearance, drainage, colonisation and new towns when people press on land; deserted villages, forest regrowth and conversion to pasture when they do not. Migration between regions. A slow climate drift over the yearly weather | Four centuries change the map of where people live. The post-plague chain (§5.6) needs abandonment and sheep, and later growth needs reclamation | design `settlement.md`; built after wages; climate over time building |
-| **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; building (first version) |
+| **Money and bullion** | The stock of coin per market; mines, mints and the drain of silver eastward; a price level that falls in a bullion famine and rises with new silver; debasement as a tax on creditors and rent-takers | The bullion famine of the 15th century and the price revolution of the 16th both follow from the same stock-and-flow model; without it prices only move with harvests | design `money.md`; first version built on `agent/money`; extended by §5.14 (one ledger, mines as the only source of coin) |
 | **How states grow** | Capacity as six things each held by someone (registers, collectors, consent, commissions, creditors, standing companies); the chain from taxpayer to treasury with each hand's share; offices sold, farmed or salaried; the war ratchet and where it fails; the nobility's stake in the state; how much the ruler weighs, by who holds each function | Without it 1737 is 1337 with larger numbers. The divergence between tax states, venal monarchies, noble republics, farmed empires and composite monarchies is the period's main political story; it must come from bargains priced at each crown's own borrowing rate, not from reforms that fire | design `state.md` |
 | **Ventures beyond the map** | The world past the map's edge as a few dozen records: far shores as market nodes (people, rulers, offers, diseases) and the legs to them. Routes learned by paid attempts and leaked through pilots and charts; ventures by crowns, towns, merchants and chartered companies; posts and colonies held through governors over months of sailing; American silver and its drain east; the forced trade in people, Atlantic and Mediterranean, as flows with their dead; new crops and diseases | From the 1440s the ocean routes remake prices, customs, crowns' revenue and the Levant trade, and money's price revolution and drain east need a source and a sink. Who reaches the Cape or crosses the ocean, and whether anyone does, must come from reasons and practices, not dates | design `ventures.md` |
 | **Culture and language** | Languages with relatives and a distance between them, a written standard or none, and a few customs other systems read. Each class's speech pulled by the domains it lives in (home, marriage, market, church, courts of law, the ruler's court, letters); bilingualism as the slow middle step; shift by generations, reversible, held back by faith, endogamy, own law, quarters and the cost of switching; migration, towns and settlers carrying speech; chanceries and print making standards; the cost of ruling across a language line until clerks learn the tongue | The flat 1% a year assimilation to the owner's culture turns any province over in a few generations. In the period nobles changed speech within one to six generations while peasants kept theirs for centuries; conquerors more often took their subjects' tongue or kept apart than spread their own; standards and learned chanceries shaped how cheaply a realm was run | design `culture.md` |
@@ -810,6 +810,95 @@ post's account).
 Research: `docs/research/frontiers_and_borders.md` (it lists what could not be verified: among others whether a
 Granada truce was in force on 1 January 1337, the form of Alcañices, and several treaties known only from
 encyclopedia summaries). Design, data, build order and calibration targets: `docs/design/frontiers.md`.
+
+### 5.14 A closed economy: money, wealth and prices (owner's direction; research and design under way)
+
+The owner's direction of 16 December, in three statements:
+
+- **Money has clear sources and endpoints.** New coin is struck only from bullion mined from the ground. Every other
+  movement of money is a payment between holders, worked out by the economy.
+- **Pops and characters hold wealth, and families inherit it.** Guilds, businesses and the period's other economic
+  bodies exist as holders and actors.
+- **Every good and service has a price.** Speed comes second: build it, measure it, then optimise.
+
+Today the game does not meet any of the three. Output is valued in gold, incomes are shares of that value and appear
+each month, upkeep and building costs are paid to no one, and only crowns and lenders hold a balance. The first
+version of money (`docs/design/money.md`, built on `agent/money`, not yet merged) already treats coin as a stock of
+silver in each market, filled by mines and emptied by wear and the drain east, with a price level that follows it;
+but treasuries and incomes still sit outside that stock. What follows extends it to the whole economy.
+
+**One ledger.**
+
+1. *Every coin is in someone's hands.* A pop group's, a person's or a family's, a lord's, a crown's treasury, a
+   church's, a town's, a guild's, a firm's, a lender's, or on the road. A payment names its payer, its payee and its
+   cause (pillar 4). Nothing is paid to nowhere and nothing is received from nowhere.
+2. *Sources.* A mine yields bullion and a mint strikes it; that is the only new coin. Mines beyond the map (African
+   gold, later American silver) reach the map only as payment for goods, through the far shores (ventures, §5.9).
+   Debasement strikes more coins from the same metal: it moves wealth from creditors and rent-takers to the mint's
+   owner and makes none. The coin already in the world in 1337 is the opening stock, estimated from sources.
+3. *Endpoints.* Wear and loss; coin paid away beyond the map for goods (the drain east); hoards never recovered;
+   plate and ornament, which return when melted.
+4. *Credit is not coin.* A loan moves the lender's coin to the borrower. A bill of exchange or a banker's book
+   transfer is a claim between two holders that nets to zero. Credit lets the same coin do more work and fails when
+   a debtor defaults: the game opens in 1337 with the Florentine companies lending to a king at war.
+5. *Coin was not everywhere, and goods are kept in the same way.* Much of the economy of 1337 paid in labour and in
+   kind, and the ledger carries those payments too, by place and class; how far a place uses coin changes with
+   towns, trade and the stock of coin itself. The rule is the same for goods as for coin: nothing appears from
+   nowhere and nothing vanishes. A good is made by named land and labour, and ends by being eaten, worn out,
+   spoiled, lost or carried beyond the map. A payment in kind moves goods from one holder's stock to another's.
+6. *The invariants.* Each month, coin now equals coin before, plus coin struck from mined bullion, plus coin received
+   from beyond the map, minus wear, loss and coin paid beyond the map; and each good's stock reconciles with what
+   was made, moved, used and spoiled. The checks run with the other invariants (§9). A **money account** and a
+   **goods account** report every flow by cause, as the population and food accounts do (§5.4).
+
+**Wealth.**
+
+- *What is held:* coin; land and rights over it; buildings, tools and animals; stocks of goods and ships; claims
+  (loans made, rents bought, offices); less debts.
+- *Pop groups* hold wealth by class and place. It grows when what a class keeps (wages, §5.6) exceeds what it
+  spends, and it is what a famine, a forced loan, a ransom or a sack takes. It decides who can stock a holding,
+  pay an entry fine, buy a freedom, or survive a bad year.
+- *Persons and families* hold estates (§5.12). Inheritance follows the custom of the place and class: one heir or
+  division among heirs, dower and dowry, entail, and what the lord and the church take at a death. Wealth carried
+  between generations is why standing persisted and what the routes into the elite cost; the light tier of persons
+  holds it too.
+- *The distribution is a result to check,* not a setting: the share of the richest tenth and hundredth by region
+  and century, against the tax records.
+
+**Bodies.**
+
+- *Guilds.* Historians disagree on what guilds were for (training and quality, or advantage for their members);
+  the game models what they did and lets the effects follow: limits and fees on entry, apprenticeship (how know-how
+  passes, §5.7), rules on price and quality, a common chest, seats in a town's government (towns, §5.6).
+- *Businesses.* The period's forms, each with owners, capital, a line of work, profits paid out and the ability to
+  fail: the partnership for one voyage, the standing company with branches, ships and mines owned by shares, the
+  workshop and the merchant who puts out work, the demesne run as an enterprise, the banker who takes deposits, and
+  later the chartered joint-stock company and the public bank.
+- *Others:* fairs and staples, a town's or a crown's funded debt, the church as a corporate holder, hospitals and
+  confraternities, commons.
+
+**Prices.** Every good and service is priced where it changes hands: goods at markets (built for some goods:
+extended to all); labour (wages: built); land (rent: built; the sale price of land follows rent and the going rate of
+interest); money (interest: built for crown loans, extended to all lending); carriage and freight (today a cost:
+becomes a service sold by carriers and shipowners); soldiers' hire (armies by source); building work; the fees of
+law, letters and office. Where coin is not used the price is in kind.
+
+**Order of work.** (1) The money account on the present code: how much coin is made from nothing and paid to no one
+today. (2) Money v1 merged and the purse closed: treasuries, lords, church, towns and lenders inside the ledger.
+(3) Pop groups' wealth and payments for goods through markets. (4) Persons' and families' wealth, and inheritance.
+(5) Guilds, firms and credit. (6) Every good and service priced. A performance pass follows each stage's
+measurement, not before.
+
+**Tests.** Strike nothing for fifty years: prices fall, and where coin grows scarce payments go back to kind. Let a
+king hoard: prices fall in his realm and nowhere else at first. Open a mine: prices rise first near it. Default on
+a banker: his depositors lose and credit shrinks along his branches. Give one family a windfall: the difference
+shows in the next generation's marriages and offices and nowhere before. Total coin always reconciles.
+
+Sources to be verified by the research (from memory): Spufford 1988 and Day 1978 on coin and the bullion famine;
+Mayhew on England's coin stock and velocity; Flynn and Giráldez on silver's flow east; Alfani on the distribution of
+wealth; Epstein 1998 against Ogilvie 2019 on guilds; de Roover on banks and bills; Hunt 1994 on the Florentine
+companies. Research: `docs/research/wealth_and_enterprise.md` (to be written). Design: `docs/design/money.md` for
+coin and the ledger; `docs/design/wealth.md` for holders, inheritance, bodies and prices (to be written).
 
 ---
 
