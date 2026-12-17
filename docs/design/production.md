@@ -839,7 +839,51 @@ allocation's hands; `Settlement.cs` `MonthlySettlement` calls `HandsYear`. Mod `
 worked below its floor (its days spread over more pasture than they can work, output in proportion to days): its last
 hand returns the same however few herd, while a crop hand's returns more as crop hands fall, so by food alone the
 hands go to the crops. The grass comes back only where its return in money rises against grain's (wool, hides and meat
-at their prices: P5), which is the evidence's mechanism (P§1.12). **Paired tests** (`ProductionHandsTests`): the start is the fill as it was;
+at their prices: P5), which is the evidence's mechanism (P§1.12). As a first step the split reads the grass's return
+in money against 1337: a quarter of it wool at its market's price (`production_grass_wool_share`), the rest meat and
+milk at grain's, the crops' at grain's (grain's price over about a year, from the running ration).
+
+**Diagnosis: where a poor year's price is damped** (CLI `markets --probe harvest --years 20`, generated seed 1; the row
+`harvest.price_rise_poor_year` reads the province's price at its harvest, people-weighted, over the whole run). At a
+yield of 0.67–0.8 (mean 0.74) the province's price at the harvest is 1.46 off and 1.63 on, +0.57 and +0.61 against its
+own normal-year price (0.93, 1.01): Davenant–King's mark (a quarter short, about +1.0) is half met at the harvest, and
+the market's price moves only +0.16 off and +0.20 on. The damping, in order:
+1. *Demand that gives way too easily above the ration* (`Harvest.cs` `PriceAtRation`: elasticity 0.4 below 1.3 rations,
+   `food_surplus_elasticity` 1.0 above). A normal year's land food is 1.16–1.18 times need, so the first sixth of a
+   shortfall is priced at elasticity 1: from 1.55 rations to 1.3 the price rises a fifth, not the half King's rule
+   gives. King and Davenant priced the whole crop, ale and fodder included.
+2. *After the pandemic the land feeds 1.3–1.4 times need*: a quarter short never takes the ration below 1.3, so the
+   price hardly moves; over a hundred years those years dominate the row (0.19).
+3. *Smoothing:* trade within the market (5% of a year's need in the poor band) and the stores (4%); the market's own
+   price is set on the market's pooled food and waits in the harvest month for the new crop (`Markets.cs`).
+4. *The row's reference:* the price against 1, not against the province's normal-year price (0.93 off).
+The cure of 1 is the harvest's price rule (a single elasticity on the whole supply, ale and fodder priced as grain);
+of 2, nothing (it is the evidence after 1348: grain was cheap); 3 and 4 are markets' and the collector's.
+
+### P5 seam: herds as stock, what they yield at its price (specified; built here: the herd's wool in the split above)
+
+- *Animals by kind* (`ProductionState.Beasts`, province × kind, head): draught oxen, horses, cattle, sheep and goats,
+  pigs; camels, yaks and llamas where the gazetteers' animals name them (`history/crops.json`; `common/crops` beasts).
+  The start splits the P1b herd (livestock units) by the record's animals and the grass system's mix; each kind its
+  unit weight (an ox 1, a horse 0.8, a cow 0.8, a sheep 0.1, a pig 0.2).
+- *A year's flows per kind:* born (`increase` by kind, against the feed), died (a base rate, the winter's and the
+  drought's losses as P1b's), eaten (the households' slaughter: P1b's famine rule), sold (to the market at its price).
+  Murrain waits.
+- *Yields as goods on the markets at their prices:* wool (sheep), hides and tallow (cattle, oxen, horses: `materials`),
+  meat and dairy (`food`), each a quantity a head a year; supplied to the province's market through a named hook
+  (`Markets.cs` supply: the herd's goods as the jobs' are, so the sale is the slot's and the money rule holds: no gold
+  moves outside `Pay` or a named hook). The herding jobs' value then includes the wool and hides at their prices, and
+  wages' land factor no longer counts the grass as food alone.
+- *Draught as days:* oxen and horses give ploughing days (`draught_share` of the arable systems' custom days, `draught_hand`
+  days of a beast for a hand's); too few draught beasts lower the crop's days (u), the cart's days carry the harvest.
+- *Feed:* grass first, then fallow and stubble, then the crop's feed share (`feed`): in a short year the beasts eat
+  less or are killed (P1b), in a long one more are kept: grain's demand beyond bread (the price diagnosis' item 1).
+- *Land turns between arable and grass by rent:* the last hectare of each at its prices (grain, wool, meat, hides) less
+  its days at the day's last return (P1d); settlement's conversion reads it (now by food alone, P1b).
+- *The wealth bands own the beasts* when `wealth_bands` is on (W2's livestock): each band's beasts in proportion to its
+  land (the full holders' oxen, the smallholders' cow and pig, the demesne's flock); the sales are the band's income
+  through its `Pay`; famine slaughter from the poorest band first. Not wired: it needs the bands' stock slots.
+ **Paired tests** (`ProductionHandsTests`): the start is the fill as it was;
 grass left empty draws hands back a tenth of the gap a year, to 1337's split; a use's last hand returns less as hands
 are added; off nothing splits.
 
