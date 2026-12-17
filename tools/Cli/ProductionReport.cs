@@ -189,8 +189,9 @@ static class ProductionReport
                 Add(11, c.Area);
                 Add(12, c.Area * c.Sown);
                 string key = $"{c.System.Id} ({GameData.FarmingWaterClasses[Math.Max(0, c.Water)]})";
-                if (!systems.TryGetValue(key, out var v)) systems[key] = v = new double[6];
+                if (!systems.TryGetValue(key, out var v)) systems[key] = v = new double[9];
                 v[0]++; v[1] += c.Area; v[2] += c.Hands; v[3] += c.Gross; v[4] += c.LabourDays; v[5] += c.Worth * c.Sown * c.Days;
+                if (c.System == sim.MainFarmingSystem(p)) { v[6] += pop; v[7] += sim.State.Provinces[p].FamineDeathsLastYear; v[8] += sim.RationPerHead(p) * pop; }
             }
         }
         Console.WriteLine($"{sim.Date.Year}: region                 people k  crop hands k  arable kha  ha/head  u (days/custom)  yield/ha  out/day  seed/gross  ration  food/hand  sown  seed k  famine k");
@@ -204,8 +205,8 @@ static class ProductionReport
                               $"{F(acc[r, 6] > 0 ? acc[r, 7] / acc[r, 6] : 0, 2),11} {F(acc[r, 8] / acc[r, 0], 2),7} {F(acc[r, 9] > 0 ? acc[r, 10] / acc[r, 9] : 0, 2),10} {F(acc[r, 11] > 0 ? acc[r, 12] / acc[r, 11] : 0, 2),5} {F(acc[r, 13], 0),7} {F(acc[r, 14], 1),9}");
         }
         if (systems.Count == 0) return;
-        Console.WriteLine("  farming system (water)                       classes   arable kha  hands k   u     yield/ha  out/day");
+        Console.WriteLine("  farming system (water)                       classes   arable kha  hands k   u     yield/ha  out/day  people k  ration  famine k");
         foreach (var (k, v) in systems)
-            Console.WriteLine($"  {k,-44} {F(v[0], 0),8} {F(v[1], 0),12} {F(v[2], 0),8} {F(v[5] > 0 ? v[4] / v[5] : 0, 2),5} {F(v[1] > 0 ? v[3] / v[1] : 0, 2),10} {F(v[4] > 0 ? v[3] / v[4] : 0, 3),8}");
+            Console.WriteLine($"  {k,-44} {F(v[0], 0),8} {F(v[1], 0),12} {F(v[2], 0),8} {F(v[5] > 0 ? v[4] / v[5] : 0, 2),5} {F(v[1] > 0 ? v[3] / v[1] : 0, 2),10} {F(v[4] > 0 ? v[3] / v[4] : 0, 3),8} {F(v[6], 0),9} {F(v[6] > 0 ? v[8] / v[6] : 0, 2),7} {F(v[7], 1),9}");
     }
 }

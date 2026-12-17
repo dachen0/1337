@@ -455,20 +455,34 @@ public sealed partial class Simulation
 
     /// <summary>
     /// The month's eating (ConsumeFood, after the larder's share): where it would leave the households below
-    /// production_seed_eaten_below rations, they eat the seed reserve, month by month as the hunger bites, up to that
-    /// line (design §1.4: "seed and grain first", and in famine it goes). Returns the seed eaten (thousands of rations).
+    /// production_seed_eaten_below rations, the farming households, who hold the seed, eat their share of the shortfall
+    /// from it, month by month as the hunger bites (design §1.4: "seed and grain first", and in famine it goes; the
+    /// province's other people, a town's above all, do not eat the farms' seed). Returns the seed eaten (thousands of rations).
     /// </summary>
     internal double EatSeed(int p, double eat, double pop)
     {
         if (!ProductionCropsOn) return 0;
         double seed = Prod.Seed[p];
         if (seed <= 0) return 0;
-        double want = D.ProductionSeedEatenBelow * pop / 12.0 - eat;
+        double want = (D.ProductionSeedEatenBelow * pop / 12.0 - eat) * FarmShare(p);
         if (want <= 0) return 0;
         double take = Math.Min(want, seed);
         Prod.Seed[p] = seed - take;
         if (FoodAcct is { } fa) { fa.SeedEaten[p] += take; fa.Eaten[p] += take; } // counting only (FoodAccount.cs)
         return take;
+    }
+
+    /// <summary>The farming households' share of the province's people: crop hands against all the hands at work.</summary>
+    double FarmShare(int p)
+    {
+        var j = Jobs(p);
+        double crop = 0, all = 0;
+        for (int i = 0; i < j.Slots.Length; i++)
+        {
+            all += j.Filled[i];
+            if (CropSlot(p, j.Slots[i])) crop += j.Filled[i];
+        }
+        return all > 1e-9 ? crop / all : 1;
     }
 
     /// <summary>The month of the province's sowing: its harvest month plus its main class's sowing lag.</summary>
@@ -515,8 +529,8 @@ public sealed partial class Simulation
 
     /// <summary>
     /// Sowing: the seed held sows the area the hands can work; where the reserve is short, grain from the stores and
-    /// then from the food in hand makes it up (they sow first, wealth §3.4: "seed and grain first"), as far as it leaves
-    /// the households hunger_full rations to the harvest; the rest of the arable lies unsown.
+    /// then from the food in hand makes it up (they sow before they eat, wealth §3.4: "seed and grain first"); what no
+    /// grain is left for lies unsown.
     /// </summary>
     void Sow(int p)
     {
@@ -534,8 +548,7 @@ public sealed partial class Simulation
         double shortBy = need - pr.Seed[p];
         if (shortBy > 0)
         {
-            double keep = D.HungerFull * TotalPop(p) * MonthsToHarvest(p, Date.Month) / 12.0;
-            double spare = Math.Max(0, ps.Stores + ps.Food - keep), take = Math.Min(shortBy, spare);
+            double take = Math.Min(shortBy, Math.Max(0, ps.Stores) + Math.Max(0, ps.Food));
             if (take > 0)
             {
                 double fromStores = Math.Min(take, ps.Stores);
