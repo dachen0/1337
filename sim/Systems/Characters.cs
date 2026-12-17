@@ -162,6 +162,7 @@ public sealed partial class Simulation
         State.Characters.Add(c);
         IndexCharacter(c);
         CharacterCountrySet(c);
+        CharacterHouseSet(c);
         var h = HouseById(house);
         if (h != null)
         {
@@ -745,7 +746,7 @@ public sealed partial class Simulation
             // The headship follows the male line (agnatic primogeniture within the house), then the senior member.
             foreach (var c in Line(dead, true, x => x.Alive && x.House == h.Id && !x.Church)) { next = c; break; }
             if (next == null)
-                foreach (var c in State.Characters)
+                foreach (var c in LivingOfHouse(h.Id)) // the same members in the same order as a walk over all (CharacterIndex.cs)
                 {
                     if (!c.Alive || c.House != h.Id) continue;
                     if (next == null || Senior(c, next)) next = c;
