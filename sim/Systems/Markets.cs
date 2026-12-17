@@ -195,7 +195,10 @@ public sealed partial class Simulation
             for (int g = 0; g < t.CustomsByGood.Length; g++)
                 if (t.CustomsByGood[g] > 0.005) b.Note($"      {Data.MarketGoods[g].Name}: {Breakdown.Num(t.CustomsByGood[g], 2)}");
         }
-        return t.Customs;
+        // Epidemics round two, stage 4: ships held in quarantine pay no duty (DiseaseControls.cs ControlTradeShare).
+        double q = ControlTradeShare(c);
+        if (q < 1) b?.Note($"      less the quarantine: ×{Breakdown.Num(q, 2)}");
+        return t.Customs * q;
     }
 
     /// <summary>Tolls the crown's towns took last month (an income line; Economy.cs adds it).</summary>
@@ -1189,7 +1192,7 @@ public sealed partial class Simulation
             double share = bySea ? D.FoodTradeSeaCapacity : D.FoodTradeLandCapacity;
             x = Math.Min(x, share * Math.Min(w.FoodNeed[a], w.FoodNeed[b]) / 12 - w.FoodUsed[li]);
         }
-        double silver = tradeSettling ? pa * gc.UnitValue * tradeLevel[a] : 0; // money (Money.cs): coin paid a unit
+        double silver = tradeSettling ? TradeUnitSilver(a, b, pa * gc.UnitValue * tradeLevel[a]) : 0; // money (Money.cs): coin paid a unit; the ledger: none to or from a coinless market
         if (silver > 0) x = CoinCap(b, x, silver);
         if (x <= 1e-9) return false;
         if (g == FoodGood) w.FoodUsed[li] += x;

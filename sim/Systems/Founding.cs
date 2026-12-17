@@ -275,10 +275,10 @@ public sealed partial class Simulation
         var fr = State.Frontiers ??= new FrontierState();
         var c = State.Countries[x.Country];
         c.Manpower -= a.Men;
-        double pay = a.OneOff - a.Works;
-        c.Treasury -= a.OneOff;
-        Book(MoneyCause.ArmyPay, CrownKind(x.Country), HolderKind.None, pay); // money account (MoneyAccount.cs): counting only
-        Book(MoneyCause.Construction, CrownKind(x.Country), HolderKind.None, a.Works); // money account (MoneyAccount.cs): counting only
+        // The party is paid where it gathers, and the works are bought there (the ledger, MoneyLedger*.cs: off, as a
+        // treasury debit booked from the crown to no one).
+        Pay(Holder.Crown(x.Country), MarketAt(a.From), MoneyCause.ArmyPay, a.OneOff - a.Works);
+        Pay(Holder.Crown(x.Country), MarketAt(a.From), MoneyCause.Construction, a.Works);
         int arrives = State.Day + (int)Math.Ceiling(a.MarchDays);
         var f = new Founding
         {
@@ -334,8 +334,7 @@ public sealed partial class Simulation
             return;
         }
         double pay = post.Men * post.PayPerMan;
-        State.Countries[h].Treasury -= pay;
-        Book(MoneyCause.Garrisons, CrownKind(h), HolderKind.None, pay); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(h), MarketAt(post.Province), MoneyCause.Garrisons, pay); // the men spend it at the nearest market (MoneyLedger*.cs)
         Schedule(State.Day + 30, EventKind.PostPay, post.Id);
     }
 

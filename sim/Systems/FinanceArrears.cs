@@ -244,11 +244,10 @@ public sealed partial class Simulation
         if (c.Treasury <= 0) return;
         double pay = Math.Min(c.Treasury, f.PayArrears);
         f.PayArrears -= pay;
-        c.Treasury -= pay;
+        PayArmies(c.Id, MoneyCause.ArrearsPaid, pay); // the ledger (MoneyLedgerBooks.cs): to the men where they stand; off, as before
         double h = Math.Min(c.Treasury, f.HouseholdArrears);
         f.HouseholdArrears -= h;
-        c.Treasury -= h;
-        Book(MoneyCause.ArrearsPaid, CrownKind(c.Id), HolderKind.None, pay + h); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(c.Id), CapitalMarket(c.Id), MoneyCause.ArrearsPaid, h); // the ledger (MoneyLedger*.cs): off, as before
         if (f.PayArrears < 0.01) f.PayArrears = 0;
         if (f.HouseholdArrears < 0.01) f.HouseholdArrears = 0;
         if (pay + h > 0.01 && f.PayArrears == 0 && f.HouseholdArrears == 0)

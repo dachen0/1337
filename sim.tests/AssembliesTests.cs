@@ -468,9 +468,9 @@ public class AssembliesTests
     public void AiPetitionsThroughTheQueueEqualTheDirectPath()
     {
         const int days = 6 * 365;
-        // Seed 9 since the structures (seed 5 has no petition in the six years with money and settlement): six refused, two granted.
-        var direct = Simulation.NewGame(w.Data, 9);
-        var routed = Simulation.NewGame(w.Data, 9);
+        // Seed 10 since disease round two reshuffled the small world (9 had no petition in six years): the guard stays.
+        var direct = Simulation.NewGame(w.Data, 10);
+        var routed = Simulation.NewGame(w.Data, 10);
         routed.Business.RouteAi.Add(EstatePetitionKind.Key);
         routed.Business.RouteAi.Add(GrantAnswerKind.Key);
         for (int d = 0; d < days; d++) { direct.Tick(); routed.Tick(); }

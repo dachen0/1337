@@ -233,9 +233,7 @@ public sealed partial class Simulation
         if (why != null) return CommandResult.Fail(why);
         var l = State.Realm.Lords[g.Lord];
         double v = GiftGratitude(l, g.Gold);
-        State.Countries[g.Country].Treasury -= g.Gold;
-        l.Treasury += g.Gold;
-        Book(MoneyCause.GiftToLord, CrownKind(g.Country), LordKind(l), g.Gold); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(g.Country), Holder.Lord(l.Id), MoneyCause.GiftToLord, g.Gold); // the ledger (MoneyLedger*.cs): off, as before
         Remember(l, $"{GiftReason} of {g.Gold:F0} gold", v);
         l.Loyalty = Loyalty(l);
         RealmChanged();

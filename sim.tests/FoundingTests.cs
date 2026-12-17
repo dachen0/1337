@@ -67,6 +67,9 @@ public class FoundingTests : IClassFixture<WorldFixture>
         return (GameData.Load(src), p, owner);
     }
 
+    /// <summary>This system alone off.</summary>
+    const string FrontiersOff = "\"frontiers_enabled\": false";
+
     /// <summary>No court looks to the future, so none founds (the player still may).</summary>
     const string NobodyFounds = "\"founding_horizon_years\": 0";
 
@@ -76,14 +79,14 @@ public class FoundingTests : IClassFixture<WorldFixture>
     [Fact]
     public void OffTheStateIsAsBefore()
     {
-        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("frontiers") + " }")), 7);
+        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("disease_round_two") + " }")), 7);
         int p = MakeUnheld(sim);
         for (int i = 0; i < 2 * 365; i++) sim.Tick();
         Assert.Empty(sim.CheckInvariants());
         Assert.Equal(-1, sim.State.Provinces[p].Owner);
         Assert.Null(sim.State.Frontiers);
         sim.State.Version = 5;
-        Assert.Equal("A3B9A0B4D5F4AD39", SaveGame.StateHash(sim.State)); // main at df2b350, before this system (province 43)
+        Assert.Equal("A3B9A0B4D5F4AD39", SaveGame.StateHash(sim.State)); // main at df2b350, before this system and disease round two (province 43)
     }
 
     /// <summary>On, in a world where everything is held, nothing is created and nothing changes.</summary>
@@ -91,7 +94,7 @@ public class FoundingTests : IClassFixture<WorldFixture>
     public void OnWithNoUnheldLandNothingChanges()
     {
         var on = Simulation.NewGame(w.Data, 3);
-        var off = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("frontiers") + " }")), 3);
+        var off = Simulation.NewGame(GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + FrontiersOff + " }")), 3);
         Assert.True(on.FrontiersOn);
         Assert.False(off.FrontiersOn);
         for (int i = 0; i < 400; i++) { on.Tick(); off.Tick(); }
@@ -140,7 +143,7 @@ public class FoundingTests : IClassFixture<WorldFixture>
         var bad = new MemoryDataSource(w.Source);
         bad.Put(HistorySetupData.DiplomacyPath, $"{{ \"claims\": [ {{ \"claimant\": \"{tags[0]}\" }} ] }}");
         Assert.Throws<DataException>(() => GameData.Load(bad));
-        var (offData, q, _) = UnheldWorld(WorldFixture.OffFrom("frontiers"), x => "{ \"claims\": [" + Claim(tags[0], x, "1320.1.1") + "] }");
+        var (offData, q, _) = UnheldWorld(FrontiersOff, x => "{ \"claims\": [" + Claim(tags[0], x, "1320.1.1") + "] }");
         var off = Simulation.NewGame(offData, 1);
         Assert.True(off.Unheld(q));
         Assert.Null(off.State.Diplomacy.ProvinceClaims);

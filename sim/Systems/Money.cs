@@ -94,6 +94,7 @@ public sealed partial class Simulation
         var mb = MoneyS.Markets[b];
         double s = Math.Min(gold * ma.Level, 0.2 * ma.Coin);
         if (s <= 0) return 0;
+        if (LedgerOn) return LedgerMoveCoin(a, b, s, kind); // the ledger (MoneyLedgerMarkets.cs): in the payer's metals
         ma.Ln[(int)kind] += Math.Log((ma.Coin - s) / ma.Coin);
         mb.Ln[(int)kind] += Math.Log((mb.Coin + s) / mb.Coin);
         ma.Coin -= s;
@@ -166,6 +167,7 @@ public sealed partial class Simulation
         payIn[a] += silver;
         payOut[b] += silver;
         if (ca != cb) foreignIn[a] += silver;
+        if (LedgerOn) LedgerSettle(a, b, silver); // the ledger (MoneyLedgerMarkets.cs): paid now, in b's metals
     }
 
     // ------------------------------------------------------------------ a new game
@@ -222,6 +224,7 @@ public sealed partial class Simulation
         ReckonRealms();
         foreach (var n in mm.Nodes) n.Yearly = NodeYearly(n);
         mm.Calibrated = true;
+        OpenLedger(); // the ledger (MoneyLedgerMarkets.cs), with ledger_enabled
     }
 
     // ------------------------------------------------------------------ markets re-formed
@@ -291,6 +294,8 @@ public sealed partial class Simulation
             if (b < 0) b = 0;
             if (b < nn) now[b].Coin += old[a].Coin;
         }
+        bool ledger = LedgerOn;
+        if (ledger) LedgerReform(now, moved, popOld, passed, old); // the ledger (MoneyLedgerMarkets.cs): metal by people
         mm.Markets = now;
         ReckonMarkets();
         double kappa = Math.Max(0.1, D.MoneyMonths);
@@ -305,7 +310,7 @@ public sealed partial class Simulation
                 for (int s = 0; s < hist; s++)
                     if (histW[b * hist + s] > 0) mk.History.Add(Math.Round(histSum[b * hist + s] / histW[b * hist + s], 4));
             }
-            if (mk.Coin <= 1e-9)
+            if (mk.Coin <= 1e-9 && !ledger)
             {
                 // A market with no past: the coin its trade needs, at the level of its neighbours' mean (1 if none).
                 double need = Math.Max(1e-6, kappa * mk.Mu * mk.Output);
@@ -318,7 +323,8 @@ public sealed partial class Simulation
             // Whatever the mixing left over is booked as the re-forming, so ln(coin) = base + Σ ln by flow holds.
             double sum = 0;
             for (int k = 0; k < nf; k++) if (k != (int)CoinFlow.Reformed) sum += mk.Ln[k];
-            mk.Ln[(int)CoinFlow.Reformed] = Math.Log(mk.Coin) - mk.Base - sum;
+            if (ledger && weight[b] <= 0) { mk.Level = 1; mk.Base = Math.Log(Math.Max(1e-12, kappa * mk.Mu * mk.Output)); }
+            mk.Ln[(int)CoinFlow.Reformed] = Math.Log(Math.Max(1e-12, mk.Coin)) - mk.Base - sum;
         }
         mm.ProvinceMarket = (int[])ms.ProvinceMarket.Clone();
         ReckonRealms();
@@ -371,6 +377,7 @@ public sealed partial class Simulation
             mk.Output = output[m];
             double share = pop[m] > 0 ? burghers[m] / pop[m] : 0, s = pop[m] > 0 ? serf[m] / pop[m] : 0;
             mk.Mu = Math.Clamp(D.MonetizationBase + D.MonetizationBurghers * share + D.MonetizationSerfdom * s, D.MonetizationMin, D.MonetizationMax);
+            if (MarketCoinless(m)) mk.Mu = 0; // the ledger (MoneyLedgerMarkets.cs): a coinless market pays in kind (L9)
         }
     }
 
@@ -465,13 +472,32 @@ public sealed partial class Simulation
             for (int m = 0; m < nm; m++)
             {
                 var mk = mm.Markets[m];
-                mk.Last[(int)CoinFlow.TradeIn] += payIn[m];
-                mk.Last[(int)CoinFlow.TradeOut] -= payOut[m];
+                if (!LedgerOn) // with the ledger on, trade was paid as it was settled (Pending)
+                {
+                    mk.Last[(int)CoinFlow.TradeIn] += payIn[m];
+                    mk.Last[(int)CoinFlow.TradeOut] -= payOut[m];
+                }
                 mk.Cut = payWanted[m] > 0 ? Math.Max(0, 1 - payOut[m] / payWanted[m]) : 0;
             }
         else foreach (var mk in mm.Markets) mk.Cut = 0;
 
         if (Date.Month == 1) YearlyMoney();
+        if (LedgerOn)
+        {
+            // The ledger (MoneyLedger*.cs): the crown's own payments replace the purse, and every flow is a transfer now.
+            MoneyMines();
+            MoneyNodes();
+            if (mm.WearRate > 0) LedgerWear(1 - Math.Pow(1 - mm.WearRate, 1 / 12.0));
+            MoneyGresham();
+            LedgerCarry();
+            var before = RealmLevelsNow();
+            LedgerRatios();
+            LedgerMonthEnd();
+            RealmLevels();
+            RevalueChests();
+            MoneyRealmsMonthly(before);
+            return;
+        }
         MoneyPurse();
         MoneyMines();
         MoneyNodes();
@@ -582,6 +608,7 @@ public sealed partial class Simulation
         YearlyFields();
         foreach (var n in mm.Nodes) { n.ThisYear = 0; n.Yearly = NodeYearly(n); }
         YearlyMints();
-        MoneyLedger();
+        MoneyStats();
+        if (LedgerOn) RebalanceLenders(); // the ledger: banking houses hold their capital in coin (MoneyLedgerMarkets.cs)
     }
 }

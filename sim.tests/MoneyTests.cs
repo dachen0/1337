@@ -13,6 +13,8 @@ public class MoneyTests
     public MoneyTests(WorldFixture fixture) { w = fixture; }
 
     GameData DataNoMoney => dataNoMoney ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"money_enabled\": false }"));
+    static GameData? dataLedger;
+    GameData DataLedger => dataLedger ??= GameData.Load(WorldFixture.WithDefines(w.Source, "{ \"ledger_enabled\": true }"));
 
     Simulation NewSim(ulong seed = 1, string? scenario = null)
     {
@@ -313,5 +315,124 @@ public class MoneyTests
             Assert.True(acc.Get(MoneyCause.CrownLand, HolderKind.None, HolderKind.Crown) > 0);
             Assert.True(acc.Get(MoneyCause.Household, HolderKind.Crown, HolderKind.None) > 0);
         }
+    }
+
+    // ------------------------------------------------------------------ the ledger (MoneyLedger*.cs)
+
+    [Fact]
+    public void LedgerOffChangesNothing()
+    {
+        // Golden hashes of the default test world (money on, ledger off), from the code before the ledger: every
+        // treasury write replaced by a ledger hook must do exactly what it did. Taken at main 8d2ebd1 (structures
+        // landed), with everything on and with settlement off (the first pins, at 15ede0a and bb16497, held too).
+        // Disease round two landed after these pins were taken, so both sets run with it off (WorldFixture.OffFrom).
+        Assert.False(w.Data.Defines.LedgerEnabled);
+        var asPinned = GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("disease_round_two") + " }"));
+        var noSettlement = GameData.Load(WorldFixture.WithDefines(w.Source, "{ " + WorldFixture.OffFrom("settlement") + " }"));
+        foreach (var (data, seed, start, end) in new[]
+                 {
+                     (asPinned, 3UL, "42A343F2A3ECADD7", "419FB52D08FCF2EE"), (asPinned, 7UL, "A705FD0C3D833272", "E2B92806B293E76C"),
+                     (noSettlement, 3UL, "92AD6A59BA5803A0", "053FA7898E229194"), (noSettlement, 7UL, "264678A756A61215", "1AECF3E260694ACE"),
+                 })
+        {
+            var sim = Simulation.NewGame(data, seed);
+            sim.State.Version = 5;
+            Assert.Equal(start, SaveGame.StateHash(sim.State));
+            Days(sim, 800);
+            Assert.False(sim.LedgerOn);
+            Assert.Null(sim.State.Money!.Ledger);
+            Assert.Equal(end, SaveGame.StateHash(sim.State));
+        }
+    }
+
+    [Fact]
+    public void LedgerKeepsTheBooksAndPaysNoOne()
+    {
+        // With the ledger on: the books close each month (the invariants), no transfer names no one, the account
+        // explains every balance, and nothing is made from nothing or paid to no one after the opening.
+        var sim = Simulation.NewGame(DataLedger, 2);
+        var acc = sim.EnsureMoneyAccount();
+        NextMonth(sim);
+        Assert.True(sim.LedgerOn);
+        var lg = sim.State.Money!.Ledger!;
+        Assert.True(lg.Opened[0] > 0 && lg.Opened[1] > 0);
+        for (int month = 0; month < 36; month++)
+        {
+            NextMonth(sim);
+            Assert.Empty(sim.CheckInvariants());
+            var u = acc.Unexplained(sim);
+            double scale = 1 + sim.MoneyBalances().Sum(Math.Abs);
+            foreach (double x in u) Assert.True(Math.Abs(x) < 1e-9 * scale, $"unexplained {x} on {sim.Date}");
+        }
+        int k = MoneyAccount.Kinds;
+        for (int i = 0; i < acc.Flow.Length; i++)
+        {
+            if (acc.Flow[i] == 0) continue;
+            int f = i / k % k, t = i % k;
+            Assert.False(f == (int)HolderKind.None || t == (int)HolderKind.None, $"{(MoneyCause)(i / (k * k))} {(HolderKind)f} -> {(HolderKind)t}: {acc.Flow[i]}");
+        }
+        // Every crown's treasury is its metal (a view), and none is below what it owes.
+        foreach (var c in sim.State.Countries.Where(c => c.Alive))
+            Assert.InRange(c.Treasury, -sim.OwedBy(Holder.Crown(c.Id)) - 1e-6, double.MaxValue);
+        // Taxes were paid by markets and spending reached markets.
+        Assert.True(acc.Get(MoneyCause.CrownLand, HolderKind.Market, HolderKind.Crown) > 0);
+        Assert.True(acc.Get(MoneyCause.Household, HolderKind.Crown, HolderKind.Market) > 0);
+        Assert.True(acc.Get(MoneyCause.LordIncome, HolderKind.Market, HolderKind.Lord) > 0);
+    }
+
+    [Fact]
+    public void CoinlessMarketsOpenWithNoCoinAndTradeInGoods()
+    {
+        // Earth with one box declared coinless (a test box, not a claim: L9's mechanism). Its markets open with no coin,
+        // pay in kind (μ = 0), keep the level 1 and settle no trade in coin; the books still close.
+        var root = WorldFixture.FindRoot();
+        var earth = new LayeredDataSource(Path.Combine(root, "data"), null, WorldInfo.Find(root, "earth"));
+        const string coinless = """
+            { "ledger_enabled": true, "metal_regions": [
+              { "id": "test_coinless", "name": "Test", "lat": [55, 75], "lon": [30, 80], "ratio": 11, "ratio_status": "design",
+                "gold_share": 0.3, "gold_share_status": "design", "coin_use": false, "source": "test" } ] }
+            """;
+        var data = GameData.Load(WorldFixture.WithDefines(earth, coinless));
+        var sim = Simulation.NewGame(data, 1);
+        NextMonth(sim);
+        Assert.True(sim.LedgerOn);
+        var mm = sim.State.Money!;
+        var lg = mm.Ledger!;
+        var dry = Enumerable.Range(0, mm.Markets.Count).Where(m => sim.MetalRegionAt(mm.Markets[m].Town).Id == "test_coinless").ToList();
+        Assert.NotEmpty(dry);
+        Assert.True(dry.Count < mm.Markets.Count / 2);
+        foreach (int m in dry)
+        {
+            Assert.Equal(0, lg.Opening[m * 2] + lg.Opening[m * 2 + 1]);
+            Assert.Equal(0, mm.Markets[m].Mu);
+        }
+        for (int month = 0; month < 4; month++)
+        {
+            NextMonth(sim);
+            Assert.Empty(sim.CheckInvariants());
+            foreach (int m in dry)
+            {
+                var mk = mm.Markets[m];
+                Assert.Equal(1, mk.Level);
+                Assert.Equal(0, mk.Last[(int)CoinFlow.TradeIn]);
+                Assert.Equal(0, mk.Last[(int)CoinFlow.TradeOut]);
+            }
+        }
+        // The rest of the world trades in coin as before.
+        Assert.Contains(Enumerable.Range(0, mm.Markets.Count).Except(dry), m => mm.Markets[m].Last[(int)CoinFlow.TradeIn] > 0);
+    }
+
+    [Fact]
+    public void LedgerSurvivesASaveAndLoad()
+    {
+        var sim = Simulation.NewGame(DataLedger, 5);
+        NextMonth(sim);
+        Years(sim, 1);
+        var copy = Clone(sim);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
+        Days(sim, 200);
+        Days(copy, 200);
+        Assert.Equal(SaveGame.StateHash(sim.State), SaveGame.StateHash(copy.State));
+        Assert.Empty(copy.CheckInvariants());
     }
 }
