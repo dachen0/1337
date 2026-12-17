@@ -42,6 +42,11 @@ public sealed class EarthClimate
     public double[] Continentality = Array.Empty<double>();
     /// <summary>Per province: °C to add to the generator's annual mean (NaN for sea and lakes).</summary>
     public double[] TempAnomaly = Array.Empty<double>();
+    /// <summary>Per province, on the globe only: the least yearly rain (mm) the monsoon of South and East Asia brings
+    /// (0 elsewhere and in the stage-1 world); the zonal model's subtropical dry belt knows no monsoon.</summary>
+    public double[] RainFloor = Array.Empty<double>();
+    /// <summary>Per province, on the globe only: °C to add to the yearly temperature range (0 elsewhere).</summary>
+    public double[] RangeAnomaly = Array.Empty<double>();
     public string Summary = "";
 
     const int F = 8;
@@ -56,6 +61,18 @@ public sealed class EarthClimate
     /// <summary>Northern edge of the monsoon (° N) by longitude: the Sahel and Yemen, the Makran coast, Sindh, Punjab.</summary>
     static readonly double[] MonLon = { 60, 64, 67, 71, 75 }, MonLat = { 19, 22, 27, 31, 33 };
 
+    /// <summary>
+    /// On the globe, the poleward edge of the summer rains (°) by longitude, north and south of the equator: the
+    /// stage-1 edge from the Sahel to Punjab, then the Himalaya and Tibet, the East Asian monsoon to Manchuria, Korea
+    /// and Japan, the Pacific islands, the Mexican monsoon, the Caribbean and the Guianas; in the south the summer
+    /// rains of Brazil, the Kalahari and the Highveld (to 28° S), the Australian monsoon and Indonesia.
+    /// </summary>
+    static readonly double[] GlobeMonLonN = { -180, -118, -112, -100, -92, -80, -60, -31, -29, 60, 64, 67, 71, 75, 90, 100, 108, 145, 150, 160, 180 },
+                             GlobeMonLatN = { 20, 22, 28, 26, 22, 20, 15, 15, 19, 19, 22, 27, 31, 33, 35, 37, 44, 44, 30, 20, 20 },
+                             GlobeMonLonS = { -180, 12, 18, 40, 45, 180 },
+                             GlobeMonLatS = { 24, 24, 28, 28, 24, 24 };
+    static readonly double[] FloorLon = { 70, 75, 90, 97, 150, 156 }, FloorRain = { 0, 1300, 1300, 1900, 1900, 0 };
+
     // 16 moves: the 8 neighbours and the 8 knight's moves, for paths in more directions than the grid's.
     static readonly int[] DX = { 1, -1, 0, 0, 1, -1, 1, -1, 2, 2, -2, -2, 1, 1, -1, -1 };
     static readonly int[] DY = { 0, 0, 1, -1, 1, 1, -1, -1, 1, -1, 1, -1, 2, -2, 2, -2 };
@@ -66,6 +83,11 @@ public sealed class EarthClimate
         int W = map.Width, H = map.Height;
         int cw = (W + F - 1) / F, ch = (H + F - 1) / F, C = cw * ch;
         double km = F * kmPerPixel;
+        // The globe (a map that wraps): the whole Earth's rules, not the western Old World's alone (see GlobeRules
+        // below), and each cell's true size from the projection (Miller's cells shrink towards the poles; the campaign
+        // scale is not the map's). The stage-1 world keeps its fitted rules and its constant scale.
+        bool globe = map.WrapsX;
+        var kmC = globe ? new double[C] : null;
         var prov = new int[C];
         var body = new byte[C];
         var lat = new double[C];
@@ -89,6 +111,12 @@ public sealed class EarthClimate
                 elev[k] = h / (F * F / 4);
                 var (lo, la) = grid.ToLonLat(px + 0.5, py + 0.5);
                 lon[k] = lo; lat[k] = la;
+                if (kmC != null)
+                {
+                    var (ex, ey) = grid.ToLonLat(px + 0.5 + F, py + 0.5);
+                    var (sx2, sy2) = grid.ToLonLat(px + 0.5, py + 0.5 + F);
+                    kmC[k] = 0.5 * (EarthGrid.GreatCircleKm(lo, la, ex, ey) + EarthGrid.GreatCircleKm(lo, la, sx2, sy2));
+                }
                 var (ax, ay) = grid.ToPx(lo, la - 0.05);
                 var (bx, by) = grid.ToPx(lo, la + 0.05);
                 double len = Math.Max(1e-9, Math.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)));
@@ -186,8 +214,34 @@ public sealed class EarthClimate
             // The White, Pechora and Kara Seas, the Sea of Azov and the northern Caspian freeze over in winter: no
             // mild sea air from them.
             cold[k] = IsSea(k) && ((lat[k] > 63 && lon[k] > 32) || (body[k] == Inland && lat[k] > 45 && lon[k] > 30));
+            // On the globe also the Arctic west of Iceland, Hudson Bay and the Labrador Sea, the Bering Sea, the Sea of
+            // Okhotsk and the Southern Ocean.
+            if (globe && IsSea(k) && !cold[k])
+                cold[k] = (lat[k] > 63 && lon[k] < -25) || (lat[k] > 51 && lon[k] > -96 && lon[k] < -55) ||
+                          (lat[k] > 57 && (lon[k] > 160 || lon[k] < -150)) || (lat[k] > 44 && lon[k] > 135 && lon[k] < 165) || lat[k] < -58;
             cells[body[k]]++;
         }
+
+        // On the globe: how far open water runs west of each sea cell along its row (km, round the seam). A west
+        // coast faces water that runs on for thousands of km; the seas off the east of the continents (the Yellow Sea,
+        // the Sea of Japan, the Gulf of Mexico, the Atlantic off New York) do not, and their winter wind is off the land.
+        double[]? westRun = null;
+        if (globe)
+        {
+            westRun = new double[C];
+            for (int cy = 0; cy < ch; cy++)
+            {
+                double run = 0;
+                for (int pass = 0; pass < 2; pass++)
+                    for (int cx = 0; cx < cw; cx++)
+                    {
+                        int k = cy * cw + cx;
+                        run = IsSea(k) ? Math.Min(run + kmC![k], 1e5) : 0;
+                        westRun[k] = run;
+                    }
+            }
+        }
+        bool OpenWest(int k) => westRun![k] >= 2000;
 
         // ------------------------------------------------------------ distances
         double MoveBearing(int k, int dx, int dy)
@@ -214,7 +268,8 @@ public sealed class EarthClimate
                 {
                     int nx = x + DX[i], ny = y + DY[i];
                     if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
-                    double cost = km * Math.Sqrt(DX[i] * DX[i] + DY[i] * DY[i]);
+                    int n = ny * cw + nx;
+                    double cost = (kmC != null ? 0.5 * (kmC[k] + kmC[n]) : km) * Math.Sqrt(DX[i] * DX[i] + DY[i] * DY[i]);
                     if (!double.IsNaN(bearing))
                     {
                         double off = Math.Abs(((MoveBearing(k, DX[i], DY[i]) - bearing) % 360 + 540) % 360 - 180);
@@ -222,7 +277,6 @@ public sealed class EarthClimate
                         double t = Math.Max(0, off / cone - 0.5) * 2;
                         cost *= 1 + 0.5 * t * t;
                     }
-                    int n = ny * cw + nx;
                     if (climb > 0) cost *= 1 + climb * Math.Max(0, 0.5 * (elev[k] + elev[n]) - 300) / 1000;
                     if (dk + cost < d[n]) { d[n] = dk + cost; pq.Enqueue(n, dk + cost); }
                 }
@@ -231,8 +285,12 @@ public sealed class EarthClimate
         }
         bool WarmSea(int k) => IsSea(k) && !cold[k];
         bool WarmOcean(int k) => body[k] == Ocean && !cold[k];
-        var dUp = Spread(k => WarmOcean(k) && lat[k] >= 33, 90, 60, 1.5);   // westerlies: fetch over land from the ocean
+        // Westerlies: fetch over land from the ocean (on the globe, both hemispheres' westerlies).
+        var dUp = globe ? Spread(k => WarmOcean(k) && Math.Abs(lat[k]) >= 33 && OpenWest(k), 90, 60, 1.5)
+                        : Spread(k => WarmOcean(k) && lat[k] >= 33, 90, 60, 1.5);
         var dWest = Spread(WarmOcean, 67.5, 45);    // the ocean to the west and south-west
+        // On the globe, the open ocean to the west, for the west coasts' summer drought in both hemispheres.
+        var dOpenWest = globe ? Spread(k => WarmOcean(k) && OpenWest(k), 90, 45) : null;
         var dMed = Spread(k => body[k] == Med, double.NaN, 0);
         // Nearest warm sea, any body: distance and the cell, for which way it lies.
         var near = new int[C];
@@ -251,7 +309,7 @@ public sealed class EarthClimate
                     int nx = x + DX[i], ny = y + DY[i];
                     if (nx < 0 || ny < 0 || nx >= cw || ny >= ch) continue;
                     int n = ny * cw + nx;
-                    double dn = km * Math.Sqrt((nx - sx) * (nx - sx) + (ny - sy) * (ny - sy));
+                    double dn = (kmC != null ? kmC[n] : km) * Math.Sqrt((nx - sx) * (nx - sx) + (ny - sy) * (ny - sy));
                     if (dn < dSea[n]) { dSea[n] = dn; near[n] = s; pq.Enqueue(n, dn); }
                 }
             }
@@ -264,6 +322,11 @@ public sealed class EarthClimate
         var hot = new double[C];
         var tropic = new double[C];
         var steppe = new double[C];
+        var eastCold = new double[C];
+        var eastRange = new double[C];
+        var floor = new double[C];
+        var monsoonC = new double[C];
+        var localC = new double[C];
         Parallel.For(0, C, k =>
         {
             double la = lat[k], lo = lon[k];
@@ -285,15 +348,33 @@ public sealed class EarthClimate
             double edge = Math.Max(40.5 + 5.5 * eMed, 40.5 + 3.8 * eWest);
             double dry = Clamp01((edge - la) / 2.5);
             double asia = SmoothStep(34, 42, lo), asiaEdge = 42 + 1.5 * Clamp01((lo - 45) / 25);
+            if (globe) asia *= 1 - SmoothStep(70, 78, lo);
             dry = Math.Max(dry, asia * Clamp01((asiaEdge - la) / 2.5));
+            double monsoon = Clamp01((Interp(MonLon, MonLat, lo) + 2.5 - la) / 5), wet = 0.92;
+            double a = globe ? Math.Abs(la) : la;
+            if (globe)
+            {
+                // The globe: the stage-1 drought holds in the western Old World north of the equator (to the Indus);
+                // elsewhere summer drought is the west coasts' between 30° and 42° N or 38° S (California, central
+                // Chile, the Cape, south-western and southern Australia), within some 500 km of the ocean on the
+                // subtropical high's side. The summer rains reach the poleward edge of their longitude, two rainy
+                // seasons near the equator (half the year's rain in each half), and East Asia's monsoon thins northwards.
+                double oldWorld = la > 0 ? SmoothStep(-32, -28, lo) * (1 - SmoothStep(68, 78, lo)) : 0;
+                double eW = Math.Exp(-Km(dOpenWest![k]) / 500);
+                double top = la >= 0 ? 42 + 3 * eW : 37 + 1.5 * eW;
+                double coast = Clamp01((a - 26) / 5) * Clamp01((top - a) / 2.5) * Clamp01(eW * 1.6);
+                dry = oldWorld * dry + (1 - oldWorld) * coast;
+                double monEdge = la >= 0 ? Interp(GlobeMonLonN, GlobeMonLatN, lo) : Interp(GlobeMonLonS, GlobeMonLatS, lo);
+                monsoon = Clamp01((monEdge + 2.5 - a) / 5);
+                wet = Math.Min(0.55 + 0.37 * SmoothStep(3, 12, a), 0.92 - 0.15 * SmoothStep(30, 42, a));
+            }
             if (nearBody is Black or Inland) dry *= 1 - 0.9 * Math.Exp(-dSea[k] / 80) * facingN;
             double s0 = (0.40 + 0.28 * (1 - up)) * (1 - dry) + (0.22 - 0.12 * local) * dry;
-            double monsoon = Clamp01((Interp(MonLon, MonLat, lo) + 2.5 - la) / 5);
-            share[k] = s0 * (1 - monsoon) + 0.92 * monsoon;
+            share[k] = s0 * (1 - monsoon) + wet * monsoon;
             // Continentality: the westerly fetch, tempered near any warm sea (less by the enclosed seas), and at least
             // the hot summers of the summer-drought lands.
             double westerly = (1 - 0.8 * up) * (1 - (nearBody is Ocean or Med ? 0.25 : 0.15) * local);
-            double trades = 1 - 0.8 * local, mid = SmoothStep(22, 34, la);
+            double trades = 1 - 0.8 * local, mid = SmoothStep(22, 34, a);
             double hotSummer = dry * (1 - monsoon) * (1 - 0.55 * local) * (1 - 0.3 * up);
             cont[k] = Clamp01(Math.Max(mid * westerly + (1 - mid) * trades, hotSummer));
             // What the zonal temperature misses (fitted on 105 stations): the Gulf Stream's air towards the pole, the
@@ -301,13 +382,33 @@ public sealed class EarthClimate
             // sea, and the hard winters of the steppe between the Black Sea and the Urals.
             north[k] = Math.Exp(-Km(dUp[k]) / 2500) * Math.Clamp(la - 53, 0, 12);
             hot[k] = dry * (1 - monsoon) * (1 - 0.55 * local);
-            tropic[k] = Clamp01((32 - la) / 12) * (1 - 0.6 * local);
+            tropic[k] = Clamp01((32 - a) / 12) * (1 - 0.6 * local);
             steppe[k] = (1 - up) * Clamp01((la - 42) / 4) * Clamp01((52 - la) / 4);
+            if (globe)
+            {
+                // The east sides of the northern continents (China, Korea, Japan; North America east of the Plains)
+                // are colder than the zonal temperature by some 3-5 °C from 35° N: their winters come off the land.
+                // East Asia's winter monsoon reaches the tropic (Guangzhou's January is 13 °C); North America's cold
+                // air the Gulf coast. The range grows with it (Harbin's 42 °C, Beijing's 30).
+                double eastAsia = SmoothStep(95, 105, lo) * (1 - SmoothStep(145, 150, lo)) * SmoothStep(15, 40, la);
+                double eastAmerica = SmoothStep(-105, -95, lo) * (1 - SmoothStep(-55, -50, lo)) * SmoothStep(25, 40, la);
+                // The sea alongside tempers both (New York against Chicago, Seoul against Beijing).
+                eastCold[k] = la > 0 ? Math.Max(eastAsia, eastAmerica) * (1 - up) * (1 - 0.4 * local) : 0;
+                eastRange[k] = la > 0 ? Math.Max(SmoothStep(95, 105, lo) * (1 - SmoothStep(145, 150, lo)) * SmoothStep(15, 35, la), eastAmerica) * (1 - up) * (1 - 0.5 * local) : 0;
+                monsoonC[k] = monsoon;
+                localC[k] = local;
+                // The monsoon's rain over South and East Asia: about 1,300 mm by India's coasts, 1,900 by south China's
+                // and South-East Asia's, less inland (2,500 km for a factor e) and north of 24°, to some 40% by 40° N
+                // in China but 70% in Korea and Japan (the Kuroshio and the early-summer front).
+                double baseRain = Interp(FloorLon, FloorRain, lo);
+                double north = SmoothStep(24, 40, a) * (1 - 0.5 * SmoothStep(122, 127, lo));
+                floor[k] = monsoon * baseRain * Math.Exp(-Km(dSea[k]) / 2500) * (1 - 0.6 * north) * SmoothStep(-12, -8, la);
+            }
         });
 
         // ------------------------------------------------------------ per province
         int nProv = map.Count;
-        var fields = new[] { share, cont, north, hot, tropic, steppe };
+        var fields = new[] { share, cont, north, hot, tropic, steppe, eastCold, floor, eastRange, monsoonC, localC };
         var sum = new double[fields.Length, nProv];
         var count = new int[nProv];
         for (int k = 0; k < C; k++)
@@ -317,7 +418,7 @@ public sealed class EarthClimate
             for (int f = 0; f < fields.Length; f++) sum[f, p] += fields[f][k];
             count[p]++;
         }
-        var res = new EarthClimate { SummerShare = new double[nProv], Continentality = new double[nProv], TempAnomaly = new double[nProv] };
+        var res = new EarthClimate { SummerShare = new double[nProv], Continentality = new double[nProv], TempAnomaly = new double[nProv], RainFloor = new double[nProv], RangeAnomaly = new double[nProv] };
         int fallback = 0;
         var v = new double[fields.Length];
         for (int p = 0; p < nProv; p++)
@@ -337,7 +438,15 @@ public sealed class EarthClimate
                 arid = (bio[EarthBase.Desert] + 0.5 * bio[EarthBase.Shrub]) / Math.Max(1e-6, 1 - bio[EarthBase.Water]);
                 elevKm = Math.Max(0, infos[p].Elev) / 1000;
             }
-            res.TempAnomaly[p] = 0.5 * v[2] + v[3] * (1.5 + 1.25 * arid + 1.5 * elevKm) + 6.5 * v[4] - 0.9 * v[5];
+            // On the globe the tropics' heat away from the sea is the dry tropics' (the Sahara, Arabia, the Sahel):
+            // the Congo's and the Amazon's forests are not hotter than the coast.
+            double tropicHeat = globe ? 6.5 * v[4] * (0.25 + 0.75 * Math.Min(1, arid)) : 6.5 * v[4];
+            // On the globe the hot summers are every desert's and scrub's outside the monsoon (the Tarim, the Mojave,
+            // the Kalahari), not the summer-drought lands' alone.
+            double hotP = globe ? Math.Max(v[3], Math.Min(1, arid) * (1 - v[9]) * (1 - 0.55 * v[10])) : v[3];
+            res.TempAnomaly[p] = 0.5 * v[2] + hotP * (1.5 + 1.25 * arid + 1.5 * elevKm) + tropicHeat - 0.9 * v[5] - 3.5 * v[6];
+            res.RainFloor[p] = v[7];
+            res.RangeAnomaly[p] = 6 * v[8];
         }
         res.Summary = $"Earth seasons on a {cw}x{ch} grid of {km:F1} km: water cells ocean {cells[Ocean]}, Mediterranean {cells[Med]}, " +
                       $"Black Sea {cells[Black]}, inland seas {cells[Inland]}, lakes {cells[Lake]}; {fallback} small provinces read at their centre";

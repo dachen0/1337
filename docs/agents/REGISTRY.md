@@ -83,18 +83,21 @@ Consequences recorded here so they are not forgotten:
 | FR3 | implement | Frontiers stage 1, claims and ownerless land (`frontiers.md` §12 item 1): claim records with provenance, ownerless provinces tolerated by every reader of `Owner`, founding in unheld country; events 2700–2799 | `agent/frontiers-claims` | merged (2e78784; on by default; save format 14); stage 2 (posts and their money) queued |
 | CT3 | implement | Court step 4 (outsiders read the bargain; a holder settled over his head answers; the war rate ends with the peace; a second binding promise) and conquest prospects stage 2 (forces that would come, controllable receipts, the comparison of the forecast with the present decision) | `agent/court4` | merged (c37a89b): commitments and `ai_war_reads_prospect` stay off; the war rate ends with the peace, on |
 | PR1 | implement | Production stage P1, crops by farming system (`production.md` §14; brief `out/tmp/coord/production_p1_brief.md`): the systems data file, a system per province and water class, the curve on absolute days, seed and feed, the breakdown; behind `production_crops`; first test: dry grain with 1337's days reproduces settlement's `LandFood` | `agent/production` | merged (bc17a9b), off: famine and post-plague wages are worse with it on, for want of stores and of a pastoral use (PR2) |
-| W1 | implement | Wealth W1 (`wealth.md` §15: pop wealth by holding band, payments through markets, arrears and village credit, lords', church's and crowns' spending paid to bands; the ledger on by default is its test) | `agent/wealth` | running (the money agent, resumed) |
-| E4c | implement | The globe's follow-ups: small islands carried (nobody dropped), south_america, north_america and oceania read, the historic Lake Texcoco, the seam in climate and geography generation, the generated world's seasons, the known-world design's map list (`known_world.md` §9.4); one rebuild of the globe's history at the end | `agent/earth3` | running (the map agent, resumed) |
+| W1 | implement | Wealth W1 (`wealth.md` §15: pop wealth by holding band, payments through markets, arrears and village credit, lords', church's and crowns' spending paid to bands; the ledger on by default is its test) | `agent/wealth` | merged (0cb363a), off (mod `wealth_bands_on`); a ledger fault found at merge (W1b) |
+| W1b | implement | Money: (1) the ledger's metal falls short of its books on seed 1 from a first of January (1392 with the bands, 1417 with the ledger alone): find the event, fix, test every way a holder ends; (2) the lords' outgoings: a household that grows to income and rank, plate as metal held, endowment and alms, building for show, in place of a fixed share that leaves four fifths of the metal in chests; (3) metal by weight out of coinless markets (design, then the smallest part); (4) metal data from the reconciliation (source files only) | `agent/wealth2` | running: task 1 (the ledger fault) merged (152d57f); tasks 2–4 and review finding 5 on `agent/wealth2` |
+| SP1 | implement | Sea passages: who sails where. Market sea links from passages open to a ship tradition (days at sea, wind and current by month, landfalls for water, ice, a way home) in place of a count of zones that reaches 3,500 km on the globe; traditions held by peoples; ports need people; a table of passages that must and must not be open; `SeaFleets.MonthIndex` season fault | `agent/sea-passages` | running (the map agent resumed) |
+| PR3 | implement | Production: (1) crops held by peoples and passing by contact, so a system needs its crops as well as its climate (wet rice in Africa, dry grain under summer rain, islands, herders and foragers on the globe); (2) hands by what a day returns, with the decomposition of the post-plague wage; (3) herds as stock by kind with wool, hides, meat, dairy and draught at market prices, land turning by rent; diagnosis of the damped price of grain | `agent/production-hands` | running (the production agent resumed) |
+| E4c | implement | The globe's follow-ups: small islands carried (nobody dropped), south_america, north_america and oceania read, the historic Lake Texcoco, the seam in climate and geography generation, the generated world's seasons, the known-world design's map list (`known_world.md` §9.4); one rebuild of the globe's history at the end | `agent/earth3` | merged (a1d1095): globe start hash `3856DBFD42698489` |
 | GR6 | research (data) | One reconciliation pass over the thirteen gazetteers (brief `out/tmp/coord/gazetteer_reconcile_brief.md`): open points between regions, definitions made twice, resources files for the seven regions without one, farming ids, schema proposals → `worlds/earth/src/RECONCILE.md` | `agent/gaz-reconcile` | merged (a854036): `worlds/earth/src/RECONCILE.md`; nine items of code for the map (E4c) |
 | DS3 | implement | Disease on the globe: ships carry sickness only where ships sail (today any coast within 40 days counts as linked); measure first whether the pandemic of the 1340s reaches the Americas, Australia or the Pacific | `agent/disease3` | merged (31582cd): sailed links, on; nothing crossed an ocean by ship before or after; the pandemic does not leave Central Asia in 20 years on the globe (DS4) |
 | KW2 | implement | The known world, stage KW0 (`known_world.md` §11): the shadow: units, holders, entries with grade and date, regular contact, decay and talk at shared markets, the 1337 derivation and a horizons file with sources, a map mode; behind `known_world`, off; events 2050–2099 | `agent/known-world-shadow` | merged (c5a3dce), off (mod `known_world_on`); KW1 (orders and AI targets need a grade) waits for PF1 to leave the AI files |
 | PF1 | implement | The globe's cost (about 20 s a simulated year): profile by system, then faster with the same results bit for bit (work not done, allocation, deterministic parallelism over provinces, markets and countries, pair loops restricted where provably idle); a section on what a thin people's court decides and what it costs, as input to a later design → `docs/reviews/performance_globe.md` | `agent/perf` | running |
-| PR2 | research + implement | Production P1b: what carries a household from one harvest to the next (stores with spoilage, seed advanced as a claim in kind, stock slaughtered) and a pastoral use for land with the choice between plough and grass by returns; systems for herders, foragers and dry millet | `agent/production-buffers` | running (the production agent, resumed) |
+| PR2 | research + implement | Production P1b: what carries a household from one harvest to the next (stores with spoilage, seed advanced as a claim in kind, stock slaughtered) and a pastoral use for land with the choice between plough and grass by returns; systems for herders, foragers and dry millet | `agent/production-buffers` | merged (35a293b), under `production_crops`, off |
 | FM1 | implement | Family stage 1 (`family.md`): marriage regimes as data for every region, cohorts by province, the yearly pass, mortality by age, manpower by age; replaces `PopGrowthRate`; one cohort structure with disease's | `agent/family` | running (the design's author, resumed) |
 | OR1 | implement | Orders v1 item 1 (`orders.md`): ties between courts and peoples (tribute in coin through `Pay` and in kind where no coin is used), on the three worlds; the founding account's line for peoples who answer to no one; events 2400–2499 | `agent/orders-ties` | running (the design's author, resumed) |
 | DS4 | implement | Disease by land where people travel: loads carried overland along their routes and armies' marches as links across thin country (the land twin of sailed links); measure first why the front stops in Central Asia | `agent/disease4` | merged (3b71677; on; save format 15): roads deliver, the receiving province refuses (DS5) |
 | DS5 | implement | Disease: town and country within a province (two parts for an outbreak, each with its own people and crowding; roads and ships arrive at the town), so that sickness can pass from town to town across thin country; one cohort structure with family's | `agent/disease5` | running (Sonnet 5.5, the disease agent resumed) |
-| CR3 | review | Adversarial code review, wave 3: the merges since 12bc3ed (determinism and save/load with every switch on, switch purity, money writes, invariants' coverage, the map's seam and ownerless land, numbers, tests that cannot fail) → `docs/reviews/code_wave3.md`, `sim.tests/ReviewWave3Tests.cs`; no product code changed | `agent/review3` | running |
+| CR3 | review | Adversarial code review, wave 3: the merges since 12bc3ed (determinism and save/load with every switch on, switch purity, money writes, invariants' coverage, the map's seam and ownerless land, numbers, tests that cannot fail) → `docs/reviews/code_wave3.md`, `sim.tests/ReviewWave3Tests.cs`; no product code changed | `agent/review3` | merged (cc05d7d): five findings; 1, 3, 4 fixed and their tests unskipped; 2 (DS5) and 5 (W1b) open |
 | K1 | implement | Know-how: last merge with `realism` (resumed after the reboot; six conflicts), plus seams for persons (depth of practice by field), disease (quarantine as a practice) and frontiers (surveying) | `agent/technique` | merged (b010043) |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
 | S1 | implement | Succession wars and rising aims (resumed; finished its merge of `realism`; removed `CanLeave`) | `agent/succession` | merged (951541c) |
@@ -234,6 +237,53 @@ Claim a block here before using it. 100–199 characters; 200–299 realm (LordT
 
 ## Merge log
 
+- **Coordinator fix → main (d5b49ef): armies' muster scan runs daily from saved state (review finding 1).** A
+  field that no save carried gated the scan; a loaded game summoned lords the running game had not. Behaviour of
+  a running game changes in that case: 25-year seed 4 now ends on `59EB212A1931A506` (was `07C625D9AD814890`).
+  No pin moved; start hashes unchanged. 517 tests (slow on), 3 skipped; four `--check` runs clean.
+- **agent/wealth2 f71452b → main (152d57f): the ledger fault fixed.** A sum owed to a market kept the market's
+  old number when markets re-formed (on main before W1). 100 years on seeds 1–3 with the ledger alone and with
+  the bands, all `--check` clean; `sim.tests/LedgerEndsTests.cs` builds each way a holder ends. Review tests for
+  findings 3 and 4 unskipped.
+- **agent/review3 → main (cc05d7d): code review wave 3.** `docs/reviews/code_wave3.md`,
+  `sim.tests/ReviewWave3Tests.cs`. Five findings: (1) critical, armies: unsaved counter gates the muster scan
+  (fixed d5b49ef); (2) critical, disease by road: roads cached against flows only, a harbour rebuilds the
+  network mid-month (open, DS5); (3) critical with production on: stale land-factor cache (fixed by 35a293b);
+  (4) major, ledger: owed sums not re-mapped (fixed 152d57f); (5) minor, ledger: chests for lordships ended in
+  January 1337 (open, W1b). Not reached: save and load on the globe, the globe past 10 years, constructed edges
+  for court step 4 and prospects, frontier posts after a province changes hands.
+- **agent/production-buffers → main (35a293b): 506 tests (slow on), 1 skipped; under `production_crops`, off.**
+  Off: start hashes unchanged, 25-year seed 4 on main's hash. On: 100-year, Earth 12-year, globe 5-year `--check`
+  clean; with the bands, account makes nothing from nothing. Saved under the switch: `ProductionState.Herd`,
+  `Herd0`, `Advances`. **Against P1:** carry-over 1.01 → 0.65 months (evidence about 0.6); famine after/before
+  0.64 → 0.55 and arable sixty years after 0.66 → 0.75, both back in range; rows out of range 80 (P1 82, off
+  74); England's ration 1.48 (0.9–1.4). **Two causes named (PR3):** jobs filled in a fixed order with pasture
+  last; grass counted as food only, so land never turns to grass by rent. Price rise in a poor year 0.19 against
+  0.5–1. Seam with the bands specified in `docs/design/production.md` §14 P1b (not wired).
+- **agent/earth3 → main (a1d1095): 497 tests (slow on), 1 skipped; the globe rebuilt.** Start hashes: generated
+  and Earth unchanged, globe `3856DBFD42698489`. 18,496 provinces, 2,194 countries, 391.8 M people, none
+  unplaced; 493 islands carved; climates corrected (Köppen stations 38 → 70 of 87); `worlds/earth/src/seas.json`
+  (monsoons, currents, ice, harbours); `history/regions.json` written; the history step builds
+  `known_world.json`; seasons keyed by place. Pre-merge saves of the generated world and Earth load; a globe
+  save from before does not fit the new map. **Open, from its report:** market sea links reach 3,500 km (SP1);
+  `SeaFleets.MonthIndex` (SP1); farming rules (PR3); 37 recorded wars with a lordship or exiles as a side kept
+  as records only (owner's call); six places off the map, MDA and TXC without a province; AI is 45% of the
+  globe's time (PF1).
+- **agent/wealth → main (0cb363a): 473 tests (slow on), 1 skipped; off; no format change.** Off: start hashes
+  unchanged, 25-year seed 4 ends on main's hash (`07C625D9AD814890`). On (`wealth_bands_on`): account 30 years
+  makes nothing from nothing, residual 1.4e-9; Earth 12-year, globe 5-year `--check` clean; 100 years clean on
+  seeds 2 and 3. At merge: `WealthOffChangesNothingWithTheLedgerOn` now switches disease by road off and sets
+  format 14 (its pin predates both); `Landed` put in true landing order (war_rate before disease_trodden_links).
+  **Fault found, open (W1b):** seed 1, 100 years: the ledger's metal falls short of its books from 1 January 1392
+  with the bands on (0.19 silver) and from 1 January 1417 with the ledger alone (4.8 silver): the ledger's own
+  fault, not seen at its merge because no run was longer than 30 years. **From now on a ledger or wealth merge
+  runs 100 years on three seeds with `--check`.** **Findings:** lords still hold four fifths of the metal with
+  spending modelled (household 0.6 of income against about nine tenths in the accounts); prices 0.36 of the
+  start after a century (0.52 with the ledger alone); rural to urban wealth 16 (burghers have no stock or
+  houses); metal gathers in the globe's coinless markets (65k at 20 years); dearth brings almost no credit. The
+  finance seam (the AI's budget counts promised instalments): promises broken 54% → 47% by count, gold paid 65%
+  → 58%: unproven. Wealth pass costs 12% of the globe's time. Public for others: `Deliver(p, payee, cause,
+  gold)`, `Labour(p, payee, gold)`.
 - **agent/known-world-shadow → main (c5a3dce): 464 tests (slow on), 1 skipped; off; no format change.** Off: start
   hashes unchanged, 25-year seed 4 ends on main's hash. On: 100-year, Earth 12-year, globe 5-year `--check`
   clean; 58 ms a simulated year on the globe; 1.2 MB of a 121 MB save. `worlds/earth/src/horizons_1337.json`

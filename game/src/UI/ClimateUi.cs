@@ -85,6 +85,13 @@ public static class ClimateUi
     {
         var cause = sim.ClimateCause(p);
         if (cause == null) return null;
+        // The line stands beside the last harvest: say which harvest this weather falls on (Harvest.cs WeatherHarvest).
+        int which = sim.WeatherHarvest(p);
+        string month = global::Sim.Date.MonthNames[sim.HarvestMonth(p) - 1];
+        if (which < 0)
+            return Ui.Text("Normal (the game began after that harvest)", 0, null,
+                $"The harvest above came in before the game began, and the start takes its year as normal.\n" +
+                $"The weather of the climate's present year here: {cause}. The next harvest, in {month}, takes the next year's weather.", 300);
         double dy = sim.ClimateYieldChange(p);
         var b = new Breakdown();
         sim.ClimateBreakdown(p, b);
@@ -94,7 +101,8 @@ public static class ClimateUi
                      $"\nGrowing season this year: {Ui.F(sim.GrowingSeasonThisYear(p), 0)} days above 5 °C (normal {Ui.F(sim.GrowingSeasonDays(p), 0)})." +
                      "\n\nThe climate moves whole regions together: cold decades, runs of wet or dry years, the dust veils of great eruptions. " +
                      "Each province's own weather comes on top.";
-        return Ui.Text(cause, 0, dy <= -0.05 ? Ui.Bad : dy >= 0.05 ? Ui.Good : null, tip, 300);
+        if (which > 0) tip = $"This weather falls on the coming harvest, in {month}, not on the one above.\n\n" + tip;
+        return Ui.Text(which > 0 ? $"{cause} (for the {month} harvest)" : cause, 0, dy <= -0.05 ? Ui.Bad : dy >= 0.05 ? Ui.Good : null, tip, 300);
     }
 }
 

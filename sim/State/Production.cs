@@ -4,7 +4,8 @@ namespace Sim.State;
 /// Production (sim/Systems/Production.cs, docs/design/production.md), stage P1: the seed reserve, the share of the
 /// arable sown for this year's crop, and the running ration health reads. The farming system of each class is data
 /// (derived from geography and the world's farming map, never saved); the arable's split by water is settlement's
-/// (SettlementState.RainFed …). Null, and not saved, while production_crops is off.
+/// (SettlementState.RainFed …). Null, and not saved, while production_crops is off. Stage P1b (production_buffers):
+/// the herd, and the seed advanced at sowing as claims.
 /// </summary>
 public sealed class ProductionState
 {
@@ -14,4 +15,30 @@ public sealed class ProductionState
     public double[] Sown = Array.Empty<double>();
     /// <summary>Per province: the ration eaten a head, a running mean over about a year (health reads it).</summary>
     public double[] Ration = Array.Empty<double>();
+    /// <summary>
+    /// Per province (production_buffers): thousands of livestock units, the farms' beasts and the herders'. Empty in a
+    /// game saved before P1b: set to what the land carries at the first month.
+    /// </summary>
+    public double[] Herd = Array.Empty<double>();
+    /// <summary>Per province: the herd at the start (settlement's grazing reads the herd against it).</summary>
+    public double[] Herd0 = Array.Empty<double>();
+    /// <summary>
+    /// Seed advanced at sowing to farming households short of it (production_buffers), owed in kind to the province's
+    /// holder or the crown: one record a province and creditor, added to at each advance. Wealth settles them (not yet).
+    /// </summary>
+    public List<SeedAdvance> Advances = new();
+}
+
+/// <summary>Seed owed in kind by a province's farming households (thousands of rations) to its creditor.</summary>
+public sealed class SeedAdvance
+{
+    public int Province;
+    /// <summary>The lord who advanced it (<see cref="RealmState.Lords"/>), or -1: the crown of <see cref="Country"/>.</summary>
+    public int Lord = -1;
+    /// <summary>The province's owner when the seed was advanced.</summary>
+    public int Country = -1;
+    /// <summary>Thousands of rations owed, and of them advanced in the last sowing.</summary>
+    public double Rations, Last;
+    /// <summary>Day of the first advance outstanding and of the last.</summary>
+    public int First, Day;
 }

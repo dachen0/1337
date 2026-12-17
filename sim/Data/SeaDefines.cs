@@ -106,6 +106,9 @@ public sealed partial class Defines
     public double StormLossMax = 0.18;
     /// <summary>Storms in the open ocean (zones on the map's edge) are this many times as likely.</summary>
     public double OceanStorm = 1.5;
+    /// <summary>On a map that wraps (the globe), a sea zone is open ocean (ocean_storm) when it lies at least this far
+    /// (km, from zone centre to zone centre) from every zone with a coast; on a regional map, when it touches the map's edge.</summary>
+    public double OpenOceanKm = 300;
     /// <summary>Galleys carry their full load only on legs of this many days or less.</summary>
     public double GalleyShortLegDays = 2;
     /// <summary>Share of their crews galleys lose a day once they are more than water_days from a friendly port.</summary>

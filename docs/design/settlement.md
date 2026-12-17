@@ -67,6 +67,19 @@ Each factor shows as a tooltip line. A wage of ×1.6 gives a* ≈ 0.75 a₀, Eng
   displaced lose work and migrate, and risings gain an "Enclosure" cause.
 - A crown **Tillage law** forbids this as far as grip × compliance reach, at a cost in lords' loyalty.
 
+**With production's pastoral use (P1b, `production_pastoral`; `docs/design/production.md` §14 P1b).** Four steps
+read production instead of the 1337-relative rules above:
+- *Neglect* reads u: the arable the crop days cannot work at the floor of their curve lies idle, and 40% of it a year
+  goes to grass (`IdleArable`), in place of hands a holding against `arable_min_hands`.
+- *Grazing* reads the herd: grass goes to scrub when the herd against 1337's, over the pasture against 1337's, falls
+  below `settlement_ungrazed`, in place of the hands against 1337's.
+- *The target* is the arable the crop days work at custom, within the ploughable land, in place of the wage and price
+  elasticities; where a hectare of grass returns more than the arable's last, no more is ploughed.
+- *Contraction* turns up to 3% of the arable a year to grass where the last hectare of grass returns more than the last
+  of arable, both in rations a year at the place's own days, the arable's seed off (`PastoralConversion`): no rule
+  says scarce hands move land to grass; the two curves do. With grass counted as food alone (its wool and hides wait
+  for P5), its last hectare rarely beats the arable's: land goes to grass mostly as idle arable.
+
 **Expansion.** The cheapest stage comes first: grass at 6 labour-days a ha, scrub at 35, wood at 110.
 - **Labour** comes from idle peasants (the unemployed, plus 60 days a year from the underemployed) and from settlers.
 - **Pay-off.** A stage is cleared while 10 years of a new kha's value (d_A × fields output × q × food price × climate)
