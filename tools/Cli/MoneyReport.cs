@@ -225,6 +225,26 @@ static class MoneyReport
             }
             Console.WriteLine($"        firms (deposits/capital {dep / Math.Max(1e-9, cap):F2}): " + string.Join("; ", firms));
         }
+        if (sim.GuildCount > 0)
+        {
+            // The guilds (WealthGuilds.cs): how many, held councils, masters' share in their towns, entry since the opening.
+            double entered = 0, sons = 0, refused = 0, fees = 0, aid = 0, chest = 0, s4 = 0, s4g = 0, pr = 0, prg = 0;
+            int council = 0, plagues = 0, relief = 0;
+            for (int i = 0; i < sim.GuildCount; i++)
+            {
+                var g = sim.GuildAt(i)!;
+                entered += g.Entered; sons += g.Sons; refused += g.Refused; fees += g.Fees; aid += g.Aid; chest += sim.GuildChest(i);
+                double prem = sim.GuildPremium(i);
+                pr += prem;
+                if (g.Council) { council++; s4g += sim.State.Money!.Wealth!.People[g.Town * Sim.State.WealthState.Bands + 4]; prg += prem; }
+                plagues += g.Plagues;
+                if (g.Relief > 0) relief++;
+                s4 += sim.State.Money!.Wealth!.People[g.Town * Sim.State.WealthState.Bands + 4];
+            }
+            var (gm, am) = sim.GuildMasters();
+            Console.WriteLine($"        guilds {sim.GuildCount} ({council} hold the council, {relief} easing entry now; plagues seen {plagues}): masters' share in their towns {s4 / sim.GuildCount:F3} (where the guild holds the council {s4g / Math.Max(1, council):F3}, elsewhere {(s4 - s4g) / Math.Max(1, sim.GuildCount - council):F3}; a master's income a head against a journeyman's {prg / Math.Max(1, council):F2} and {(pr - prg) / Math.Max(1, sim.GuildCount - council):F2}), "
+                + $"masters in guild towns {gm / Math.Max(1e-9, am):P0} of all; since the start {entered:F1}k entered by the fee, {sons:F1}k sons, {refused:F1}k journeyman-years waiting with the term served; fees {fees:F0}, aid {aid:F0}, chests {chest:F0}");
+        }
         if (sim.LedgerOn)
         {
             // Gold by weight held in the Maghrib and in Egypt (markets and bands), where the Sahel's gold is to arrive.

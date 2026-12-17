@@ -30,9 +30,9 @@ public enum HolderKind : byte
     Person = 8,
     /// <summary>A family (reserved: stage 4).</summary>
     Family = 9,
-    /// <summary>A guild's common chest (reserved: stage 5).</summary>
+    /// <summary>A guild's common chest (wealth W3 part 2, WealthGuilds.cs; id: the guild's index).</summary>
     Guild = 10,
-    /// <summary>A firm: a partnership, a company, a bank's own capital (reserved: stage 5).</summary>
+    /// <summary>A firm: a partnership, a company, a bank's own capital (wealth W3 part 1, WealthFirms.cs; id: the firm's index).</summary>
     Firm = 11,
     /// <summary>A holder beyond the map, where a world declares one (bullion nodes: the East and West placeholders).</summary>
     Beyond = 12,
@@ -98,6 +98,8 @@ public enum MoneyCause : byte
     TieGoodsBought = 88, TieGoodsSold = 89, TieGifts = 90, TieReturn = 91,
     // --- wealth W3: the firms (WealthFirms.cs)
     FirmMargin = 92, Deposit = 93, DepositRepaid = 94, Dividend = 95, FirmStock = 96, DepositInterest = 97,
+    // --- wealth W3: the guilds (WealthGuilds.cs)
+    GuildFee = 98, GuildDues = 99, GuildAid = 100,
 }
 
 /// <summary>
@@ -172,7 +174,7 @@ public sealed class MoneyAccount
     public static bool Kept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Hoard or HolderKind.Company;
 
     /// <summary>Kinds with a balance in the ledger.</summary>
-    public static bool LedgerKept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops or HolderKind.Plate or HolderKind.Firm;
+    public static bool LedgerKept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops or HolderKind.Plate or HolderKind.Firm or HolderKind.Guild;
 
     /// <summary>The cause's name and, for flows from or to no one, who would pay or receive it in a closed economy.</summary>
     public static (string Name, string Counterparty) Describe(MoneyCause c) => c switch
@@ -271,6 +273,9 @@ public sealed class MoneyAccount
         MoneyCause.TieReturn => ("counter-gifts given back on a tie of recognition", ""),
         MoneyCause.FirmStock => ("stock in trade bought or sold by a firm", ""),
         MoneyCause.DepositInterest => ("interest paid by a firm on deposits (the discrezione)", ""),
+        MoneyCause.GuildFee => ("entry fees paid to a guild by new masters", ""),
+        MoneyCause.GuildDues => ("members' dues to a guild's chest", ""),
+        MoneyCause.GuildAid => ("a guild's aid to its members (widows, the sick, burials)", ""),
         MoneyCause.FirmMargin => ("a firm's share of the merchants' margin", ""),
         MoneyCause.Deposit => ("deposits with a firm", ""),
         MoneyCause.DepositRepaid => ("deposits repaid by a firm", ""),

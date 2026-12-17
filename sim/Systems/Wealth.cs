@@ -324,6 +324,7 @@ public sealed partial class Simulation
         LoansPass();
         Clearing();
         if (MerchantsOn) FirmsMonth(); // wealth W3 (WealthFirms.cs): the named firms
+        if (GuildsOn) GuildsMonth(); // wealth W3 (WealthGuilds.cs): the guilds' January
         RecountCoin();
     }
 

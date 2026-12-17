@@ -19,6 +19,8 @@ public readonly record struct Holder(HolderKind Kind, int Id)
     public static Holder Plate(int lord) => new(HolderKind.Plate, lord);
     /// <summary>A named firm (wealth W3, WealthFirms.cs; id: its index).</summary>
     public static Holder Firm(int firm) => new(HolderKind.Firm, firm);
+    /// <summary>A guild's chest (wealth W3, WealthGuilds.cs; id: its index).</summary>
+    public static Holder Guild(int guild) => new(HolderKind.Guild, guild);
     public static readonly Holder Hoard = new(HolderKind.Hoard, -1);
 }
 
@@ -68,6 +70,7 @@ public sealed partial class Simulation
         HolderKind.Company => CompanyById(h.Id) is { } co ? MarketOf(co.Location) : -1,
         HolderKind.Pops => h.Id >= 0 ? MarketOf(h.Id / WealthState.Bands) : MarketOf(-2 - h.Id),
         HolderKind.Firm => MarketOf(FirmSeat(h.Id)), // wealth W3 (WealthFirms.cs)
+        HolderKind.Guild => MarketOf(GuildTown(h.Id)), // wealth W3 (WealthGuilds.cs)
         _ => -1,
     };
 
@@ -97,6 +100,7 @@ public sealed partial class Simulation
             case HolderKind.Pops when h.Id >= 0: return lg.Pops = Grow(lg.Pops ?? Array.Empty<double>(), h.Id, Map.Count * WealthState.Bands);
             case HolderKind.Plate: return lg.Plate = Grow(lg.Plate ?? Array.Empty<double>(), h.Id, State.Realm.Lords.Count);
             case HolderKind.Firm: return lg.Firm = Grow(lg.Firm ?? Array.Empty<double>(), h.Id, FirmCount); // wealth W3 (WealthFirms.cs)
+            case HolderKind.Guild: return lg.Guild = Grow(lg.Guild ?? Array.Empty<double>(), h.Id, GuildCount); // wealth W3 (WealthGuilds.cs)
             default: return null;
         }
     }
@@ -128,6 +132,7 @@ public sealed partial class Simulation
         if (h.Kind == HolderKind.Company) return CoinOfCompany(h.Id, false) is { } cc ? (metal == Metal.Gold ? cc.Gold : cc.Silver) : 0;
         if (h.Kind == HolderKind.Plate && (LG.Plate == null || h.Id * 2 + 1 >= LG.Plate.Length)) return 0; // no plate made yet
         if (h.Kind == HolderKind.Firm && (LG.Firm == null || h.Id * 2 + 1 >= LG.Firm.Length)) return 0; // wealth W3: no firms opened
+        if (h.Kind == HolderKind.Guild && (LG.Guild == null || h.Id * 2 + 1 >= LG.Guild.Length)) return 0; // wealth W3: no guilds opened
         var a = Store(h);
         return a == null ? 0 : a[h.Id * 2 + (int)metal];
     }
@@ -180,7 +185,7 @@ public sealed partial class Simulation
         return owing;
     }
 
-    static bool HoldsCoin(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops or HolderKind.Plate or HolderKind.Firm;
+    static bool HoldsCoin(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company or HolderKind.Pops or HolderKind.Plate or HolderKind.Firm or HolderKind.Guild;
 
     // ------------------------------------------------------------------ views
 

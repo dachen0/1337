@@ -16,7 +16,9 @@ public sealed class WealthCollector : StatsCollector
     };
 
     /// <summary>Wealth W3 part 1 (wealth_merchants): the merchants' share of the bands' income and the firms' deposits against their capital.</summary>
-    static readonly string[] MerchantIds = { "wealth.merchants_income_share", "wealth.deposits_to_capital" };
+    static readonly string[] MerchantIds = { "wealth.merchants_income_share", "wealth.deposits_to_capital", "wealth.guild_masters_share" };
+    double guildSum;
+    int guildYears;
     double merchantsSum, depositsSum;
     int merchantYears, depositYears;
 
@@ -80,9 +82,10 @@ public sealed class WealthCollector : StatsCollector
             for (int i = 0; i < sim.FirmCount; i++) { cap += sim.FirmAt(i)!.Capital; dep += sim.FirmDeposits(i); }
             if (cap > 0) { depositsSum += dep / cap; depositYears++; }
         }
+        if (sim.GuildsOn && sim.GuildMasters() is { All: > 0 } gm) { guildSum += gm.Guild / gm.All; guildYears++; }
         var lg = sim.State.Money!.Ledger!;
         double all = 0;
-        foreach (var a in new[] { lg.Crown, lg.Lord, lg.Market, lg.Lender, lg.Pops ?? Array.Empty<double>(), lg.Plate ?? Array.Empty<double>(), lg.Firm ?? Array.Empty<double>() }) all += a.Sum();
+        foreach (var a in new[] { lg.Crown, lg.Lord, lg.Market, lg.Lender, lg.Pops ?? Array.Empty<double>(), lg.Plate ?? Array.Empty<double>(), lg.Firm ?? Array.Empty<double>(), lg.Guild ?? Array.Empty<double>() }) all += a.Sum();
         all += lg.Companies.Sum(c => c.Silver + c.Gold);
         if (all > 0) { lordsSum += lg.Lord.Sum() / all; plateSum += (lg.Plate?.Sum() ?? 0) / all; }
         Point("wealth.coin_share", sim.Date.Year - 1, wealth > 0 ? coin / wealth : 0);
@@ -98,6 +101,8 @@ public sealed class WealthCollector : StatsCollector
         }
         if (merchantYears > 0) r.Set("wealth.merchants_income_share", merchantsSum / merchantYears, "the merchants' band's gross and the firms' margin against all the bands' gross and the firms', yearly mean");
         else r.NotMeasured("wealth.merchants_income_share", "wealth W3 part 1 is off (wealth_merchants)");
+        if (guildYears > 0) r.Set("wealth.guild_masters_share", guildSum / guildYears, "masters in guild towns against masters in all market towns, yearly mean");
+        else r.NotMeasured("wealth.guild_masters_share", "wealth W3 part 2 is off (wealth_guilds)");
         if (depositYears > 0) r.Set("wealth.deposits_to_capital", depositsSum / depositYears, "the named firms' deposits against their capital, yearly mean");
         else r.NotMeasured("wealth.deposits_to_capital", sim.MerchantsOn ? "no named firm in this world" : "wealth W3 part 1 is off (wealth_merchants)");
         r.Set("wealth.coin_share", coinShareSum / years, "the bands' coin against their coin, grain and land, yearly mean");

@@ -54,7 +54,11 @@
     { "id": "wealth.deposits_to_capital", "group": "Wealth", "unit": "×",
       "description": "The named firms' deposits against their capital (wealth W3, wealth_merchants)",
       "target": null, "min": 0.0, "max": 4.0, "confidence": "low",
-      "source": "Deposits ÷ capital at a great bank's main branch up to 4: the Medici in Rome, 1427, about 100,000 florins of deposits against 25,000 of capital (de Roover, wealth_and_enterprise.md §0 item 9; design §10). Wrong if ten times for years (design W3)" }
+      "source": "Deposits ÷ capital at a great bank's main branch up to 4: the Medici in Rome, 1427, about 100,000 florins of deposits against 25,000 of capital (de Roover, wealth_and_enterprise.md §0 item 9; design §10). Wrong if ten times for years (design W3)" },
+    { "id": "wealth.guild_masters_share", "group": "Wealth", "unit": "share",
+      "description": "Masters in guild towns against masters in all market towns (wealth W3, wealth_guilds)",
+      "target": null, "min": 0.2, "max": 0.95, "confidence": "low",
+      "source": "A majority of London's adult men were freemen of a company in the 1500s (Rappaport, not read); a minority of a big town's masters by the 1700s, Vienna 1736 32% enrolled (Epstein, read; wealth_and_enterprise.md §4); in 1337 guilds only in towns of regions that had them, so the share is below one [assumption for the range]" }
   
   ]
 }

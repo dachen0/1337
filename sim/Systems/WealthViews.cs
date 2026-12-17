@@ -142,5 +142,6 @@ public sealed partial class Simulation
             if (ln.Creditor == ln.Debtor || ln.Principal < -1e-9 || ln.Interest < -1e-9 || ln.Province < 0 || ln.Province >= n || ln.Creditor >= NB || ln.Debtor >= NB)
                 bad($"wealth: loan in {ln.Province} from band {ln.Creditor} to {ln.Debtor}: {ln.Principal} + {ln.Interest}");
         if (w.Firms != null) CheckFirms(w.Firms, bad); // wealth W3 (WealthFirms.cs)
+        if (w.Guilds != null) CheckGuilds(w.Guilds, bad); // wealth W3 (WealthGuilds.cs)
     }
 }

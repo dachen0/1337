@@ -443,6 +443,7 @@ public sealed partial class Simulation
         if (lg.Pops != null) Add(lg.Pops, "band");
         if (lg.Plate != null) Add(lg.Plate, "plate of lord");
         if (lg.Firm != null) Add(lg.Firm, "firm"); // wealth W3
+        if (lg.Guild != null) Add(lg.Guild, "guild"); // wealth W3
         foreach (var cc in lg.Companies)
         {
             if (cc.Silver < -1e-9 || cc.Gold < -1e-9) bad($"ledger: company {cc.Id} holds {cc.Silver} silver, {cc.Gold} gold");
@@ -488,6 +489,7 @@ public sealed partial class Simulation
         if (lg.Pops != null) b[(int)HolderKind.Pops] = Sum(lg.Pops); // wealth W1: the bands
         if (lg.Plate != null) b[(int)HolderKind.Plate] = Sum(lg.Plate); // wealth W1: the lords' plate
         if (lg.Firm != null) b[(int)HolderKind.Firm] = Sum(lg.Firm); // wealth W3: the firms
+        if (lg.Guild != null) b[(int)HolderKind.Guild] = Sum(lg.Guild); // wealth W3: the guilds' chests
         return b;
     }
 }

@@ -36,6 +36,28 @@ public sealed partial class Defines
     public double FirmReserveShare = 0.33;
     /// <summary>A firm whose coin and stock are worth less than its deposits this many months in a row fails.</summary>
     public int FirmFailMonths = 6;
+    /// <summary>
+    /// W3 part 2 (WealthGuilds.cs, design §5, §22): bodies of masters in the market towns of regions whose customs have
+    /// them (<see cref="GuildCustoms"/>): entry to mastership by a fee and a term served, a common chest, and the council
+    /// that decides whether entry is eased after a plague. Off: as W1 (the burghers' bands keep their shares).
+    /// </summary>
+    public bool WealthGuilds;
+    /// <summary>Where guilds exist: the first custom whose box holds the town (one with no box applies everywhere).</summary>
+    public List<GuildCustom> GuildCustoms = new();
+    /// <summary>A master's working years: the share of masters' places that fall vacant each year is one over this.</summary>
+    public double GuildCareerYears = 25;
+    /// <summary>The share of vacant places that masters' sons take, at the kin's fee.</summary>
+    public double GuildKinShare = 0.5;
+    /// <summary>A year in which a guild town's burghers fall by this share counts as a plague for the council's decision.</summary>
+    public double GuildPlagueLoss = 0.15;
+    /// <summary>After a plague, a council the guild does not hold cuts the entry fee to this share of itself, for guild_relief_years.</summary>
+    public double GuildPlagueFeeCut = 0.25;
+    public int GuildReliefYears = 5;
+    /// <summary>Members' dues to the chest, as a share of the masters' income; and the share of the chest paid out each year in aid.</summary>
+    public double GuildDuesShare = 0.01;
+    public double GuildAidShare = 0.5;
+    /// <summary>A market town has guilds if its burgher class is at least this many thousand people.</summary>
+    public double GuildMinBurghers = 2;
     /// <summary>Peasant households by band (landless, smallholders, full holders) and their shares of the land held.</summary>
     public List<double> BandPeoplePeasants = new() { 0.49, 0.31, 0.20 };
     public List<double> BandHoldingsPeasants = new() { 0, 0.22, 0.78 };
@@ -102,6 +124,26 @@ public sealed class FirmDef
     [System.Text.Json.Serialization.JsonIgnore] public int[] BranchProvinces = Array.Empty<int>();
 }
 
+/// <summary>A region's custom of bodies of masters (W3 part 2; data "guild_customs").</summary>
+public sealed class GuildCustom
+{
+    public string Id = "";
+    public string Name = "";
+    /// <summary>craft_guild (Latin Europe's crafts).</summary>
+    public string Kind = "craft_guild";
+    /// <summary>Latitude and longitude bounds [min, max] of the box; none: everywhere (a world without coordinates).</summary>
+    public List<double>? Lat, Lon;
+    /// <summary>The entry fee in years of a journeyman's (wage-worker's) income; masters' sons pay fee_kin_share of it.</summary>
+    public double EntryFeeYears = 1;
+    public double FeeKinShare = 0.1;
+    /// <summary>Years of apprenticeship and service before a journeyman may seek a master's place.</summary>
+    public double ApprenticeYears = 7;
+    /// <summary>The share of its guild towns whose council the guilds hold (they then keep entry as it is after a plague).</summary>
+    public double CouncilShare = 0.5;
+    public string Status = "unverified";
+    public string Source = "";
+}
+
 public static class WealthDefinesCheck
 {
     /// <summary>The named firms' places, by unique land province name (called from MoneyDataCheck with its resolver).</summary>
@@ -133,6 +175,21 @@ public static class WealthDefinesCheck
         need(d.DebtToleranceMonths >= 1 && d.WorkDaysYear > 0 && d.BandReserveMonths >= 0, "debt_tolerance_months >= 1, work_days_year > 0, band_reserve_months >= 0");
         need(d.CoinlessMetalOutMonths >= 0, "coinless_metal_out_months must be >= 0");
         need(d.BurgherCapitalReturn > 0 && d.BurgherHouseYears >= 0, "burgher_capital_return must be > 0 and burgher_house_years >= 0");
+        need(d.GuildCareerYears >= 1 && d.GuildKinShare is >= 0 and <= 1 && d.GuildPlagueLoss is > 0 and < 1 && d.GuildPlagueFeeCut is >= 0 and <= 1
+             && d.GuildReliefYears >= 0 && d.GuildDuesShare is >= 0 and < 1 && d.GuildAidShare is >= 0 and <= 1 && d.GuildMinBurghers >= 0,
+             "guild_*: career_years >= 1, kin_share, plague_fee_cut, aid_share in [0, 1], plague_loss in (0, 1), dues_share in [0, 1), relief_years and min_burghers >= 0");
+        var gids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var g in d.GuildCustoms)
+        {
+            string who = $"guild custom '{g.Id}'";
+            need(g.Id.Length > 0 && gids.Add(g.Id), $"{who}: ids must be given and unique");
+            need(g.Kind is "craft_guild", $"{who}: kind must be craft_guild");
+            need((g.Lat == null) == (g.Lon == null) && (g.Lat == null || (g.Lat.Count == 2 && g.Lon!.Count == 2 && g.Lat[0] <= g.Lat[1] && g.Lon[0] <= g.Lon[1])),
+                $"{who}: lat and lon are both given as [min, max] or both left out");
+            need(g.EntryFeeYears >= 0 && g.FeeKinShare is >= 0 and <= 1 && g.ApprenticeYears >= 1 && g.CouncilShare is >= 0 and <= 1,
+                $"{who}: entry_fee_years >= 0, fee_kin_share and council_share in [0, 1], apprentice_years >= 1");
+            need(g.Status is "verified" or "unverified" or "design", $"{who}: status must be verified, unverified or design");
+        }
         need(d.FirmStakeCap is >= 0 and <= 1 && d.FirmRuleStake is >= 0 and <= 1 && d.FirmDepositShare is >= 0 and <= 1 && d.FirmReserveShare is >= 0 and <= 1
              && d.FirmDepositRate is >= 0 and < 1 && d.FirmDepositsMax >= 0 && d.FirmFailMonths >= 1,
             "firm_stake_cap, firm_rule_stake, firm_deposit_share and firm_reserve_share must be in [0, 1], firm_deposit_rate in [0, 1), firm_deposits_max >= 0");

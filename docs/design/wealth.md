@@ -1299,7 +1299,7 @@ silently. It needs the loans behind methods first.
 **Also fixed.** Review 3's finding 5: the ledger opens no chest for a realm or lordship that ended before it opened.
 A secession through the rising machinery passes the rebels' chests to the rebel crown, the books closed (test).
 
-## 22. As built: W3 part 1, the merchants, the firms, metal by weight (`agent/wealth3`)
+## 22. As built: W3, the merchants, the firms, metal by weight, the guilds (`agent/wealth3`)
 
 **Switches.** `wealth_merchants` (false in data; the mod `wealth_merchants_on` turns it on with `wealth_bands`). With
 it off nothing below runs and no state is made: the firms' list and the ledger's firm array stay empty, no market pays
@@ -1351,3 +1351,159 @@ bullion carry. Metal is then worth more where it is scarce, so it moves along tr
 silver into Rus'. Where metal is no means of payment (`weight_mu` 0: the Americas, Kongo, Australia) trade stays in
 goods. W1's rule of a link a month (`WealthWeight.cs`) is replaced where metal pays by weight and kept where it does
 not: it moves only metal that has no use there (test `TheRuleOfALinkAMonthNowMovesOnlyWhereMetalIsNoMeans`).
+
+*Against the rule of a link a month* (Earth, seed 1, 30 years, `money --every 5`; the bands alone against the
+merchants on). West Africa's gold leaving it, cumulative, in the ledger's gold:
+
+| Year | W1's rule: to the Maghrib | to coin-using Saharan markets | Merchants: to the Maghrib (back) | to Saharan markets (back) |
+|---|---|---|---|---|
+| 1342 | 329 | 420 | 2122 (673) | 631 (443) |
+| 1347 | 1505 | 2081 | 6002 (1340) | 1449 (841) |
+| 1352 | 3035 | 4641 | 8919 (1932) | 2118 (1298) |
+| 1357 | 4538 | 7824 | 12410 (3023) | 2945 (1839) |
+| 1362 | 5863 | 11186 | 15934 (3658) | 3656 (2249) |
+| 1367 | 6929 | 14289 | 19918 (4330) | 4626 (2803) |
+
+W1's rule moved metal one way only, a link a month, and most of it to the nearest market that uses coin, a Saharan one
+(the "default" region). With the merchants the gold goes where trade goes: four-fifths of it straight to the Maghrib,
+and some comes back as the Maghrib pays for slaves, salt's return and cloth; net out of West Africa by 1367 17.4k
+against W1's 21.2k. Gold by weight held in the Maghrib 10.3k and Egypt 6.2k in 1367 (W1: 9.3k and 3.5k). Stranded
+metal (held by markets and bands where coin is not used) in 1367: West Africa 3300 in value (gold 5200), Rus' 1227
+(gold 285); W1: 3092 (5425) and 1604 (463). Rus' now trades both ways with Livonia, the silver north, Latin Europe and
+Iran (12.3k, 26.2k, 11.9k and 7.3k out by 1367, about as much back), where W1 moved 4.6k, 2.1k, 1.1k and 0.3k out.
+The drain to the East: Earth 6.7 t a year against 38.5 t mined in 1367 (17%; W1 18%); the generated world, a century
+sampled every ten years, 86.5 t against 132.4 t (65%; W1 67%, earlier measured 57% on another sampling). The
+merchants do not move the drain: it is the East's pull on the coin-using markets, not the coinless regions' metal.
+
+*Sources for (c)*: Day 1978 (*Past & Present* 79) was not read; the Great Bullion Famine article (Wikipedia, citing
+Day) was: Venice sent about 300,000 ducats of bullion a year to Alexandria before 1497, no size for the whole
+deficit. Spufford (*Money and its Use*, 1988) was not read. Lopez, Miskimin and Udovitch ("England to Egypt,
+1350-1500", in Cook ed. 1970, 93-128) was not read: only a summary of its argument (Europe's metal to the Levant and
+on to India) through Borsch 2004 and Munro. Garrard's extract gave no Saharan tonnage. The `weight_mu` of 0.05 is an
+[assumption]; so the comparison above is of the mechanism, not a calibration.
+
+**The firms on Earth** (seed 1, merged code). Deposits came to 3.5 times capital by 1347; the plague halved the stock
+in trade of Florence's market (its people and goods fell together) while deposits stood, and the Bardi and Peruzzi
+failed on 1 February 1348, the Acciaiuoli and the Hanse's Lübeck merchants on 1 March. Creditors lost 651, 423 and 114;
+the Hanse's creditors lose nothing, but its liquidation is slow (its stock in towns whose merchants have little coin is
+still being sold in 1367). The Kārimī survived. Historically the Bardi, Peruzzi and Acciaiuoli failed in 1343-46 on
+sovereign defaults (Edward III, Naples) and Florence's crisis, before the plague: the timing is the stand-in's, and four
+failures of five after one shock is near the "wrong if" (every firm failing after one shock). Part 3's claims, with
+loans to crowns, defaults and contagion, are the remedy; the rule of failure is a placeholder until then.
+
+**The goods account.** Goods held as stock close in a goods account of the same kind: the firms' and the merchants'
+stock in trade are shares of the market's own stock (`Markets.Stock` at `Markets.Price`), never a second copy, and no
+good is moved, made or destroyed by part 1 or 2. Checked by `TheMarginIsTheMerchantsAndTheStockIsHeldOnce`: at every
+market town of Earth after a year the merchants' band's stock plus the firms' stakes at that town equal the market's
+stock in trade (to 1e-9), and the firms' purchases and sales (`FirmStock`) are coin against a stake, booked in the money
+account; `CheckFirms` (each month with `--check`) holds every town's stakes within `firm_stake_cap`.
+
+### 22.1 W3 part 2: the guilds
+
+**Switch.** `wealth_guilds` (false in data; the mod `wealth_guilds_on` turns it on with `wealth_bands`). Files:
+`sim/Systems/WealthGuilds.cs`; one-line hooks in `Wealth.cs` (MonthlyWealth), `WealthViews.cs` (checks),
+`MoneyLedger.cs` and `MoneyLedgerMarkets.cs` (the holder `Guild`, 10, priced at its town's market), `MoneyAccount.cs`
+(causes 98-100: `GuildFee`, `GuildDues`, `GuildAid`). With it off nothing runs and no state is made.
+
+**Where.** Data `guild_customs` (design §5.4, §11): the generated world has one custom without a box (a Latin-European
+stand-in, every market town); Earth and the globe (`worlds/*/common/defines/57_guilds_*.json`) fill only Latin
+Europe's craft guilds, in five boxes (the Low Countries and Britain, the Empire and the North, Iberia, Italy, France)
+with the council share from Ogilvie's finding (strongest in German, Nordic and Iberian lands, weakest in the Low
+Countries and Britain [S, via de Vries]). Ottoman esnaf, Japan's za, China's and India's bodies are not filled: no guild
+opens there (their sources are not read). A guild opens once, in each market town inside a box whose burghers are at
+least `guild_min_burghers` (2) thousand: 85 on Earth, 74 on the generated world (seed 1). Whether it holds the council is
+a draw against the custom's `council_share`, keyed by the guilds' seed (taken once from the game's stream without
+drawing, as the persons' is), the purpose and the town (test `GuildsStandOnlyWhereTheirCustomIs`).
+
+**Entry and apprenticeship** (each January, in a guild town; the bands' people shares are what move):
+- Newcomers to the town's burghers since last year come in as journeymen and wage-workers (band 3), not as masters
+  (W1's towns without a guild keep their shares: anyone who has served sets up).
+- A master's place falls vacant once in `guild_career_years` (25); masters' sons take `guild_kin_share` (half) of the
+  places at the custom's `fee_kin_share` (a tenth) of the fee, paid by the masters' band.
+- The rest, and the gap to the masters' share the town's trade supports (W1's share, where a town without a guild
+  stays), are open to journeymen who have served the custom's term (`apprentice_years`, 5-7): the gap opens a term's
+  share a year, since newcomers must serve first. Each pays the fee (`entry_fee_years` of a wage-worker's income: 1-1.5
+  years, after Ogilvie's "more than a year's income") from the journeymen's coin to the chest; as many enter as the coin
+  pays for (test `NewcomersComeInAsJourneymenAndMastersAreMadeOnlyByPaying`).
+- **After a plague** (the town's burghers fell by `guild_plague_loss`, 15%, in a year) the council decides: one the
+  guild does not hold cuts the fee to `guild_plague_fee_cut` (a quarter) and waives the term for `guild_relief_years`
+  (5), so the gap fills at once; one the guild holds keeps entry as it was (Epstein: governments lifted entry rules after
+  epidemics [R]; the guild's hold on the council decides whether they could; the numbers are [assumption]). Test
+  `AfterAPlagueEntryIsTheCouncilsDecision` is the pair: one town, one plague, the council held or not.
+
+**The chest** is a ledger holder: members' dues (`guild_dues_share`, 1% of the masters' income) and fees in; aid to the
+masters' band (`guild_aid_share`, half the chest a year: widows, the sick, burials) out. All through `MoveValue`, booked
+(test `TheChestIsAHolderAndTheBooksClose`).
+
+**Effect** (generated world seed 1, 30 years): before the plague the masters' share in guild towns is 0.33-0.34 against
+W1's 0.35 (the town's growth waits its term). After 1348 the towns whose council the guild does not hold refill their
+masters within the relief (0.350 in 1349-50), while those it holds fall to 0.305-0.31 by 1360 and stay there; a
+master's income a head against a journeyman's is 2.15 where the guild holds the council and 2.06 where it does not
+(W1: 2.00). On Earth the guild towns hold 28-36% of all market towns' masters (Vienna 1736: 32% of masters enrolled,
+Epstein [R], a later and bigger town). Prices, quotas of apprentices, monopoly against country work and the purchase of
+privileges (§5.1-5.3) are not built; nor are excluded persons (women, Jews, migrants), which need persons (W2).
+
+### 22.2 W3 part 3, credit: not built on this branch; what is left
+
+Part 3 does not fit this branch: it replaces Finance.cs's lenders, which every crown's war and debt read, and it needs
+its own switch, measurement and pinned runs. What it is to do, in the order it should be built:
+
+1. **Claims between named holders.** One list of claims (creditor holder, debtor holder, principal, rate, due date,
+   kind: deposit, loan, rent charge or annuity, bill of exchange), paid through `Pay` with the causes for interest and
+   principal. The firms' deposits (`FirmDeposit`), wealth's village loans (`BandLoan`) and the crowns' debts
+   (`Finance.Loans`, `Loan` with `LenderKind`) become claims of that one kind; the wealth state keeps no second copy.
+2. **The lenders' capacity from what they hold.** `Bank.Capacity` (the bankers' depth times a province's commerce), the
+   crowns' `TownCapacity` and `ForcedCapacity` are stand-ins for what lenders have: a firm lends from its capital and
+   deposits less its reserve; a town from its funded debt (below); forced loans fall on the propertied bands' coin and
+   stock (`BurgherCapital`, the bands' coin) instead of a capacity.
+3. **The rate** by the lender's cost of funds (the deposit rate, 8-12% for the Florentine firms, de Roover [R]) and the
+   borrower's record (defaults remembered), within **usury law** as data by religion and realm: canon law's ban with
+   its permitted forms (rent charges, the census; exchange by bills; damages for late payment), the Islamic forms
+   (partnership, the qirad or commenda, and the legal devices), licensed lenders' caps where they were set. Sources to
+   read: de Roover (*Medici Bank*, read for deposits), Munro on the census and usury, Udovitch on Islamic partnership.
+4. **Default and contagion.** A crown's default writes down its claims; a firm whose claims on crowns are written down
+   fails by part 1's rule when its holdings fall below its deposits, and its depositors' losses pass on (the Bardi and
+   Peruzzi in 1343-46 after Edward III and Naples). `CreditorRuin` (a province's lenders ruined by a default, a
+   severity that fades) becomes the actual losses of named holders.
+5. **Funded debt and public banks.** Towns' consolidated debts with transferable shares (Venice's Monte Vecchio from
+   1262; Florence's Monte Comune of 1345; Genoa's compere and the Casa di San Giorgio of 1407), the crowns' rentes and
+   juros later; public banks of deposit and transfer (the Taula de Canvi of Barcelona 1401, the Banco di Rialto 1587,
+   the Amsterdam Wisselbank 1609; dates [N], to be checked) as holders whose deposits are claims and whose reserve is the
+   coin they keep.
+6. **Tests to write first**: a pair in which a crown's default on one firm fails it and leaves another firm that did not
+   lend standing ("wrong if every firm failing after one shock"); the rate rising with a borrower's defaults; a usury
+   ban that moves lending into rent charges rather than stopping it; the books closing with claims.
+
+### 22.3 State of other systems that wealth reads and writes
+
+Every movement of coin goes through `Pay`, `MoveValue` or `MoveMetal` (the ledger). The rows below are the rest.
+
+| Other system | Read (R) / written (W) | Wealth step | How often |
+|---|---|---|---|
+| Wages | R: the month's division by class (`WealthDivision` copies `WageDivision` into the bands' rows) | wages step | monthly |
+| Wages | R: `Division(p)` made fresh | finance step (lords' half-years); ties' payments | half-yearly; per payment |
+| Wages | R: `ServileShare` | `WealthHarvest` | at harvest |
+| Harvest | R: the crop | `WealthHarvest` | at harvest |
+| Provinces | R/W: `Food` (barns eaten; grain moved out by `Deliver`, `RepayInKind`, never below 0) | wealth step; dues | monthly; per payment |
+| Provinces | R: `FoodPrice`, `Pops` (the bands' people, the guilds' towns), `Owner`/`Holder`/`Controller` | wealth step; dues; guilds | monthly; half-yearly; each January |
+| Countries | R: `Capital` | dues in kind | per payment |
+| Realm (lords) | R: `Seat`, `Alive`, `Treasury` | finance step (lords' half-years); wealth step (land market, deposits) | half-yearly; monthly |
+| Settlement | R: `Days` | wealth step, September | yearly |
+| Markets | R: `Stock`, `Price`, `Town`; W: `Coin` (`RecountCoin`), `Last[Carried]`, `Mu` (calibration of the markets that pay by weight) | money step; wealth step | monthly; `Mu` at calibration |
+| Money | R: `MarketLevel`, `RatioAt`, `MarketTradeOutput`, `MarketLinks`, `AtWar` | throughout | monthly |
+| Money (ledger) | R/W: balances only through `Pay`/`MoveValue`/`MoveMetal`; W: `FirmSeat` and `GuildTown` (the holders' places, so pricing them reads no wealth state) | wealth step (opening) | once |
+| Money (settlement) | the money step reads wealth's `MarketWeighs`/`WeightMuAt` and counts flows (`CountWeightFlow`) | money step | monthly |
+| Finance | R: the crowns' dues lines; W: `LG.KindConsumed`, `DuesUncollected` | finance step | monthly per crown |
+| Economy/Realm | R: `ProvinceOutput`, `Split(p).Lord` | lords' half-year | half-yearly |
+| Ties | call `Deliver`/`Labour` | ties' step | as ties pay |
+| Any step that pays as a lord | `Pay` calls `WithdrawFor` (W3: deposits drawn, the firm selling stock to its towns if short) and `MeltPlateFor` (W1) | any | per payment |
+| The game's stream | R: `State.Rng.State`, once, without drawing (the guilds' seed) | wealth step | once |
+
+**The dependency check** (`tools/Deps -- check`, after merging main ce77628): 63 differences, all meant. One is the
+guilds' keyed draw (`month:wealth draws from: a stream made on the spot`). The other 62 are lags in which the key
+Wealth (or Markets) is added to an existing pair, from two hooks: `Pay`'s `WithdrawFor` (any step that pays as a lord
+now reads and writes the firms' deposits, and a firm short of coin sells stock to its towns' merchants: ai, assemblies,
+campaign, diplomacy, disease, events, finance, fleets, technique against wealth and money, and the "< events" lags of
+campaign, fleets and technique gaining Markets), and the money step's settlement by weight (money reads wealth's
+per-market share paid by weight and counts the flows). The firms' and guilds' places are kept by the ledger
+(`FirmSeat`, `GuildTown`), which removed fifteen new step-level reads of Wealth by `Pay`. Recorded with `deps lock`.

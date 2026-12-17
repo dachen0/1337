@@ -1,0 +1,25 @@
+// Wealth W3 part 2 (WealthGuilds.cs; design §5.4, §11): where bodies of masters existed in 1337, by box. Only Latin
+// Europe's craft guilds are filled: they are attested there by 1337 (Epstein JEH 1998, read; Ogilvie via de Vries,
+// read). Not filled, so no guild opens there: Ottoman esnaf (later; Yildirim IRSH 2008, summary), Japan's za, China's
+// trade bodies, India's caste and merchant bodies (not read). The council share follows Ogilvie's finding that guilds were
+// strongest in German, Nordic and Iberian lands and weakest in the Low Countries and Britain (via de Vries, read); the
+// numbers are [assumption]. Boxes are rough and checked in order: the first that holds a town is its custom.
+{
+  "guild_customs": [
+    { "id": "low_countries_britain", "name": "Craft guilds (Low Countries, Britain)", "kind": "craft_guild",
+      "lat": [49.5, 59], "lon": [-10, 7], "entry_fee_years": 1, "fee_kin_share": 0.1, "apprentice_years": 7, "council_share": 0.2,
+      "status": "unverified", "source": "Ogilvie via de Vries: weakest in the Low Countries and Britain; England's seven years (Epstein)" },
+    { "id": "german_nordic", "name": "Craft guilds (Empire, Scandinavia, Bohemia)", "kind": "craft_guild",
+      "lat": [45.5, 64], "lon": [5, 25], "entry_fee_years": 1.5, "fee_kin_share": 0.1, "apprentice_years": 5, "council_share": 0.6,
+      "status": "unverified", "source": "Ogilvie via de Vries: strongest in German and Nordic lands; fees above a year's income; terms varied (Epstein) [assumption: 1.5 years, 5 years]" },
+    { "id": "iberia", "name": "Craft guilds (Iberia)", "kind": "craft_guild",
+      "lat": [36, 44], "lon": [-9.5, 3.5], "entry_fee_years": 1.5, "fee_kin_share": 0.1, "apprentice_years": 5, "council_share": 0.6,
+      "status": "unverified", "source": "Ogilvie via de Vries: strongest in Iberian lands [assumption for the numbers]" },
+    { "id": "italy", "name": "Arti (Italy)", "kind": "craft_guild",
+      "lat": [37, 46.5], "lon": [6.5, 18.5], "entry_fee_years": 1, "fee_kin_share": 0.1, "apprentice_years": 5, "council_share": 0.5,
+      "status": "unverified", "source": "Epstein (Italian crafts among his cases); council share [assumption]" },
+    { "id": "france", "name": "Métiers (France)", "kind": "craft_guild",
+      "lat": [42.5, 49.5], "lon": [-5, 8], "entry_fee_years": 1, "fee_kin_share": 0.1, "apprentice_years": 5, "council_share": 0.4,
+      "status": "unverified", "source": "Epstein; council share [assumption]" }
+  ]
+}

@@ -44,6 +44,34 @@
   // capital, ending in a run of depositors"; creditors recovered about 36% and 46%, unverified) [assumption for the
   // months: a run is not modelled; part 3's claims and defaults replace this].
   "firm_fail_months": 6,
+  // W3 part 2 (WealthGuilds.cs, design §5, §22): bodies of masters where the region's custom has them. Off until
+  // measured; the mod wealth_guilds_on turns it on with the bands. What both sides of the dispute agree existed
+  // (wealth_and_enterprise.md §4: Epstein JEH 1998, read; Ogilvie 2011/2019 via de Vries's review, read): an entry fee,
+  // a term of apprenticeship, favoured kin, a common chest, seats in town government, and entry eased after epidemics.
+  "wealth_guilds": false,
+  // The generated world has no coordinates: its one custom applies to every market town (a Latin-European stand-in).
+  // A world with coordinates replaces this list with boxes (worlds/*/common/defines/57_guilds_*.json).
+  "guild_customs": [
+    { "id": "latin_crafts", "name": "Craft guilds", "kind": "craft_guild",
+      "entry_fee_years": 1, "fee_kin_share": 0.1, "apprentice_years": 7, "council_share": 0.5, "status": "unverified",
+      "source": "Fee: entry fees averaged more than a year's income (Ogilvie via de Vries, read); kin: masters' kin paid low or no fees, the fee being a bond on trust (Epstein, read); term: seven years in England, terms varied between crafts (Epstein; Statute of Artificers 1563); council_share: an even split for a stand-in world [assumption]" }
+  ],
+  // A master's working life: a place falls vacant once in 25 years [assumption]; half of them go to masters' sons
+  // [assumption: kin networks kept skills in a trade, Epstein].
+  "guild_career_years": 25,
+  "guild_kin_share": 0.5,
+  // Governments lifted entry rules after epidemics (Epstein, read): a year in which a guild town's burghers fall by 15%
+  // counts as a plague; a council the guilds do not hold cuts the fee to a quarter for five years [assumption for the
+  // numbers]. Where the guilds hold the council, the fee stays (Ogilvie: guilds persisted by sharing rents with rulers).
+  "guild_plague_loss": 0.15,
+  "guild_plague_fee_cut": 0.25,
+  "guild_relief_years": 5,
+  // The chest: dues a small share of members' income, mutual aid to members' widows, the sick and burials (design §5.2;
+  // the shares are [assumption]).
+  "guild_dues_share": 0.01,
+  "guild_aid_share": 0.5,
+  // Guilds in towns whose burghers number at least 2,000 [assumption: the design's "a town above a size"].
+  "guild_min_burghers": 2,
   // Bands (design §1.2, D2). Campbell, "Benchmarking medieval economic development", EcHR 61 (2008), Table 17, England
   // c. 1290 (via docs/research/economy_lords_military.md §1): of households 16% substantial tenants and yardlanders at
   // £5–10 a year, 25% smallholders at £3, 39% cottagers, labourers and the poor at £2. Within the peasants: 0.20, 0.31,

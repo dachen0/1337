@@ -49,6 +49,29 @@ public sealed class WealthState
     /// <summary>Wealth W3: the named firms (WealthFirms.cs), by ledger holder id; null until they open.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public List<FirmState>? Firms;
+    /// <summary>Wealth W3: the guilds (WealthGuilds.cs), by ledger holder id; null until they open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public List<GuildState>? Guilds;
+    /// <summary>Wealth W3: the guilds' seed, for their keyed draws (the councils), taken when they open.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public ulong GuildSeed;
+}
+
+/// <summary>A town's body of masters (wealth W3 part 2, WealthGuilds.cs): its chest is in the ledger (HolderKind.Guild).</summary>
+public sealed class GuildState
+{
+    /// <summary>The town (province) and its custom (index into guild_customs).</summary>
+    public int Town = -1, Custom;
+    /// <summary>Whether the guild holds the town's council (it then keeps entry as it is after a plague).</summary>
+    public bool Council;
+    /// <summary>Years left of entry eased after a plague (the fee cut), and the burgher class's size last January (thousands).</summary>
+    public int Relief;
+    public double LastSize;
+    /// <summary>Since the opening: people who became masters by the fee and as masters' sons, and journeymen who had served
+    /// their term and found no place or could not pay, counted each year they waited (thousands); fees, dues and aid (gold
+    /// at 1337 prices); plagues seen.</summary>
+    public double Entered, Sons, Refused, Fees, Dues, Aid;
+    public int Plagues;
 }
 
 /// <summary>A named firm (wealth W3, WealthFirms.cs): its coin is in the ledger (HolderKind.Firm, id its index).</summary>
