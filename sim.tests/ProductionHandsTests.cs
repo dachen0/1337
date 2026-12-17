@@ -81,6 +81,24 @@ public class ProductionHandsTests
     }
 
     [Fact]
+    public void FoodAccountClosesWithHandsOn()
+    {
+        // As FoodAccountClosesWithCropsOn, the split moving after half the people are gone: hands move, food does not.
+        var sim = Simulation.NewGame(On, 3);
+        sim.EnsureFoodAccount();
+        foreach (var ps in sim.State.Provinces) foreach (var g in ps.Pops) g.Size *= 0.5;
+        double transit0 = sim.FoodInTransit();
+        var before = sim.State.Production!.HerdShare.ToArray();
+        for (int i = 0; i < 800; i++)
+        {
+            sim.Tick();
+            if (sim.Date.IsFirstOfMonth) sim.SampleFoodAccount();
+        }
+        Assert.Contains(Enumerable.Range(0, before.Length), p => before[p] > 0 && Math.Abs(sim.State.Production!.HerdShare[p] - before[p]) > 1e-3);
+        ProductionTests.AssertFoodAccountCloses(sim, transit0);
+    }
+
+    [Fact]
     public void OffNothingSplits()
     {
         var sim = Simulation.NewGame(Without, 5);
