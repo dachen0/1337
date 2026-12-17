@@ -253,11 +253,14 @@ public class BusinessTests
         var kind = sim.KindOf(it);
         var preview = sim.PreviewBusiness(it, kind.Yes);
         Assert.Null(preview.Blocked);
-        Assert.Equal(40, preview.Cost!.Value, 3);
+        // 40 lent; with money on a banker's loan is in silver, so its principal in gold moves with the realm's silver prices.
+        double principal = l.Principal;
+        Assert.InRange(principal, 39, 41);
+        Assert.Equal(principal, preview.Cost!.Value, 3);
         Assert.True(sim.Execute(new AnswerBusinessCmd(c, it.Id, kind.Yes)).Ok);
         Assert.Equal(Json(preview.Commands.Select(p => p.Command)), Json(sim.LastBusinessCommands));
         Assert.DoesNotContain(sim.C(c).Finance.Loans, x => x.Id == l.Id);
-        Assert.Equal(960, sim.C(c).Treasury, 3);
+        Assert.Equal(1000 - principal, sim.C(c).Treasury, 3);
         Assert.Empty(sim.CheckInvariants());
     }
 

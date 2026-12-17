@@ -1,0 +1,13 @@
+// Buildings of money and bullion (docs/design/money.md §6; sim/Systems/Money.cs).
+// A mine stands only where an ore field is known ("ore_only"); a new game puts one on every field known at the start,
+// and a field found later gets one at once. Its miners' pay is the job's output × how much of the reachable ore is
+// left ÷ the market's price level (silver buys less where it is plentiful); the silver itself goes to the market's
+// coin through its mint. Kutna Hora employed some thousands of miners [unverified]; 0.8k jobs keep a mountain
+// province's food workers in place. Miners were the best-paid labour of their day (output 5: fills before the fields).
+{
+  "silver_mine": {
+    "description": "Shafts, adits, pumps and smelting huts working a known ore field: its silver is struck at the market's mint. Only where ore is known.",
+    "cost": 60, "months": 12, "ore_only": true, "modifiers": {},
+    "jobs": [ { "name": "Miners", "class": "peasants", "count": 0.8, "output": 5.0 } ]
+  }
+}

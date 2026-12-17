@@ -173,6 +173,7 @@ public sealed partial class Simulation
         double income = Math.Max(0, State.Countries[c].LastIncome);
         s.Hospitality = AR.HospitalityPerDay * income * Math.Max(1, State.Day - s.Opens);
         State.Countries[c].Treasury -= s.Hospitality;
+        Book(MoneyCause.Hospitality, CrownKind(c), HolderKind.None, s.Hospitality); // money account (MoneyAccount.cs): counting only
         Ledger.Track("assembly_hospitality", s.Hospitality, c);
 
         var sit = AskSituation(c);

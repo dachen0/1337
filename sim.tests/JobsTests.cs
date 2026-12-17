@@ -198,7 +198,7 @@ public class JobsTests
             Assert.Equal(v * share, sim.CrownRevenue(p), 9);
         }
         foreach (var c in sim.State.Countries.Where(c => c.Alive))
-            Assert.Equal(sim.ProvincesOf(c.Id).Sum(p => sim.CrownRevenue(p)) + sim.CustomsIncome(c.Id) + sim.TollIncome(c.Id) + sim.GrantIncome(c.Id), sim.CountryIncome(c.Id, new Breakdown()), 6);
+            Assert.Equal(sim.ProvincesOf(c.Id).Sum(p => sim.CrownRevenue(p)) + sim.CustomsIncome(c.Id) + sim.TollIncome(c.Id) + sim.GrantIncome(c.Id) + sim.MintIncome(c.Id), sim.CountryIncome(c.Id, new Breakdown()), 6);
     }
 
     [Fact]
