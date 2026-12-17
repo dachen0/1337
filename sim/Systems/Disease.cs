@@ -965,11 +965,10 @@ public sealed partial class Simulation
         {
             int c = Epi.Quarantine[k];
             if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) { Epi.Quarantine.RemoveAt(k); continue; }
-            State.Countries[c].Treasury -= QuarantineCost(c);
+            Pay(Holder.Crown(c), CapitalMarket(c), MoneyCause.Quarantine, QuarantineCost(c)); // the ledger (MoneyLedger*.cs): off, as before
             // Round two, stage 4: a month of holding ships and guarding a line is a month of learning how
             // (DiseaseControls.cs).
             LearnControls(c);
-            Book(MoneyCause.Quarantine, CrownKind(c), HolderKind.None, QuarantineCost(c)); // money account (MoneyAccount.cs): counting only
         }
     }
 }

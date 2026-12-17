@@ -229,8 +229,7 @@ public sealed partial class Simulation
                     // A lord pays from its own treasury, and pays nothing it does not have.
                     double pay = Math.Min(lordRate * Math.Max(0, l.LastIncome), Math.Max(0, l.Treasury));
                     if (pay <= 0) continue;
-                    l.Treasury -= pay;
-                    Book(MoneyCause.LordGrants, LordKind(l), HolderKind.None, pay); // money account (MoneyAccount.cs): counting only
+                    Pay(Holder.Lord(id), MarketAt(l.Seat), MoneyCause.LordGrants, pay); // the ledger (MoneyLedger*.cs): off, as before
                     gross += pay;
                     net += pay * baseEff * (g.Collector == Collector.Lords ? Math.Clamp(l.Compliance, 0, 1) : 1);
                 }

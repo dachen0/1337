@@ -172,8 +172,7 @@ public sealed partial class Simulation
         // The court stays near the assembly and pays its hospitality.
         double income = Math.Max(0, State.Countries[c].LastIncome);
         s.Hospitality = AR.HospitalityPerDay * income * Math.Max(1, State.Day - s.Opens);
-        State.Countries[c].Treasury -= s.Hospitality;
-        Book(MoneyCause.Hospitality, CrownKind(c), HolderKind.None, s.Hospitality); // money account (MoneyAccount.cs): counting only
+        Pay(Holder.Crown(c), MarketAt(s.Place), MoneyCause.Hospitality, s.Hospitality); // the ledger (MoneyLedger*.cs): off, as before
         Ledger.Track("assembly_hospitality", s.Hospitality, c);
 
         var sit = AskSituation(c);

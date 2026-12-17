@@ -85,6 +85,8 @@ public enum MoneyCause : byte
     // --- armies by source (Musters.cs, Companies.cs) and know-how (Technique*.cs), main 216bfcd
     Scutage = 61, CompanyContract = 62, CompanyPay = 63, HouseholdBounty = 64, CompanyRavage = 65, ArmsBought = 66, MastersHired = 67,
     CompanyEnded = 68,
+    // --- the ledger (MoneyLedger*.cs)
+    LenderCapital = 69,
 }
 
 /// <summary>
@@ -118,6 +120,13 @@ public sealed class MoneyAccount
         AtReset = sim.MoneyBalances();
     }
 
+    /// <summary>At the ledger's opening: every balance from zero, so the opening books each one from the ground.</summary>
+    public void ResetToZero()
+    {
+        Array.Clear(Flow);
+        AtReset = new double[Kinds];
+    }
+
     /// <summary>Net booked into each kind (in − out) since the reset.</summary>
     public double[] Net()
     {
@@ -141,13 +150,17 @@ public sealed class MoneyAccount
         var net = Net();
         var u = new double[Kinds];
         // Only kinds whose balances the code keeps: the rest (pops, the church, ...) are implied holders with no balance
-        // yet, and the sources and endpoints (none, ground, beyond, wear) keep none.
-        for (int k = 0; k < Kinds; k++) u[k] = Kept((HolderKind)k) ? now[k] - AtReset[k] - net[k] : 0;
+        // yet, and the sources and endpoints (none, ground, beyond, wear) keep none. With the ledger on, its holders.
+        bool ledger = sim.LedgerOn;
+        for (int k = 0; k < Kinds; k++) u[k] = (ledger ? LedgerKept((HolderKind)k) : Kept((HolderKind)k)) ? now[k] - AtReset[k] - net[k] : 0;
         return u;
     }
 
     /// <summary>Whether the kind holds a balance in today's code (the rest are named payers and payees with none).</summary>
     public static bool Kept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Hoard or HolderKind.Company;
+
+    /// <summary>Kinds with a balance in the ledger.</summary>
+    public static bool LedgerKept(HolderKind k) => k is HolderKind.Crown or HolderKind.Lord or HolderKind.Market or HolderKind.Lender or HolderKind.Company;
 
     /// <summary>The cause's name and, for flows from or to no one, who would pay or receive it in a closed economy.</summary>
     public static (string Name, string Counterparty) Describe(MoneyCause c) => c switch
@@ -221,6 +234,7 @@ public sealed class MoneyAccount
         MoneyCause.ArmsBought => ("arms bought abroad (know-how)", "armourers abroad"),
         MoneyCause.MastersHired => ("masters hired (know-how)", "the masters and their home town"),
         MoneyCause.CompanyEnded => ("a company's purse when it breaks up or joins a household", "no one: nothing reads it again"),
+        MoneyCause.LenderCapital => ("banking houses' capital drawn from or returned to their market", ""),
         _ => (c.ToString(), ""),
     };
 }
@@ -239,7 +253,10 @@ public sealed partial class Simulation
     }
 
     /// <summary>Counts a movement of coin in the money account (nothing when no account is kept). Changes no state.</summary>
-    internal void Book(MoneyCause cause, HolderKind from, HolderKind to, double amount) => MoneyAcct?.Add(cause, from, to, amount);
+    internal void Book(MoneyCause cause, HolderKind from, HolderKind to, double amount)
+    {
+        if (MoneyAcct != null && !LedgerOn) MoneyAcct.Add(cause, from, to, amount); // with the ledger on, it books its own transfers
+    }
 
     /// <summary>The kind a country's treasury counts as: a crown while the realm stands, a hoard once it has fallen.</summary>
     internal HolderKind CrownKind(int c) => c >= 0 && c < State.Countries.Count && State.Countries[c].Alive ? HolderKind.Crown : HolderKind.Hoard;
@@ -249,6 +266,7 @@ public sealed partial class Simulation
     /// <summary>Balances of coin kept in today's code, by kind: treasuries, lords' chests, markets' coin, the fallen's chests.</summary>
     public double[] MoneyBalances()
     {
+        if (LedgerOn) return LedgerBalances(); // metal at the reference ratio (MoneyLedgerMarkets.cs)
         var b = new double[MoneyAccount.Kinds];
         foreach (var c in State.Countries) b[(int)(c.Alive ? HolderKind.Crown : HolderKind.Hoard)] += c.Treasury;
         foreach (var l in State.Realm.Lords) b[(int)LordKind(l)] += l.Treasury;
