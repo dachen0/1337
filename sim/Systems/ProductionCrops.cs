@@ -244,8 +244,8 @@ public sealed partial class Simulation
                 var nb = Map.Provinces[q].Neighbors;
                 double km = 0;
                 for (int i = 0; i < nb.Length && i < border[q].Length; i++) if (Map.Provinces[nb[i]].Sea) km += border[q][i];
-                if (km > 0 && Map.TrueAreaKm2 != null && Map.TrueAreaKm2[q] > 0 && Map.TrueAreaKm2[q] < Map.Provinces[q].Area * Map.KmPerPixel * Map.KmPerPixel)
-                    km = Math.Min(km, D.ProductionFishShore * 2 * Math.Sqrt(Math.PI * Map.TrueAreaKm2[q]));
+                if (km > 0 && Map.Provinces[q].AreaKm2 is > 0) // a footprint drawn larger than its land: the island's true area
+                    km = Math.Min(km, D.ProductionFishShore * 2 * Math.Sqrt(Math.PI * Map.AreaKm2(q)));
                 k[q] = km;
             }
             coastKm = k;

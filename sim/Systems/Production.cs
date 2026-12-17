@@ -854,7 +854,7 @@ public sealed partial class Simulation
                 double mid = 0.5 * (lo + hi);
                 if (QualityArable(p, mid) < worth) lo = mid; else hi = mid;
             }
-        double a = Math.Min(cap, lo);
+        double a = sys.Kind == "crop" ? Math.Min(cap, lo) : 0; // foragers and herders plough nothing (P1c)
         for (int wi = 0; wi < 4; wi++) ClassArray(wi)![p] = 0;
         ClassArray(main)![p] = a;
         s.Arable[p] = a;
