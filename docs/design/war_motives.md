@@ -342,6 +342,97 @@ show it wrong, its plausibility rows, and what it needs from systems being built
   - Claims and wrongs that the present AI acts on are on no court's list: the detectors miss state that exists.
   - Occasions are so common that every realm has one every season: they are not openings.
 - **Needs.** Nothing new.
+- **Built (17 December).**
+  - `sim/Systems/WarOccasions.cs`: `OccasionsOf(c)`, 18 kinds (`WarOccasionKind`), 16 with a detector. `Raided` has
+    none because raids happen only inside wars in this build; `HolyWar` waits for the church (§8, question 6). Each
+    occasion names its target, its sponsor, the provinces it claims and the day of the change that made it.
+    - An **opening** is an occasion made by a change within `war_occasion_months` (12): a death, a minority's first
+      year, a contest, a wrong, a tie broken, a war elsewhere, a truce run out, an ally's war, a neighbour's gain, an
+      embargo.
+    - The rest **stand**: claims, the cultural majority, the lords' petition, idle men.
+    - The lords' petition needs a lord with a want of his own (rents squeezed, sons without land). These are the lords
+      `YearlyWarParty` marks as remembering that the king will not fight.
+  - `sim/Systems/WarStakes.cs`:
+    - `WeighWar(c, n, aim, provinces, explain)`. Its `Breakdown` lines sum to the stake. It reads Take and Keep as
+      chances of 1, ½ and 0 (Yes, Doubtful, No). Homage and humbling count no money.
+    - `LordStake`: each lord's stake, from his backing on one war view per weighing.
+    - **The council.** Every `war_council_months` (3) after the day's last system, staggered by id. It lists every
+      court's occasions. A court at peace and under no overlord weighs each new occasion, and every target once a year.
+    - Three one-line hooks in `Ai.ConsiderWar` and one in `Simulation.Tick`.
+  - `sim/Stats/WarStakesCollector.cs` and `p1337 war-stakes` (`tools/Cli/WarStakesReport.cs`).
+  - Nothing is saved and no events are queued. The council follows from the day, so a loaded game holds the same
+    councils as the game it was saved from.
+- **Measured (17 December).**
+  - **Runs.** Shadow on, `main` at e9875bf merged: the generated world (seeds 1–4, 100 years), Earth (seeds 1–2, 60
+    years), the globe (seed 1, 20 years).
+  - **The shadow changes nothing.** Each run ends on the same state hash with the shadow on and off:
+    - generated, seed 1, 100 years: `04EBE2E96E7459A0`;
+    - Earth and the globe: see the report of 17 December.
+  - In the table, a council is one court's season. "Arising" counts occasions with a date, per realm and decade.
+
+  | | generated | Earth | globe |
+  |---|---|---|---|
+  | councils listing any occasion; an opening | 88%; 34% | 87%; 47% | 76%; 38% |
+  | arising a realm-decade: a neighbour's succession / minority / contest | 2.7 / 0.8 / 0.4 | 3.8 / 1.0 / 0.5 | 4.0 / 1.3 / 0.3 |
+  | arising a realm-decade: a neighbour at war elsewhere | 3.9 | 8.0 | 4.1 |
+  | arising a realm-decade: men idle / trade refused | 0.1 / 0.2 | 1.1 / 0.6 | 0.2 / 0.1 |
+  | arising a realm-decade: truce out with a quarrel / a neighbour's gain | 0.2 / 0.1 | 0.2 / 0.1 | 0.1 / 0.03 |
+  | arising a realm-decade: wrong / tie broken | 0.02 / 0.02 | 0.07 / 0.04 | 0.05 / 0.02 |
+  | standing, share of councils: cultural majority / lords' petition / claim by blood / lost land | 56 / 43 / 16 / 18% | 49 / 30 / 9 / 10% | 19 / 14 / 17 / 2% |
+  | AI declarations | 1,021 | 605 | 488 |
+  | … the strongest occasion: an opening / a standing claim or wrong | 14% / 29% | 18% / 32% | 17% / 32% |
+  | … the strongest occasion: only the lords' petition / only the cultural majority | 30% / 21% | 18% / 8% | 17% / 13% |
+  | … with no occasion at all | 5% | 25% | 21% |
+  | justified wars whose claim or wrong is on no list | 0 | 0 | 0 |
+  | attacked in the year after a ruler's natural death, over other years (95% interval) | 1.48 (1.12–1.96) | 1.05 (0.70–1.59) | 1.22 (0.80–1.87) |
+  | … after a minor's accession / an adult's | 1.86 / 1.35 | 0.52 / 1.28 | 1.28 / 1.18 |
+  | risings in the year after a death, over other years: all / minor heir | 3.3 / 6.2 | 2.4 / 3.6 | 2.8 / 6.4 |
+  | the AI's wars `WeighWar` would begin; it would begin another instead | 18%; 12% | 17%; 16% | 16%; 16% |
+  | AI wars, `WeighWar` go / no: attacker won | 53% / 56% | 54% / 57% | 61% / 56% |
+  | AI wars, `WeighWar` go / no: attacker's money | −3.2 / −4.9 | 0.0 / −1.8 | −1.1 / −3.5 |
+  | … what `WeighWar` expected for them | +4.9 / −15.4 | +6.5 / −11.8 | +6.1 / −11.6 |
+  | AI wars by Take, Yes / Doubtful / No: attacker won | 72 / 51 / 29% | 68 / 57 / 36% | 73 / 49 / 27% |
+  | courts with a `WeighWar` go on a target, once a year, a world-year; AI declarations | 32; 2.6 | 61; 5.1 | 197; 25 |
+  | … of those go's: Take says the target cannot be taken; the lords' war rate pays for the war | 69%; 81% | 63%; 78% | 36%; 49% |
+
+  - **Money** is in months of the attacker's income. It is the change in its treasury less debt over the war, plus
+    the crown's receipts from the land it gained for ten years.
+  - The money stake is reckoned at the decision. The same wars measured against each realm's course in the year
+    before differ by less than a month.
+  - **The succession effect** is the rate of being attacked in the year after a ruler's natural death, over the rate
+    in years clear of any death, from the end of the AI's grace months.
+    - Pooled over the three worlds it is 1.29 (1.05–1.58).
+    - The same runs on the tree before disease5's merge gave 1.65, 1.45 and 1.55. Its size is not stable at these
+      sample sizes: 22 to 52 wars in death years per world.
+- **What the measurement says.**
+  1. **The occasions hold the AI's justifications.** None of the claims and wrongs it acts on is missing from a list.
+     - Openings come in a third to a half of a court's seasons, because a court has several neighbours. So they are
+       not every season, but not rare either.
+     - The standing occasions are listed in most seasons: the cultural majority, the lords' petition, and claims by
+       blood. Occasions alone will not ration war: the stakes must.
+  2. **About half of today's declarations have no occasion of the crown's own** (an opening, a claim, a wrong):
+     56% generated, 51% Earth, 51% globe. What they have is the lords' petition, the cultural majority or nothing.
+     - On the generated world, nearly all have some cultural claim or petition.
+     - On Earth and the globe a fifth to a quarter have nothing at all. Those wars are won as often as the rest
+       (53–81%).
+  3. **The present AI shows a succession effect without reading successions,** through the weakness that follows:
+     risings rise 2.4–3.3 times in the year after a death, and 3.6–6.4 times under a minor.
+     - Its size against being attacked is 1.05–1.48, under the 1.7 of R§1.2, and the intervals on Earth and the globe
+       include 1.
+     - A minor's accession does not reliably raise it (0.52 on Earth).
+  4. **`WeighWar` as built would begin 8 to 12 times today's wars.** A third to two thirds of its go's (36–69%) are
+     wars that Take says cannot be won.
+     - The lords' war rate makes them pay. The forecast counts the war rate's dues for the war's months, and a war
+       fought with the men in hand adds little upkeep.
+     - The forecast counts nothing for losing.
+     - Taking out the war rate's surplus removes few of these go's. A war the forecast sees costing nothing then
+       still goes, on the small "king will not fight" line.
+  5. **Who was right.**
+     - In money, `WeighWar`'s go's did better than its no's by 1.7–2.4 months on every world. But it expected +5 to
+       +6.5 for its go's and they made −3 to 0; it expected −12 to −15 for its no's and they lost 2 to 5.
+     - In winning, it did not choose better than the AI: 53–61% against 56–57%.
+     - The forecast's Take does choose better: Yes won 68–73% of the AI's wars and No won 27–36%. `WeighWar` scarcely
+       reads it, because the campaign's sign outweighs land valued at 0 or 1.
 
 ### Stage 2. Occasions decide (`war_by_occasion`, off)
 
@@ -372,6 +463,35 @@ show it wrong, its plausibility rows, and what it needs from systems being built
 
   The existing majors, minors, lengths and April–September rows stay.
 - **Needs.** Stage 1. Ransom for the lords' stake is optional: without it, plunder stands alone.
+- **Changed by stage 1's measurement** (17 December).
+  - **`WeighWar` needs four things before it decides.**
+    - **The war rate counted against the war's cost, not as income.** It is granted for the war and spent on it.
+      Without that, a war fought with the men in hand "pays", and most of today's go's are such wars.
+    - **A cost of defeat.** The chance of losing times what a lost peace takes (land, gold, tribute), and the
+      occupation and devastation of the realm's own land. The forecast lists that land as not forecast.
+    - **The chance of taking from the record, not 1, ½ and 0.** Of the AI's wars, Take Yes won 68–73%, Doubtful 49–57%
+      and No 27–36%. This is a table to calibrate against the plausibility rows, not a number fitted to one symptom.
+    - **The war's cost as wars cost.** Whatever the forecast said, the attacker's treasury less debt fell by 3 to 8
+      months of income over the war. The forecast's campaign, near nothing for a war fought with the men in hand,
+      misses that.
+  - **The rate check moves from the occasions to the stakes.**
+    - Openings come in a third to a half of a court's seasons, and standing occasions in most.
+    - A court that goes whenever its stake is positive would fight 8 to 12 times as often as today.
+    - Add to "wrong if": major wars a decade more than twice today's (generated 0.86, Earth 1.77) or above 4.9.
+  - **The succession tests need more years.**
+    - Today's effect, 1.05–1.48, comes without reading successions and is not stable between runs.
+    - In 4 seeds × 30 years a world has about 20 wars in death years, too few for the minority test. Run it on 4 seeds
+      × 100 years, or pool the worlds, and give the interval.
+    - Reading the `Succession` opening must not carry the effect above 2.2.
+  - **The lords' petition must weigh through the lords, not through a larger memory.**
+    - It is the strongest occasion for 17–30% of today's declarations.
+    - Its money in the crown's stake is near nothing: the "king will not fight" line is about 0.1 month.
+    - When the cultural majority stops being a justification (§8, question 7), those wars stand on the petition. It
+      weighs through the lords' turnout and, at stage 3, their own ventures.
+  - **Wars with no occasion end** (5% generated, 25% Earth, 21% globe of today's declarations).
+    - They win as often as the others.
+    - Stage 2 shows which occasion, if any, takes their place, or accepts fewer wars where the rate is already in
+      range (Earth, 1.77 majors a decade).
 
 ### Stage 3. Lords' own violence (`war_lords_ventures`, off)
 
@@ -588,3 +708,11 @@ overrule any of them.
    - This changes results, so it goes with stage 2, behind `war_by_occasion`.
    - Stage 1 lists the cultural majority as its own kind (`CulturalMajority`) and counts how many of today's wars
      would have had no occasion without it (§5 stage 1, "Measured").
+   - **The count (17 December).** Without the cultural majority, these of today's AI declarations would have had no
+     occasion:
+     - 26% on the generated world (265 of 1,021);
+     - 32% on Earth (196 of 605);
+     - 33% on the globe (163 of 488).
+   - With the lords' petition also set aside, leaving only the crown's own occasions, it is 56%, 51% and 51%.
+   - The cultural majority is on the list for 72% of the declarations on the generated world, 30% on Earth and 28% on
+     the globe.

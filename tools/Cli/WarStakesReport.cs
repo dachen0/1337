@@ -198,6 +198,24 @@ static class WarStakesReport
     static readonly WarOccasionKind[] ClaimKinds = { WarOccasionKind.ThroneClaim, WarOccasionKind.LostLand, WarOccasionKind.RecordedClaim,
         WarOccasionKind.CulturalMajority, WarOccasionKind.Wrong, WarOccasionKind.TieBroken };
 
+    static readonly string[] FamilyOrder = { "an opening", "a claim or wrong standing", "the lords' petition only", "the cultural majority only", "idle men only", "none" };
+
+    static readonly WarOccasionKind[] StandingClaims = { WarOccasionKind.ThroneClaim, WarOccasionKind.LostLand, WarOccasionKind.RecordedClaim,
+        WarOccasionKind.Wrong, WarOccasionKind.TieBroken, WarOccasionKind.ContestedThrone, WarOccasionKind.Minority, WarOccasionKind.TruceEnding };
+
+    /// <summary>The strongest occasion a candidate had against its target on the day: an opening, a standing claim or
+    /// wrong, the lords' petition, the cultural majority, idle men, or none.</summary>
+    static string Family(Simulation sim, WarShadowCandidate k, int day)
+    {
+        var os = k.Occasions.Where(x => x.Target == k.Target).ToList();
+        if (os.Any(x => sim.IsOpening(x, day))) return FamilyOrder[0];
+        if (os.Any(x => StandingClaims.Contains(x.Kind))) return FamilyOrder[1];
+        if (os.Any(x => x.Kind == WarOccasionKind.LordsPetition)) return FamilyOrder[2];
+        if (os.Any(x => x.Kind == WarOccasionKind.CulturalMajority)) return FamilyOrder[3];
+        if (os.Any(x => x.Kind == WarOccasionKind.IdleMen)) return FamilyOrder[4];
+        return FamilyOrder[5];
+    }
+
     static void Declarations(TextWriter o, SeedRun[] runs)
     {
         o.WriteLine();
@@ -230,6 +248,16 @@ static class WarStakesReport
         int unjust = declared.Count - justified;
         int unjustNone = declared.Count(w => !w.Justified && KindsOf(w.Candidate!).Count == 0);
         o.WriteLine($"  unjust by the present rule {unjust}: with no occasion at all {unjustNone}");
+        // Families, in this order: an opening (a change within war_occasion_months), a standing claim or wrong, the
+        // lords' petition alone, the cultural majority alone, idle men alone, nothing.
+        var fam = new Dictionary<string, int>();
+        foreach (var r in runs)
+            foreach (var w in r.Log.Wars.Where(w => w.Candidate != null))
+            {
+                string f = Family(r.Sim, w.Candidate!, w.Start);
+                fam[f] = fam.GetValueOrDefault(f) + 1;
+            }
+        o.WriteLine("  by the strongest occasion on the list: " + string.Join("; ", FamilyOrder.Where(fam.ContainsKey).Select(f => $"{f} {fam[f]} ({P(Share(fam[f], declared.Count))})")));
         o.WriteLine($"  {"kind on the list",-18} {"wars",6} {"share",6}");
         foreach (var k in Kinds)
             if (byKind.TryGetValue(k, out int n)) o.WriteLine($"  {k,-18} {n,6} {P(Share(n, declared.Count)),6}");
@@ -317,7 +345,8 @@ static class WarStakesReport
             double ia = invIn / Math.Max(1e-9, yi), ib = invOut / Math.Max(1e-9, yo);
             double sa = risIn / Math.Max(1e-9, yi), sb = risOut / Math.Max(1e-9, yo);
             o.WriteLine($"  {arm}: realm-years in a year after a death {F(yi, 0)}, clear of any {F(yo, 0)}");
-            o.WriteLine($"    attacked: {attIn} and {attOut} wars, {F(ra, 4)} and {F(rb, 4)} a realm-year, ratio {F(ra / rb, 2)}; " +
+            double se = attIn > 0 && attOut > 0 ? Math.Sqrt(1.0 / attIn + 1.0 / attOut) : double.NaN;
+            o.WriteLine($"    attacked: {attIn} and {attOut} wars, {F(ra, 4)} and {F(rb, 4)} a realm-year, ratio {F(ra / rb, 2)} (95% {F(ra / rb * Math.Exp(-1.96 * se), 2)}-{F(ra / rb * Math.Exp(1.96 * se), 2)}); " +
                         $"death years with an attack {windowsHit} of {windows} ({P(Share(windowsHit, windows))}) against years clear of deaths {yearsHit} of {years} ({P(Share(yearsHit, years))})");
             o.WriteLine($"    any interstate onset as a leader on either side: {F(ia, 4)} and {F(ib, 4)}, ratio {F(ia / ib, 2)}; risings against it: {F(sa, 4)} and {F(sb, 4)}, ratio {F(sa / sb, 2)}");
         }
@@ -453,6 +482,30 @@ static class WarStakesReport
         }
         o.WriteLine($"  weighed {n}: go {go} ({P(Share(go, n))}), the lords refuse {refused} ({P(Share(refused, n))})");
         o.WriteLine($"  of the go: the present AI declared on the target within a year {goDeclared} ({P(Share(goDeclared, go))}); anyone did {goAnyone} ({P(Share(goAnyone, go))})");
+        {
+            var pairs = new HashSet<(ulong, int, int, int)>();
+            int goNo = 0, goPays = 0, goAll = 0, goOut = 0;
+            double worldYears = 0;
+            foreach (var r in runs)
+            {
+                worldYears += (r.Log.EndDay - Math.Max(r.Log.StartDay, r.Log.GraceDay)) / 365.0;
+                foreach (var c in r.Log.Councils)
+                    foreach (var ww in c.Weighed)
+                    {
+                        if (!ww.Go) continue;
+                        pairs.Add((r.Seed, c.Country, ww.Target, c.Day / 365));
+                        goAll++;
+                        if (ww.Prospect.Take.Verdict == ProspectVerdict.No) goNo++;
+                        if (ww.Campaign < 0) goPays++;
+                        if (ww.Stake + Math.Min(0, ww.Campaign) > 0) goOut++; // the stake without the war rate's surplus
+                    }
+            }
+            int declaredAi = runs.Sum(r => r.Log.Wars.Count(w => w.Candidate != null));
+            o.WriteLine($"  courts with a go against a target, counted once a year: {pairs.Count}, {F(pairs.Count / Math.Max(1e-9, worldYears), 1)} a world-year, against the present AI's " +
+                        $"{F(declaredAi / Math.Max(1e-9, worldYears), 1)} declarations a world-year");
+            o.WriteLine($"  of the go's: the forecast says the target cannot be taken {P(Share(goNo, goAll))}; the campaign pays (the lords' war rate above the war's cost) {P(Share(goPays, goAll))}; " +
+                        $"go's left with a campaign that pays counted as costing nothing: {goOut} ({P(Share(goOut, n))} of the weighed)");
+        }
         o.WriteLine($"  of the no: the present AI declared on the target within a year {noDeclared} ({P(Share(noDeclared, n - go))})");
         o.WriteLine($"  {"by occasion",-18} {"weighed",8} {"go",6} {"declared in a year",19}");
         foreach (var k in Kinds)
@@ -500,7 +553,7 @@ static class WarStakesReport
         var occ = new StringBuilder("seed,day,country,group,at_war,subject,kind,target,since,sponsor,provinces\n");
         var wg = new StringBuilder("seed,source,day,country,group,target,aim,take,keep,income,land,tribute,campaign,interest,dragged,will_not_fight,stake,go,consent_required,consent_given,support,lords,war_months,ten_years\n");
         var cand = new StringBuilder("seed,day,country,target,aim,just,truce,refusal,score,chosen,put_off,kinds,go,stake\n");
-        var wars = new StringBuilder("seed,id,start,end,attacker,defender,att_group,def_group,aim,justified,rising,declared,kinds,go,stake,take,outcome,ceded,gold,tribute_years,homage,worth_start,worth_end,income_start,drift,received,receipts,months_followed\n");
+        var wars = new StringBuilder("seed,id,start,end,attacker,defender,att_group,def_group,aim,justified,rising,declared,kinds,go,stake,take,outcome,ceded,gold,tribute_years,homage,worth_start,worth_end,income_start,drift,received,receipts,months_followed,family\n");
         var deaths = new StringBuilder("seed,country,day,cause,minor\n");
         var countries = new StringBuilder("seed,country,tag,group,alive_from,alive_to\n");
         string W(WarWeighing w) => string.Join(",", new[] { w.Aim.ToString(), w.Prospect.Take.Verdict.ToString(), w.Prospect.Keep.Verdict.ToString(),
@@ -528,7 +581,7 @@ static class WarStakesReport
                 var k = w.Candidate;
                 wars.Append($"{r.Seed},{w.Id},{w.Start},{w.End},{w.Attacker},{w.Defender},{ag},{dg},{w.Aim},{(w.Justified ? 1 : 0)},{(w.Rising ? 1 : 0)},{(k != null ? 1 : 0)}," +
                             $"{(k != null ? string.Join("+", KindsOf(k).OrderBy(x => x)) : "")},{(k != null ? (k.Weighing.Go ? "1" : "0") : "")},{(k != null ? F(k.Weighing.Stake, 3) : "")}," +
-                            $"{(k != null ? k.Weighing.Prospect.Take.Verdict.ToString() : "")},{w.Outcome},{w.Ceded},{F(w.Gold, 1)},{w.TributeYears},{(w.Homage ? 1 : 0)},{F(w.WorthStart, 1)},{F(w.WorthEnd, 1)},{F(w.IncomeStart, 3)},{F(w.Drift, 3)},{w.Received.Length},{F(w.Receipts, 1)},{w.MonthsFollowed}\n");
+                            $"{(k != null ? k.Weighing.Prospect.Take.Verdict.ToString() : "")},{w.Outcome},{w.Ceded},{F(w.Gold, 1)},{w.TributeYears},{(w.Homage ? 1 : 0)},{F(w.WorthStart, 1)},{F(w.WorthEnd, 1)},{F(w.IncomeStart, 3)},{F(w.Drift, 3)},{w.Received.Length},{F(w.Receipts, 1)},{w.MonthsFollowed},{(k != null ? Family(r.Sim, k, w.Start) : "")}\n");
             }
             foreach (var d in r.Log.Deaths) deaths.Append($"{r.Seed},{d.Country},{d.Day},{d.Cause},{(d.Minor ? 1 : 0)}\n");
             for (int c = 0; c < r.Log.AliveFrom.Length; c++)

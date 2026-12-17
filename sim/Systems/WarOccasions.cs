@@ -33,8 +33,9 @@ public enum WarOccasionKind : byte
     TieBroken = 8,
     /// <summary>Raids suffered on the border. No detector: raids happen only inside wars in this build (design §3).</summary>
     Raided = 9,
-    /// <summary>The lords' petition: the war party (the lords whose backing is for a war on the target) holds at least
-    /// will_not_fight_share of their strength (Interests.YearlyWarParty).</summary>
+    /// <summary>The lords' petition: the realm's war party holds at least will_not_fight_share of the lords' strength
+    /// (Interests.YearlyWarParty), the lords back a war on this target by that share, and among them is a lord with a want
+    /// of his own (rents squeezed, sons without land).</summary>
     LordsPetition = 10,
     /// <summary>Men idle: free companies standing in our land, or companies in our pay at peace.</summary>
     IdleMen = 11,
