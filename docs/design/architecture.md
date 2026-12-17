@@ -11,6 +11,7 @@ The document is in four parts:
 - **B.** What other systems do, read from their sources.
 - **C.** The design.
 - **D.** Why the implementation stops at stage 0, and what stage 0 is.
+- **E.** Stage 1, the schedule as data: done.
 
 The generated tables are in [`architecture_graph/`](architecture_graph/). Every number below comes from them, or from a
 command given next to it, on `main` at e53f168. The one exception is the access lock, `access.json`, which is recorded on
@@ -59,6 +60,11 @@ this branch's merge with `main` at 4b8bd46, so that `deps check` passes on it (D
   stream. It changes no simulation code and moves no hash. On its first merge (war motives, D.1) it reported that a shadow
   step meant to change nothing writes the coin ledger's, the realm's and the sea's saved arrays, through accessors that
   create on read.
+- **Built since: stage 1 (part E).** The schedule is a table of 42 steps and 24 handlers, one line each, run in
+  today's order by one loop. Each step's and handler's access and lags are declared at module grain and checked at
+  start: the stated order holds, two writers of a module are ordered, and every lag is declared. A test holds the
+  declarations to the measurement. Of the 176 lags behind a month's 61 quantity rows, 175 are meant and 1 is a question
+  for an owner; 846 others wait to be read. No hash moved.
 
 ---
 
@@ -234,8 +240,8 @@ Read by hand (not fixed, as the brief asked):
    (`Simulation.cs:281`, `:284`).
    - It adds `ps.Harvested` to the market's food supply (`Markets.cs:917`, used as `FoodHarvest / 12` at `:1106`).
    - `GatherHarvest` sets `Harvested` to the new crop later that day (`Harvest.cs:272`).
-   - So in the harvest month the market sees last year's crop, and the new one a month late. No comment says so. It may
-     be intended (the crop takes time to reach market), but nothing says it is.
+   - So in the harvest month the market sees last year's crop, and the new one a month late. *Corrected in E.5:* a
+     comment at the use says so (`Markets.cs:1106`), and the value feeds only the food's supply record, not its price.
 2. **Climate's run of failed harvests reads harvests gathered in an earlier month.** `ClimateYearEnded` runs at the
    agricultural year's turn, before that month's harvest step. Its summary comment says so ("when every province has
    gathered the harvest of the year"), so this is a lag written down.
@@ -967,7 +973,7 @@ moves.
 | stage | what | hashes | size | depends on |
 |---|---|---|---|---|
 | **0 (done)** | The analyser, the recorder, the access lock (`docs/design/architecture_graph/access.json`) and `deps check`. Run `deps check` before each merge; record intended changes with `deps lock` | unchanged (no sim code) | tool ~3,400 lines | — |
-| **1** | The schedule as data: `Tick`/`MonthlyUpdate`/`YearlyUpdate` become a table of steps (name, phase, module, run, condition) in today's order, executed by the same loop. Declarations of access and lags at module grain, filled from `access.json`. The start-up checks of C.2 (1–3). A test that the declarations contain `deps check`'s measured access | unchanged (same calls in the same order) | ~200 lines in `Simulation.cs` and a new `Schedule.cs`; ~70 steps × ~5 lines of declarations | 0 |
+| **1 (done, E)** | The schedule as data: `Tick`/`MonthlyUpdate`/`YearlyUpdate` become a table of steps (name, phase, module, run, condition) in today's order, executed by the same loop. Declarations of access and lags at module grain, filled from `access.json`. The start-up checks of C.2 (1–3). A test that the declarations contain `deps check`'s measured access | unchanged (same calls in the same order) | ~200 lines in `Simulation.cs` and a new `Schedule.cs`; ~70 steps × ~5 lines of declarations | 0 |
 | **2** | Climate as the first module: `Climate.cs` (1,107 lines) and `ClimateState` move into a class with a read interface (~30 call sites in 5 systems). Its records (the failed-harvest count, the ledger, the frosts) declared as a sink with lags. Assembly split optional | unchanged (code motion) | ~1,200 lines moved, ~30 sites | 1 |
 | **3** | Derived values declared and module versions: start with the four coin views, the 189 long-lived caches, the 12 lazy initialisers. A save/load lockstep test per module in CI (the third review's harness) | unchanged where caches were correct. A stale cache found is a bug fix and a re-pin, named when found | ~50–100 lines a module | 1 |
 | **4** | A hub module: money (8 files, 3,335 lines, reached by 18 systems), after the wealth branches merge. Its transfer interface as the only writer of coin; the residual test general. Markets next (3 files, 2,022 lines, reached by 16) | unchanged (code motion) | ~3,300 lines moved, ~150 sites | 1, 3 |
@@ -1061,6 +1067,237 @@ This is the kind of thing stage 0 exists to surface: a module that is meant to o
 It was then recorded into the lock as `main`'s present access.
 
 ---
+
+## E. Stage 1: the schedule as data
+
+Done on `agent/architecture1`. Same calls in the same order: every start hash and long-run hash equal to `main`'s
+binary run beside it (E.7).
+
+### E.1 What changed
+
+| file | what |
+|---|---|
+| `sim/Schedule.cs` (new) | `Simulation.Steps`: the 42 steps, one line each, in the order they run. `Simulation.Handlers`: the 24 handlers of scheduled events, one line each. `Tick` (one loop over the steps of the day's kind) and `Dispatch` (the handler of the event's kind) |
+| `sim/Simulation.cs` | `Tick`, `MonthlyUpdate`, `YearlyUpdate` and `Dispatch` removed (100 lines), one comment line added. Nothing else |
+| `sim/Scheduling/Plan.cs` (new) | The types (`Step`, `Handler`, `Access`, `Lag`, `Verdict`), the plan built once before the first tick, and the start-up checks |
+| `sim/ScheduleAccess.cs` (new) | The declarations: every step's and handler's reads, writes, cascades, streams and lags at module grain; the owners of the shared tables' fields. Written by `deps declare`, words kept |
+| `sim.tests/ScheduleTests.cs` (new) | The declarations contain the measured access; each check fails when it should (7 tests) |
+| `tools/Deps` | Reads the tables instead of the methods; a call through a table's delegate reaches its entries; `deps declare`; `deps lags`; the module of a shared table's field |
+
+A step is a line:
+
+```csharp
+new("fleets", Day, "Sea", s => s.DailyFleets(), When: s => s.SeaOn), // the sea (SeaFleets.cs): ...
+new("markets", Month, "Markets", s => s.MonthlyMarkets(), Before: "harvest"), // before the harvest: ...
+```
+
+The phase says when it runs: every day (`Day`), on a month's first day (`Month`) or a year's first day (`Year`). The
+month's steps stand in the list where `MonthlyUpdate` was called (after `disease`, before `ai`) and the year's after
+them, so the list is the order of play on every kind of day. A handler is a line:
+`new(EventKind.TieDue, "Ties", (s, e) => s.OnTieDue(e.A, e.B)),`.
+
+Three things differ outside the state:
+
+- **Profiler sections.** Every step is timed under its name. `yearly_population` used to wrap the whole year's steps; it
+  now times `YearlyPopulation` alone. `dead_armies` (`RemoveDeadArmies`) is now timed.
+- **Two steps renamed** in `access.json`: `RemoveDeadArmies` to `dead_armies`, `YearlyPopulation` to
+  `yearly_population`.
+- **The lock's grain** (E.2): `access.json` was re-recorded at it, so its first diff against `main` is large.
+
+### E.2 Modules in the declarations
+
+A module is a system, as the analyser already maps files to systems (`Coupling.SystemOf`). State declared in
+`sim/State/Climate.cs` is Climate's.
+
+The shared tables of `GameState.cs` need more:
+
+- They hold 174 data fields; steps write 147 of them.
+- **100 are written by one system only.** Each is declared that system's in `Declared.Owners`, for example
+  `ProvinceState.Harvested` to Harvest and `Country.LastIncome` to Economy. `deps declare --owners` proposed them; they
+  are kept as written. A second writer then shows in `deps check` as a cross-module write, not as a module moving.
+- **The other 74 count as their table's:** Province, Country, Army, PopGroup, War, Game. That is 47 fields written by
+  several systems and 27 written only at start. These table modules are where C.4's "one writer per group of fields" is
+  still to be decided.
+
+With "(shared)" one module, nearly every step lags on it and the word on that lag would say nothing. Split this way, a
+lag names the system whose state it reads.
+
+### E.3 The checks at start
+
+`Plan.Build` runs them once, before the first tick (`Simulation.SchedulePlan`, a `Lazy`). If any fails, the game
+cannot start, and the error names every failing step, module and constraint.
+
+0. **Declarations match.** Every step and handler is declared once, and every declaration names one.
+1. **The stated order holds.** Every `After` and `Before` names a step, and the list keeps it. The list is a total
+   order, so a constraint against it is the only cycle possible. Eight stated orders today, all from the comments the
+   lists already carried:
+   - markets before harvest;
+   - money after markets;
+   - climate before harvest;
+   - settlement after harvest;
+   - production after settlement;
+   - assemblies before monthly_economy;
+   - business after ai, armies and dead_armies;
+   - war_stakes after business.
+2. **Writers are ordered.** For two steps that write one module, a chain of steps must lead from the first to the
+   second, each step reading a module the one before writes, or a stated `After` or `Before` must order them. Moving one
+   past the other then makes a lag (check 3) or breaks a constraint (check 1). This holds for every pair today. It fails
+   for a step whose reads tie it to no other writer of a module it writes: then only the list decides whose write lands
+   last, and the step must say where it stands.
+3. **Every lag is declared, and every declared lag is one.** A module a step reads and a later step of the same tick
+   writes must be among the step's lags. A handler's lags are against the steps after `events`.
+
+What the checks do not see:
+
+- **Whether the declarations are true.** That is the test's job (E.4) and `deps check`'s.
+- **Order among the handlers within the events step.** That is the queue's (day, sequence).
+- **The cascades' own access.** Steps name them as triggers. Their writes reach nearly everything until they are
+  deferred (C.3).
+- **Conditions.** Every step is taken as present, whatever its `When`.
+
+`ScheduleTests` breaks each check on purpose and shows it failing: a lag removed, a lag that is not one, markets listed
+against its stated order, and a new step writing what one other step writes with nothing to order them.
+
+### E.4 The test against the measurement
+
+`ScheduleTests.The_declarations_contain_the_measured_access` reads `access.json` and checks four things:
+
+- every step and handler is in it;
+- every module, cascade and stream measured for a step is declared;
+- every measured lag is declared;
+- the events step counts its handlers' declarations as its own.
+
+The chain is: the code, held by `deps check` to `access.json`, held by the test to the declarations, held by the
+start-up checks to the order. The test runs in milliseconds; the analyser (about 30 s) runs before a merge.
+
+### E.5 Lags and their words
+
+**Counts.** At module grain the order makes 1,022 lags: 608 of steps and 414 of handlers.
+
+**Words.** Each lag carries one of these words:
+
+- **Meant:** the previous period's value is what the reader wants, or the value is held for its period (a level, an
+  average, a count, a figure set once a month or a year).
+- **Unknown:** the order decides the result and nothing says which period was wanted. This is a question for the
+  module's owner.
+- **Suspect:** the reader seems to want this period's value.
+- **Unread:** not yet read. These lags are listed in one string per step, not as words.
+
+**The 61 quantity rows of a month's first day.** These are the fields one step writes and an earlier step reads (A.5).
+They lie behind 176 lags, counting each step or handler against each module once. I read each field's write and
+reads, through `deps lags`. The verdict:
+
+| word | lags | what they are |
+|---|---:|---|
+| Meant | 175 | Held figures, by type:<br>• crowns' price and rent levels, credit lines and revenue;<br>• institutions' depth;<br>• the climate year (it turns before the harvest, as stated);<br>• the last harvest's figures and weather;<br>• land stocks and shares set after the harvest (as stated);<br>• the running ration;<br>• the month's prices, flows, threats and war scores;<br>• figures named for last month (`LastIncome`, `LastGross`);<br>• wages' land factor (commented as last month's on purpose), demand, expectations and serfdom;<br>• counts and the chronicle's records, read a day later.<br>Two are not lags in fact. `Ask.*` is a new object the writer builds to forecast, and the handler reads another. |
+| Unknown | 1 | **movement reads Sea:** `SeaZoneState.LeaderPresence` and `RivalPresence` (`Sea.cs:417`). Armies at sea march on yesterday's command of the zone; the fleets refresh it after them. A question for the sea's author. |
+| Suspect | 0 | |
+
+**The remaining 846 lags are Unread.** [`unread_lags.md`](architecture_graph/unread_lags.md) lists them by the module
+read, so each owner has a list rather than a count. It is written by `deps lags --unread [--module M]`. Each line gives:
+
+- the reader;
+- the fields of the module it reads that a later step writes;
+- those writers.
+
+By module, most fall on Realm (55), Characters (51), Country (51), Military (50), Diplomacy (49), Game (48) and
+Province (48).
+
+135 of the 846 read no field that a later step writes. They are lags of the module only: the reader reads one field
+and a later step writes another. 37 are on Game, the table module of `GameState`'s own fields; the rest are spread over
+Technique (16), Markets (13), Military (12), Realm (11) and others. They can be given a word without reading code, or
+they go once a module splits its state into parts that are declared apart.
+
+`deps lags --step S --module M [--kind day|month|year] [--all]` prints where each field behind one lag is written and
+read. To give a lag a word, move its module from `Unread` to a `Lag` line. `deps declare` keeps the word.
+
+**A correction to A.5, item 1 (markets read last year's harvest in the harvest month).**
+
+- A comment does say so, at the use: "In the harvest month the food in hand is the last of the old year: the price
+  waits for the new" (`Markets.cs:1106`).
+- The value feeds only the food's `Supply` record. It is shown as "Last harvest here" (`MarketsExplain.cs:60`) and is
+  not used in the price.
+- It is Meant. Earlier I had written "no comment says so".
+
+**An over-approximation that `deps check` showed at the known-world orders merge.** `ai` and `war_stakes` "write"
+`KnownWorldState.Holders`.
+
+- They do so through `KwHolder(kind, id, create: false)` (`KnownWorldViews.cs:463`). The analyser does not follow the
+  constant, so it counts the write.
+- At run time nothing is written. The three lags it adds (succession, known_world and ai on KnownWorld) are declared
+  Unread.
+- Stage 3 (lazy initialisers) is where accessors that can create stop doing it on read.
+
+### E.6 Merging a branch across this change
+
+For a branch that adds steps or handlers to the old lists in `Simulation.cs`. The branch's lines are the `+` lines of
+`git diff main...<branch> -- sim/Simulation.cs`.
+
+1. **`sim/Simulation.cs`:** resolve each conflict hunk to `main`'s side (the lists are gone there). Keep the branch's
+   other edits to the file, such as an added `Init` call: do not check out `main`'s whole file. Then move the branch's
+   lines into `sim/Schedule.cs`, at the same place in the order:
+   - `[if (C)] Run("x", M); // comment` from `Tick`, `MonthlyUpdate` or `YearlyUpdate` becomes a line of
+     `Simulation.Steps`:
+     `new("x", Day|Month|Year, "<System>", s => s.M()[, When: s => s.C]), // comment`.
+     `<System>` is the system of `M`'s file as `deps` names it (`Urban.cs`: Urban). It labels the step; the checks
+     use the declarations.
+   - `case EventKind.K: <body>; break;` becomes a line of `Simulation.Handlers`:
+     `new(EventKind.K, "<System>", (s, e) => <body>),`, with `s.` before the simulation's members. For example,
+     `RunTimed("towns", e.A, OnTownThink)` becomes `s.RunTimed("towns", e.A, s.OnTownThink)`.
+2. **Record:** run `dotnet run -c Release --project tools/Deps -- lock`, then `-- declare`, and `git add` both files.
+   `lock` re-records `access.json` and replaces a conflicted one whole. `declare` adds the new step's declaration to
+   `sim/ScheduleAccess.cs`, with any new lag as Unread, and prints each new lag.
+3. **Check:** build, then run `dotnet test sim.tests --filter ScheduleTests`. A start-up check that fails names the step
+   and the module:
+   - a new writer with nothing to order it: add `After:` or `Before:`;
+   - a stated order broken: move the line.
+
+A branch that adds no step needs only line 2, and only if its access changed. The merge of `main` at ddc5b4b
+(known-world orders) needed only that.
+
+**Tried on `agent/towns1`** in a scratch clone (`git merge` of it into this branch):
+
+- `sim/Simulation.cs` conflicted in the lists. Resolved to this side, keeping towns' `InitUrban` line.
+- One step line was added: `new("towns", Month, ..., s => s.MonthlyUrban(), When: s => s.UrbanOn)` after money.
+- `lock` and `declare` reported 22 new lags, all Unread.
+- The 7 schedule tests passed.
+- With `towns_on`, the merge's binary and `agent/towns1`'s own binary gave the same start hash (1C7960BB52E2DFE6) and the
+  same hash after 4 years at seed 3 (FA8E652EF32C5314).
+
+The open branches, as committed when this was written:
+
+| branch | what it adds to the lists |
+|---|---|
+| `towns` | two handlers, and an `Init` line |
+| `towns1` | one step, and an `Init` line |
+| `wealth3` | the `war_stakes` line, which `main` already has: drop it |
+| `disease6`, `family2`, `production-herds`, `war-occasions` | nothing yet |
+| `church`, `justice`, `risings`, `hordes` | a step and a handler each |
+| `battles` | a step |
+
+### E.7 Verified
+
+Built from `main` at ddc5b4b and from this branch at its merge with it. Each run was done with each binary, side by side;
+every state hash was equal.
+
+| run | switches | hash (both) |
+|---|---|---|
+| validate, generated | defaults | F523DB92398E17AB |
+| validate, Earth | defaults | 056A762A7BE4D92D |
+| validate, globe | defaults | 6DC2973044BDFC5C |
+| `run --years 25 --seed 4` | defaults | 247CD416F3BE3AEE |
+| `run --years 100 --seed 1` | defaults | 303C0763529952E6 |
+| `run --years 12 --seed 2 --world earth` | defaults | 345AF222E89100E0 |
+| `run --years 5 --seed 1 --world globe` | defaults | 78EAD586A09C9F16 |
+| `run --years 15 --seed 1` | every `*_on` mod | 3972B6DBF7B3F194 |
+| `run --years 6 --seed 2 --world earth` | every `*_on` mod | 120F26CC43CFEA54 |
+| `run --years 2 --seed 1 --world globe` | every `*_on` mod | E7BB4F7F338BDB40 |
+
+"Every `*_on` mod" means `court_on`, `family_on`, `geography_on`, `known_world_on`, `known_world_orders_on`,
+`ledger_on`, `production_crops_on`, `production_hands_on`, `ties_on`, `war_stakes_shadow_on` and `wealth_bands_on`.
+
+Speed is the same within the machine's noise. For example, 100 years took 656 s on `main` and 666 s here, with other
+agents' work running. `deps check` passes. The full suite was run with `P1337_SLOW=1`.
 
 ## Decisions for the owner
 
