@@ -289,6 +289,13 @@ public sealed class DiseaseDef : Def
     public List<double> Seasonality = new() { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
     /// <summary>Months earlier the season peaks in the warmest places (the middle of the map) than at the cold edges.</summary>
     public double SeasonShiftWarmMonths = 0;
+    /// <summary>With the carrier switch on: a monthly temperature window (five values as <c>carrier_window_c</c>) that replaces the
+    /// seasonality table for this disease: the multiplier is 1 at the third value and 1 / R0 at the second and fourth, where
+    /// R0 is transmission x days infectious (Krauer et al. 2021 measured epidemic growth against temperature whatever carried it).</summary>
+    public List<double> SeasonWindowC = new();
+    /// <summary>With the carrier switch on: an introduction takes hold with probability 1 - 1/R (R at that place and month, as
+    /// the gate computes it), and never when R is one or less, instead of always when R is at least a half.</summary>
+    public bool SeedTakesByR = false;
     /// <summary>
     /// Settlement density: the land's capacity per area (thousands for a province of average size) at which
     /// density has no effect. Farmland is densely settled, mountains and tundra thinly; houses, barns and rats stay
@@ -353,6 +360,23 @@ public sealed class DiseaseDef : Def
     public double CarrierCountryFeedArable = 0.25;
     /// <summary>The kinds of load that carry it between places by road, as a weight each (a good's id; "people" for travellers).</summary>
     public Dictionary<string, double> CarrierBy = new();
+    /// <summary>True: carriers spread by density (the susceptible stock against what the place feeds): an epizootic takes only
+    /// where R0 x window x stock is at least one, and a stock must recover to that before the place can be struck again.
+    /// False: spread by the uninfected share of the present stock, with a gate at 0.02 of a full stock.</summary>
+    public bool CarrierDensityDependent = false;
+    /// <summary>True: the stock is counted per household of the people it lives with: a town household always has one, a
+    /// country household has one by the share of farmland that is ploughed (grain stores). False: by the place's size.</summary>
+    public bool CarrierPerHousehold = false;
+    /// <summary>True: a part is its households and the epizootic advances through them as a front, house to house, at a pace set
+    /// by the carrier's generation and R0, so a bigger town takes longer. False: a part is one well-mixed pool.</summary>
+    public bool CarrierStructured = false;
+    /// <summary>People to a household (Laslett's mean for England, about 4.75; second hand).</summary>
+    public double CarrierHouseholdPeople = 4.75;
+    /// <summary>True: ships and roads carry the carrier with the named cargoes, leaving whether or not anyone aboard is sick.</summary>
+    public bool CarrierCargo = false;
+    /// <summary>Routes on people (the weather's window does not gate them): a vector in clothing and bedding, the lungs. Each
+    /// spreads in a part by its R0 at the reference crowding, gated at R of one to start a place.</summary>
+    public List<PeopleRoute> PeopleRoutes = new();
 
     /// <summary>Infected people in a newly seeded province.</summary>
     public double SeedPeople = 5;
@@ -425,6 +449,16 @@ public sealed class ArrivalRegion
     public double Lat, Lon;
     public double RadiusKm = 300;
     public double Weight = 1;
+}
+
+/// <summary>A route of spread among people that does not need the carrier's stock (DiseaseCarrier.cs).</summary>
+public sealed class PeopleRoute
+{
+    public string Name = "";
+    /// <summary>People infected by one case in a part at the reference crowding.</summary>
+    public double R0 = 1;
+    /// <summary>Optional monthly temperature window (five values as the carrier's); empty: always open.</summary>
+    public List<double> WindowC = new();
 }
 
 public sealed class DiseaseDefines

@@ -592,3 +592,21 @@ Tags as above: **read**, **summary**, **abstract** (abstract or search snippet o
   against on the evidence of the disease at all, a different question: whether it was there, not whether it could live).
 - Not found: commensal rodents per household; rural against urban mortality (Benedictow; English manors; I did not reach
   a readable source); Vigarello on linen and cleanliness. These stay out of the model.
+
+### Two corrections and two checks (disease7)
+
+- Olea and Christakos 2005, Human Biology 77(3):291-303 **[abstract/snippets, not read]**: the duration of the 14th-century
+  Black Death in cities; a citing paper gives an average urban duration of about 6.3 months, mortality about 42.6 per cent,
+  and a correlation of 0.97 between duration and urban population; Givry's daily record gives four to six months. That it
+  runs with the *logarithm* of the population I could not confirm; the model reports duration by town size and does not fit it.
+- Karlsson 1996, J Medieval History 22:263-284 **[abstract]**: two fifteenth-century Icelandic epidemics about as deadly as
+  the Black Death (the first killed half or more); Iceland probably had no rats then, so plague spread without them.
+  The *pneumonic* explanation is Callow and Evans 2016 (J Medieval History 42, "The mystery of plague in medieval Iceland")
+  **[abstract]**, not Karlsson's. Both are why a route among people (the lungs, a vector on clothing) must exist beside the
+  stock, and why the temperature window cannot gate everything.
+- The chain from a stock to a toll. I could not read the published models' terms (Keeling and Gilligan's rats per person,
+  fleas per rat, the share of fleas leaving a dead host that reach a person; Dean's EP terms), so the model's force on a
+  person (`carrier_exposure`, 0.22 a day at a full stock) stays **[fit]** with no evidence of its own; the attack
+  within an invaded household that follows (1 - exp(-0.22 x 5.2) = 68 per cent of people) is a consequence of it and of
+  `carrier_days`, and the toll (68 per cent x case fatality 0.55) is not fitted. The 0.55 is the existing note's (untreated
+  bubonic plague); a pneumonic case is near-certain death, which the model does not distinguish.

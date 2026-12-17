@@ -145,12 +145,29 @@ public sealed partial class Simulation
             double window = CarrierWindow(def, p);
             var (kT, kC) = CarrierFeed(def, p, nT);
             double want = 1 + dd.PovertyTransmission * Math.Clamp(Want(p), 0, 1);
-            var (qT, cT) = StepCarrierPart(def, window, sp.TownQ, Math.Min(ds.CarrierTown[p], kT), (1 - m) * iT + m * iC, dt);
-            var (qC, cC) = StepCarrierPart(def, window, sp.CountryQ, Math.Min(ds.CarrierCountry[p], kC), (1 - mC) * iC + mC * iT, dt);
-            forceT = def.CarrierExposure * want * (sp.TownQ + qT) / 2;
-            forceC = def.CarrierExposure * want * (sp.CountryQ + qC) / 2;
-            sp.TownQ = qT; sp.CountryQ = qC;
-            ds.CarrierTown[p] = cT; ds.CarrierCountry[p] = cC;
+            double mixT = (1 - m) * iT + m * iC, mixC = (1 - mC) * iC + mC * iT;
+            if (def.CarrierStructured)
+            {
+                // Households: the front advances in each part; burnt households' stock is spent.
+                var (aT, fT2, spT) = nT > 0 ? StepHouseholds(def, window, nT, kT, sp.TownQ, sp.TownF, dt) : (0.0, 1.0, 0.0);
+                var (aC, fC2, spC) = StepHouseholds(def, window, nC, kC, sp.CountryQ, sp.CountryF, dt);
+                forceT = def.CarrierExposure * want * (sp.TownQ + aT) / 2;
+                forceC = def.CarrierExposure * want * (sp.CountryQ + aC) / 2;
+                sp.TownQ = aT; sp.TownF = fT2; sp.CountryQ = aC; sp.CountryF = fC2;
+                ds.CarrierTown[p] = Math.Max(0, ds.CarrierTown[p] - spT * kT);
+                ds.CarrierCountry[p] = Math.Max(0, ds.CarrierCountry[p] - spC * kC);
+            }
+            else
+            {
+                var (qT, cT) = StepCarrierPart(def, window, sp.TownQ, Math.Min(ds.CarrierTown[p], kT), mixT, dt);
+                var (qC, cC) = StepCarrierPart(def, window, sp.CountryQ, Math.Min(ds.CarrierCountry[p], kC), mixC, dt);
+                forceT = def.CarrierExposure * want * (sp.TownQ + qT) / 2;
+                forceC = def.CarrierExposure * want * (sp.CountryQ + qC) / 2;
+                sp.TownQ = qT; sp.CountryQ = qC;
+                ds.CarrierTown[p] = cT; ds.CarrierCountry[p] = cC;
+            }
+            var (rT, rC) = PeopleRouteForce(def, p, nC, mixT, mixC);
+            forceT += rT; forceC += rC;
         }
         else
         {
@@ -223,10 +240,14 @@ public sealed partial class Simulation
         }
 
         // The roads and the ships leave from the town.
-        if (dd_TroddenOn(def) && townShare > 0) SendTravellers(p, d, def, townShare, dt);
-        if (def.SeaSpread > 0 && pd.Coastal && townShare > 0)
+        // A carried disease with cargo leaves with the named loads whether or not anyone aboard is sick: the share of the
+        // town's households with the carrier active, times the weight of the cargoes that carry it.
+        double cargoShare = def.CarrierCargo && sp.Carried ? sp.TownQ * Math.Max(def.CarrierBy.GetValueOrDefault("grain"), 0) : 0;
+        double leaveShare = Math.Max(townShare, cargoShare);
+        if (dd_TroddenOn(def) && leaveShare > 0) SendTravellers(p, d, def, leaveShare, dt);
+        if (def.SeaSpread > 0 && pd.Coastal && leaveShare > 0)
         {
-            int voyages = Poisson(def.SeaSpread * townShare * nT * dt);
+            int voyages = Poisson(def.SeaSpread * leaveShare * nT * dt);
             for (int v = 0; v < voyages; v++) SendShip(p, d, def);
         }
 
@@ -243,6 +264,9 @@ public sealed partial class Simulation
             }
         }
     }
+
+    /// <summary>For tools: introductions the gate was asked about and those it let take hold (not saved; not forced ones).</summary>
+    public long SeedsTried, SeedsTaken;
 
     bool dd_TroddenOn(DiseaseDef def) => Data.DiseaseDefines.TroddenLinks && def.LandTraffic > 0;
 
@@ -269,7 +293,13 @@ public sealed partial class Simulation
         bool carried = CarrierOn(def);
         if (carried)
         {
-            if (!CarrierSeedAllowed(def, ds, p, inTown, nT, force, out q0)) return null;
+            if (!CarrierSeedAllowed(def, ds, p, inTown, nT, force, out q0))
+            {
+                // The stock route does not start it here; a route among people may (the cold places, DiseaseCarrier.cs).
+                EnsureCarrierStocks(def, ds);
+                if (!PeopleRouteSeeds(def, p, nC, inTown, sp)) return null;
+                q0 = 0;
+            }
         }
         else
         {
@@ -277,12 +307,16 @@ public sealed partial class Simulation
             if (!force)
             {
                 double r = sp * def.Transmission * Season(def, p, State.Day) * (inTown ? fT : fC) * def.DaysInfectious;
-                if (r < 0.5) return null;
+                SeedsTried++;
+                if (def.SeedTakesByR && Data.DiseaseDefines.Carrier) { if (r <= 1 || !DRng.Chance(1 - 1 / r)) return null; }
+                else if (r < 0.5) return null;
+                SeedsTaken++;
             }
         }
         var s = new OutbreakSplit
         {
             Carried = carried, TownQ = inTown ? q0 : 0, CountryQ = inTown ? 0 : q0,
+            TownF = carried && def.CarrierStructured && inTown ? q0 : 0, CountryF = carried && def.CarrierStructured && !inTown ? q0 : 0,
             TownPop0 = nT, CountryPop0 = nC,
             TownS0 = nT > 0 ? Math.Max(0, 1 - immT / nT) : 0, CountryS0 = nC > 0 ? Math.Max(0, 1 - immC / nC) : 0,
         };

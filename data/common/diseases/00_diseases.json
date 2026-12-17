@@ -17,21 +17,14 @@
     // Mediterranean spring-summer). Warm places peak earlier.
     "seasonality": [0.3, 0.3, 0.4, 0.55, 0.7, 0.85, 1.0, 1.1, 1.15, 1.0, 0.7, 0.45],
     "season_shift_warm_months": 2.5,
-    // The carrier (DiseaseCarrier.cs; docs/research/epidemics.md "The carrier"). Whatever it was (rats and fleas, or the fleas
-    // and lice of people), it is a stock that follows what feeds it, dies in the outbreak and recovers, and has a climate window.
-    // Sourced: R0 1.7 is the middle of Dean et al. 2018's 1.5-1.9 for the ectoparasite model; 5.2 days is their rat infectious
-    // period (table 2); the window is Krauer et al. 2021's (growth positive 11.7-21.5 C, best 17.3, none seen under 4 or over 26);
-    // ten years is Keeling and Gilligan 2000's human outbreaks about every decade. Everything else here is [fit].
-    "carrier_r0": 1.7,
-    "carrier_days": 5.2,
-    "carrier_window_c": [4, 11.7, 17.3, 21.5, 26],
-    "carrier_recovery_years": 10,
-    "carrier_exposure": 0.22,
-    "carrier_from_people": 1.0,
-    "carrier_seed": 0.005,
-    "carrier_town_feed_people": 2,
-    "carrier_country_feed_arable": 0.25,
-    "carrier_by": { "grain": 1.0, "wool": 0.5, "people": 0.25 },
+    // With disease_carrier_enabled (off in the base game; mod disease_carrier_on): the season is Krauer, Viljugrein and Dean 2021's
+    // window (epidemic growth positive between 11.7 and 21.5 C, best at 17.3, none seen below 4 or above 26: five temperatures,
+    // multiplier 1 at the best and 1 / R0 at the two where growth is one), read at the month's mean temperature of the place;
+    // and an introduction takes hold with probability 1 - 1/R and never when R is one or less (whole arrivals, not the
+    // expected value of one). The stock route (carrier_r0 and the keys beside it in DiseaseDef) is not used by this disease: the
+    // stages measured in docs/design/disease.md "The carrier, second round" found it cannot carry a first wave at R0 1.7.
+    "season_window_c": [4, 11.7, 17.3, 21.5, 26],
+    "seed_takes_by_r": true,
     // Settlement density (capacity per area; plains = 26) and how full the land is drive transmission.
     "reference_capacity": 26,
     "density_exponent": 0.6,
