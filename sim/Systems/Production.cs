@@ -401,7 +401,7 @@ public sealed partial class Simulation
     long prodStamp;
     ProvinceJobs?[] lfJobs = Array.Empty<ProvinceJobs?>();
     long[] lfStamp = Array.Empty<long>();
-    double[] lfKept = Array.Empty<double>(), lfValue = Array.Empty<double>();
+    double[] lfKept = Array.Empty<double>(), lfValue = Array.Empty<double>(), lfTech = Array.Empty<double>();
     long[] lfDepth = Array.Empty<long>();
     readonly List<CropClass> lfScratch = new();
 
@@ -414,12 +414,17 @@ public sealed partial class Simulation
     double ProductionLandFactor(int p, ProvinceJobs j)
     {
         int n = Map.Count;
-        if (lfJobs.Length != n) { lfJobs = new ProvinceJobs?[n]; lfStamp = new long[n]; lfKept = new double[n]; lfValue = new double[n]; lfDepth = new long[n]; }
+        if (lfJobs.Length != n) { lfJobs = new ProvinceJobs?[n]; lfStamp = new long[n]; lfKept = new double[n]; lfValue = new double[n]; lfDepth = new long[n]; lfTech = new double[n]; }
         double kept = Wg.LandKept[p];
         long depth = khDepthStamp * 1_000_003L + OwnershipVersion;
-        if (ReferenceEquals(lfJobs[p], j) && lfStamp[p] == prodStamp && lfKept[p] == kept && lfDepth[p] == depth) return lfValue[p];
+        // Know-how's factors on the land jobs themselves: one province's depths can move (masters arriving, its own
+        // losses) without know-how's global stamp (Technique.cs DepthChanged), so the key reads them (cached there).
+        double tech = 0;
+        for (int i = 0; i < j.Slots.Length; i++)
+            if (j.Slots[i].Origin == JobOrigin.Land) tech += (i + 1) * TechniqueJobFactor(p, j.Slots[i]);
+        if (ReferenceEquals(lfJobs[p], j) && lfStamp[p] == prodStamp && lfKept[p] == kept && lfDepth[p] == depth && lfTech[p] == tech) return lfValue[p];
         double f = ComputeLandFactor(p, j);
-        lfJobs[p] = j; lfStamp[p] = prodStamp; lfKept[p] = kept; lfDepth[p] = depth; lfValue[p] = f;
+        lfJobs[p] = j; lfStamp[p] = prodStamp; lfKept[p] = kept; lfDepth[p] = depth; lfTech[p] = tech; lfValue[p] = f;
         return f;
     }
 

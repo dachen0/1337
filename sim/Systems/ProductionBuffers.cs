@@ -56,7 +56,8 @@ public sealed partial class Simulation
         prodStamp++;
     }
 
-    readonly List<CropClass> herdScratch = new();
+    // The herd's and the rents' crop years take lists of their own: they are read from inside the land factor's (wages
+    // ask for it while jobs are filled), and a shared list would be cleared under a caller still filling it.
 
     /// <summary>
     /// The herd the province's land carries in a normal year (thousand livestock units): each crop class's farm beasts
@@ -68,7 +69,7 @@ public sealed partial class Simulation
         increase = 0;
         if (!ProductionCropsOn || Map.Provinces[p].Sea) return 0;
         double h = 0, inc = 0;
-        foreach (var c in CropYear(p, false, herdScratch))
+        foreach (var c in CropYear(p, false, new List<CropClass>(4)))
         {
             double x = c.Area * c.System.Stock * c.Climate;
             h += x; inc += x * c.System.Increase;
@@ -301,7 +302,7 @@ public sealed partial class Simulation
     {
         if (!ProductionCropsOn) return 0;
         double q = LandQualityAt(p, Sett.Arable[p]), r = 0, area = 0;
-        foreach (var c in CropYear(p, false, herdScratch))
+        foreach (var c in CropYear(p, false, new List<CropClass>(4)))
         {
             double m = MarginalHectare(c);
             double rent = m > 0 ? q * m - c.System.Seed * c.Level * c.Climate : 0;
@@ -317,7 +318,7 @@ public sealed partial class Simulation
     public double IdleArable(int p)
     {
         double idle = 0;
-        foreach (var c in CropYear(p, false, herdScratch)) idle += Math.Max(0, c.Area - c.Workable);
+        foreach (var c in CropYear(p, false, new List<CropClass>(4))) idle += Math.Max(0, c.Area - c.Workable);
         return idle;
     }
 
@@ -330,7 +331,7 @@ public sealed partial class Simulation
     {
         var s = Sett;
         double worth = 0;
-        foreach (var c in CropYear(p, false, herdScratch)) if (c.Days > 0) worth += c.LabourDays / c.Days;
+        foreach (var c in CropYear(p, false, new List<CropClass>(4))) if (c.Days > 0) worth += c.LabourDays / c.Days;
         double lo = 0, hi = Math.Max(s.Ploughable[p], s.Arable[p]);
         if (QualityArable(p, hi) <= worth) lo = hi;
         else
