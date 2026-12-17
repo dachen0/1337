@@ -205,8 +205,9 @@ public static class Declarations
             // written by hand. The start-up checks (Scheduling/Plan.cs) hold it against the order of the schedule;
             // ScheduleTests holds it against the measured access in docs/design/architecture_graph/access.json.
             //
-            // Reads, Writes: modules, space-separated. A field of a shared table (GameState.cs) counts as its owner's below,
-            // or else as its table's (Province, Country, Army, PopGroup, War, Game...). Triggers: the cascades the step can
+            // Reads, Writes: modules, space-separated. A field listed in Owners below counts as that module's; any other as
+            // the system of the file its type is declared in, or for the shared tables of GameState.cs as its table's
+            // (Province, Country, Army, PopGroup, War, Game...). Triggers: the cascades the step can
             // start (a command, a death, a war, a peace...), whose own access is left out: until they are deferred (C.3) they
             // reach nearly everything. Streams: the random streams it draws from.
             //
@@ -225,8 +226,10 @@ public static class Declarations
             public static class Declared
             {
                 /// <summary>
-                /// The module of each field of the shared tables that one module writes (<c>deps declare --owners</c> proposes the
-                /// one system whose code writes it). A field not listed counts as its table's.
+                /// The module of a field where it is not the system of its type's file: each field of the shared tables that one
+                /// module writes (<c>deps declare --owners</c> proposes the one system whose code writes it), and the parts of a
+                /// module's state declared apart, written by hand (the climate's records: ClimateRecords). A field of a shared
+                /// table not listed counts as its table's.
                 /// </summary>
                 public static readonly Dictionary<string, string> Owners = new()
                 {

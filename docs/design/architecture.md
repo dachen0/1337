@@ -974,7 +974,7 @@ moves.
 |---|---|---|---|---|
 | **0 (done)** | The analyser, the recorder, the access lock (`docs/design/architecture_graph/access.json`) and `deps check`. Run `deps check` before each merge; record intended changes with `deps lock` | unchanged (no sim code) | tool ~3,400 lines | — |
 | **1 (done, E)** | The schedule as data: `Tick`/`MonthlyUpdate`/`YearlyUpdate` become a table of steps (name, phase, module, run, condition) in today's order, executed by the same loop. Declarations of access and lags at module grain, filled from `access.json`. The start-up checks of C.2 (1–3). A test that the declarations contain `deps check`'s measured access | unchanged (same calls in the same order) | ~200 lines in `Simulation.cs` and a new `Schedule.cs`; ~70 steps × ~5 lines of declarations | 0 |
-| **2** | Climate as the first module: `Climate.cs` (1,107 lines) and `ClimateState` move into a class with a read interface (~30 call sites in 5 systems). Its records (the failed-harvest count, the ledger, the frosts) declared as a sink with lags. Assembly split optional | unchanged (code motion) | ~1,200 lines moved, ~30 sites | 1 |
+| **2 (done, F)** | Climate as the first module: `Climate.cs` (1,107 lines) moves into `ClimateModule` with a read interface; other systems' 7 call sites keep forwarders. Its records (the failed-harvest runs, the ledger, the frosts) split into steps of their own and declared as `ClimateRecords`. A lockstep test of saves. The recipe for the next module is F | unchanged (code motion) | 1,205 lines moved, 73 sites in its own files | 1 |
 | **3** | Derived values declared and module versions: start with the four coin views, the 189 long-lived caches, the 12 lazy initialisers. A save/load lockstep test per module in CI (the third review's harness) | unchanged where caches were correct. A stale cache found is a bug fix and a re-pin, named when found | ~50–100 lines a module | 1 |
 | **4** | A hub module: money (8 files, 3,335 lines, reached by 18 systems), after the wealth branches merge. Its transfer interface as the only writer of coin; the residual test general. Markets next (3 files, 2,022 lines, reached by 16) | unchanged (code motion) | ~3,300 lines moved, ~150 sites | 1, 3 |
 | **5** | Remaining modules, leaves first (known world, persons, disease, sea, technique), then the realm–succession–business cluster last | unchanged (code motion) | ~1,000–3,000 lines each | 1 |
@@ -1368,6 +1368,70 @@ ddc5b4b, at 33b045b and at ee79b06.
 
 Speed is the same within noise: 100 years took 139 s on `main` and 138 s here. `deps check` passes. The full suite was
 run with `P1337_SLOW=1`.
+
+## F. How to make a system a module
+
+The climate was the first (stage 2: `sim/Systems/Climate.cs`, `ClimateRecords.cs`, `sim.tests/ClimateModuleTests.cs`).
+The recipe below is what it took; copy it. Every step is code motion: no hash may move, and the last step checks that.
+Never move a module while another branch edits its files (ask the coordinator which are free).
+
+1. **The class.** In the system's own files, replace `public sealed partial class Simulation` by
+   `public sealed partial class <X>Module` with `readonly Simulation sim;` and an `internal` constructor taking it.
+   Keep the file names: the analyser maps a file to its module by the name's prefix (`ClimateRecords.cs` is Climate's).
+   The simulation holds it lazily, in the module's file, so `Simulation.cs` is not touched:
+   `<X>Module? x; public <X>Module <X> => x ??= new <X>Module(this);`.
+2. **What it reads of the rest of the game.** Build; each error is a member of another system the module uses. Answer
+   each with a one-line forwarder in one block at the top of the class, headed "what the <x> reads of the rest of the
+   game" (`double Latitude(int p) => sim.Latitude(p);`, `GameState State => sim.State;`). That block is the module's
+   reads, readable in one place. A `private` member of another system it uses (a private use, A.7) must become
+   `internal`; name it in your report (the climate had one: `TechniqueHarvestSwing`). Writes into other modules are
+   not forwarded: write `sim.Post(...)`, `sim.Record(...)`, `sim.Ledger.Set(...)` at the call, so a reader sees them.
+3. **Names and visibility.** Drop the system's prefix (`ClimateSummer(p)` becomes `Climate.Summer(p)`). `public`: the
+   read interface. `internal`: what the schedule and the forwarders of step 4 call. `private`: the module's own.
+   Its caches stay fields of the module (the analyser counts them as engine, not state, as before).
+4. **Callers.** The module's own files outside `sim/Systems` (its collector, CLI report, UI panel, tests) change to
+   `sim.<X>.Member`. Other systems' files are left alone: their old names stay as one-line forwarders in a small
+   `partial class Simulation` at the end of the module's file, so branches open in those files merge unchanged. A
+   forwarder goes when no branch is open in its callers' files; new code calls the module.
+5. **Steps.** The schedule's lines call the module (`s => s.Climate.Advance()`). Split a step where it mixes a source
+   (state from its own state) with a sink (records that read the rest of the game), as adjacent lines in the same order
+   with `After`, so that nothing moves and each part's access is declared on its own. The climate's month step became
+   `climate_year_ended` (the record of the food year that ended, which reads the harvests), `climate` (the physics: it
+   reads only the day and its own state) and `climate_records`. A lazy start belongs to the first of them only.
+6. **State declared apart.** Where only the records read and write a part of the module's state, declare that part as a
+   module of its own in `Declared.Owners` (written by hand; owners come first in the analyser's `ModuleOf`). The climate's
+   `BadRun`, `FloodRun` and `Effect` are `ClimateRecords`, so the harvest's readers of the climate do not show as readers
+   of the records, and the physics' writes are not tangled with the chronicle's.
+7. **Declarations.** `deps check` and read every difference; `deps lock`; `deps declare`. Then give each new lag its
+   word: `deps lags --unread --module <X>` lists them, `deps word` writes one (E.5, G).
+8. **The lockstep test.** Add `sim.tests/<X>ModuleTests.cs` with `ModuleLockstep.Run(data, seed, days, savePoint, follow,
+   View)`. `View` prints the module's saved state (`ModuleLockstep.Saved`) and every answer of its read interface for
+   every province, exactly (round-trip); save points are the days its steps change its state (the climate: the day before
+   the agricultural turn, its first and second days) and a plain day. Then break a cache key on purpose and see the test
+   fail (the climate's year cache without its year: it failed at the load of 1 August), and put it back.
+9. **No hash moved.** Build `main` beside the branch; validate (generated, Earth, globe) and run with defaults and with
+   every `*_on` mod, both binaries; every state hash equal. Then the slow suite.
+
+**What the boundary is now, and what it is not.** Another system cannot call the module's private members: the compiler
+stops it. The module's reads are one block. But the module can still reach `sim.State` and any public member of the
+simulation, and others can still write `State.Climate`: the analyser and the declarations hold that (C.1, second row),
+not the compiler. An assembly of its own (C.1, third row) is the step after, for a leaf with no cycle back.
+
+### F.1 The climate
+
+| | before | after |
+|---|---|---|
+| files | `Climate.cs`, 1,107 lines, all in `Simulation` | `Climate.cs` 942 (grid, model, module, 7 forwarders), `ClimateRecords.cs` 263 |
+| month steps | `climate` | `climate_year_ended`, `climate`, `climate_records` (same calls, same order) |
+| reads of the rest (block) | scattered | 20 members (map, defines, date, geography, winters, technique's harvest swing, names) |
+| private uses made `internal` | | `TechniqueHarvestSwing` (TechniqueAccess.cs) |
+| call sites changed | | 73 in its own files (collector 6, CLI 5, UI 17, tests 45); none in other systems' files |
+| lags (all, worded, unread) | 1,051 / 180 / 871 | 1,072 / 204 / 868: the record steps' 25 new lags are worded Meant (they read the chronicle's and the realms' state as it stands); the physics now has one module lag left (Game, through the date) |
+
+`climate`, the physics, now declares `Reads: Climate Game`, `Writes: Climate ClimateRecords` (the last only for a
+change of grid, `ClimateModel.Resize`). Before, it read twelve modules. What stage 3 adds to it: the caches
+(`climateCache`, `climateYear`, `climateLocal`, `winterStamp`) declared as derived values, and the lazy start moved to
+the load.
 
 ## Decisions for the owner
 

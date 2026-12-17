@@ -29,7 +29,7 @@ public static class ClimateUi
         {
             // The harvest's cause, continuing the food section.
             Id = "weather", Tab = Tabs.Land, Order = 301, Separator = false,
-            Visible = x => x.Sim.ClimateOn && x.Sim.State.Climate != null && x.Sim.TotalPop(x.Id) > 0,
+            Visible = x => x.Sim.Climate.On && x.Sim.State.Climate != null && x.Sim.TotalPop(x.Id) > 0,
             Build = (body, x) => { if (WeatherRow(x.Sim, x.Id) is { } row) body.AddChild(Ui.Row(6, Ui.Text("Weather"), row)); },
         });
     }
@@ -52,13 +52,13 @@ public static class ClimateUi
 
     public static Color MapColor(Simulation s, int p)
     {
-        if (!s.ClimateOn || s.State.Climate == null) return GeoUi.ClimateColor(s, p);
+        if (!s.Climate.On || s.State.Climate == null) return GeoUi.ClimateColor(s, p);
         if (Shown == View.Warmth)
             // This month's temperature against normal: blue colder, red warmer (full at 2 °C).
-            return Diverging(s.SeasonAnomaly(p, s.Date.Month).Temp / 2, Cold, Warm);
+            return Diverging(s.Climate.SeasonAnomaly(p, s.Date.Month).Temp / 2, Cold, Warm);
         // Rain of the growing season (or the flood, for irrigated valleys): ochre drier, blue-green wetter (full at 1.5 SD).
-        double f = s.FloodIndex(p);
-        double wet = double.IsNaN(f) ? s.ClimateWetness(p) : f;
+        double f = s.Climate.FloodIndex(p);
+        double wet = double.IsNaN(f) ? s.Climate.Wetness(p) : f;
         return Diverging(wet / 1.5, Dry, Wet);
     }
 
@@ -67,7 +67,7 @@ public static class ClimateUi
     {
         var st = s.State.Climate;
         if (st == null) return "";
-        var g = s.ClimateGridInfo!;
+        var g = s.Climate.Grid!;
         double sum = 0;
         int n = 0;
         for (int k = 0; k < g.Count; k++)
@@ -75,7 +75,7 @@ public static class ClimateUi
         string line = n > 0 ? $"Summers at 40–60°: {Ui.Signed(sum / n, 1)} °C against normal" : "";
         double veil = ClimateModel.VeilCooling(st, 55, s.D) - ClimateModel.VeilCooling(new Sim.State.ClimateState(), 55, s.D);
         if (veil <= -0.2) line += $" · a dust veil ({Ui.Signed(veil, 1)} °C)";
-        double monsoon = s.ClimateMonsoon();
+        double monsoon = s.Climate.Monsoon();
         if (Math.Abs(monsoon) >= 1) line += monsoon < 0 ? " · the monsoon is weak" : " · the monsoon is strong";
         return line;
     }
@@ -83,7 +83,7 @@ public static class ClimateUi
     /// <summary>The weather line of the province panel's harvest section: the cause in a few words, the parts in the tooltip.</summary>
     public static Control? WeatherRow(Simulation sim, int p)
     {
-        var cause = sim.ClimateCause(p);
+        var cause = sim.Climate.Cause(p);
         if (cause == null) return null;
         // The line stands beside the last harvest: say which harvest this weather falls on (Harvest.cs WeatherHarvest).
         int which = sim.WeatherHarvest(p);
@@ -92,13 +92,13 @@ public static class ClimateUi
             return Ui.Text("Normal (the game began after that harvest)", 0, null,
                 $"The harvest above came in before the game began, and the start takes its year as normal.\n" +
                 $"The weather of the climate's present year here: {cause}. The next harvest, in {month}, takes the next year's weather.", 300);
-        double dy = sim.ClimateYieldChange(p);
+        double dy = sim.Climate.YieldChange(p);
         var b = new Breakdown();
-        sim.ClimateBreakdown(p, b);
-        double t = sim.ClimateSummer(p), decade = sim.ClimateDecadeTemp(p);
+        sim.Climate.YieldBreakdown(p, b);
+        double t = sim.Climate.Summer(p), decade = sim.Climate.DecadeTemp(p);
         string tip = b.Format("This year's climate: change of yield", dy, 2) +
-                     $"\n\nSummer {Ui.Signed(t, 1)} °C against normal; this decade {Ui.Signed(decade, 1)} °C; winter {Ui.Signed(sim.ClimateWinterTemp(p), 1)} °C." +
-                     $"\nGrowing season this year: {Ui.F(sim.GrowingSeasonThisYear(p), 0)} days above 5 °C (normal {Ui.F(sim.GrowingSeasonDays(p), 0)})." +
+                     $"\n\nSummer {Ui.Signed(t, 1)} °C against normal; this decade {Ui.Signed(decade, 1)} °C; winter {Ui.Signed(sim.Climate.WinterTemp(p), 1)} °C." +
+                     $"\nGrowing season this year: {Ui.F(sim.Climate.GrowingSeasonThisYear(p), 0)} days above 5 °C (normal {Ui.F(sim.GrowingSeasonDays(p), 0)})." +
                      "\n\nThe climate moves whole regions together: cold decades, runs of wet or dry years, the dust veils of great eruptions. " +
                      "Each province's own weather comes on top.";
         if (which > 0) tip = $"This weather falls on the coming harvest, in {month}, not on the one above.\n\n" + tip;
@@ -153,7 +153,7 @@ public partial class ClimateBar : PanelContainer
     {
         var main = Main.I;
         var sim = main.Sim;
-        bool show = !main.InMenu && sim != null && main.Map.ModeId == "Weather" && sim.ClimateOn && sim.State.Climate != null;
+        bool show = !main.InMenu && sim != null && main.Map.ModeId == "Weather" && sim.Climate.On && sim.State.Climate != null;
         if (show && !built) Build();
         if (show && sim!.State.Climate!.Years != seenYear)
         {

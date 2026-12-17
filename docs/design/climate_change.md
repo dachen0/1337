@@ -178,8 +178,10 @@ per °C in the tropics, 7% at 35–45°, 11% at 45–55°, 16% beyond 55°; the 
 ## As built
 
 - **Files.** As listed at the top; the UI joins through the registry (`[UiModule] Register` in `ClimateUi.cs`).
-- **Shared files** (each a line or two): `Simulation.cs` (`InitClimate()` after a new game; `Run("climate",
-  MonthlyClimate)` before the harvest), `GameState.cs` (`ClimateState? Climate`, not written when null), `Harvest.cs`
+- **A module** (architecture stage 2, `docs/design/architecture.md` part F): the code is the class `ClimateModule`
+  (`sim.Climate`), its records in `ClimateRecords.cs`; three month steps in `sim/Schedule.cs` (`climate_year_ended`,
+  `climate`, `climate_records`, before the harvest). Other systems call it through the names below, kept as forwarders.
+- **Shared files** (each a line or two): `Simulation.cs` (`InitClimate()` after a new game), `GameState.cs` (`ClimateState? Climate`, not written when null), `Harvest.cs`
   (`YieldFactor`: the climate's weather and the breakdown's notes), `Campaign.cs` (`SeasonWinter` reads this year's
   winter), `Invariants.cs` (`ClimateProblems()`), `GameData.cs` (`ClimateDefinesCheck.Validate`), `StatsCollector.cs`
   (the collector), `tools/Cli/Program.cs` (the `climate` command), README (a modding note).

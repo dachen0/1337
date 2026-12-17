@@ -152,7 +152,7 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ harvest
 
     /// <summary>Factor on the year-to-year swing of the harvest from husbandry here (hook in YieldVariability).</summary>
-    double TechniqueHarvestSwing(int p, Breakdown? b)
+    internal double TechniqueHarvestSwing(int p, Breakdown? b)
     {
         if (!KhOn) return 1;
         if (b != null) return Math.Max(0.2, 1 + ProvinceMod(p, ModKeys.HarvestVariability, b));

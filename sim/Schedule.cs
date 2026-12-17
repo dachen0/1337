@@ -34,7 +34,9 @@ public sealed partial class Simulation
         new("markets", Month, "Markets", s => s.MonthlyMarkets(), Before: "harvest"), // before the harvest: food arriving this month is eaten this month
         new("money", Month, "Money", s => s.MonthlyMoney(), After: "markets"), // right after the markets: settles their trade, moves coin and price levels
         new("towns", Month, "Urban", s => s.MonthlyUrban(), When: s => s.UrbanOn, Before: "harvest"), // towns (Urban.cs): the year's record (January) and the states' grain flows, before the harvest eats them
-        new("climate", Month, "Climate", s => s.MonthlyClimate(), Before: "harvest"), // the year's climate (Climate.cs), before the harvest rolls its weather
+        new("climate_year_ended", Month, "Climate", s => s.Climate.EndOfYear(), Before: "harvest"), // the climate's record of the food year just ended (ClimateRecords.cs): runs of failed harvests, before its step; starts the climate in a game begun without it
+        new("climate", Month, "Climate", s => s.Climate.Advance(), After: "climate_year_ended", Before: "harvest"), // the year's climate (Climate.cs), before the harvest rolls its weather: the physics, a source
+        new("climate_records", Month, "Climate", s => s.Climate.Records(), After: "climate", Before: "harvest"), // the climate's records of the new year (ClimateRecords.cs): regions, floods, veils, frosts, the ledger
         new("harvest", Month, "Harvest", s => s.MonthlyHarvest()),
         new("wages", Month, "Wages", s => s.MonthlyWages()), // wages (Wages.cs): land factor, rents and serfdom (January), migration
         new("settlement", Month, "Settlement", s => s.MonthlySettlement(), After: "harvest"), // settlement (Settlement.cs): land stocks after the harvest (September)

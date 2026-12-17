@@ -343,7 +343,7 @@ public sealed partial class Simulation
     }
 
     /// <summary>The month (1-12) in which the agricultural year turns for the whole world: harvest_month, the northern
-    /// harvest. The climate takes its yearly step then (Climate.MonthlyClimate) and the harvest draws its weather: one
+    /// harvest. The climate takes its yearly step then (ClimateModule.Advance) and the harvest draws its weather: one
     /// draw per year serves the northern harvest that month, the southern six months later and the harvests of the
     /// rains (geo_harvest_wet_month) between.</summary>
     public bool AgriculturalYearTurns(int month) => month == D.HarvestMonth;

@@ -88,16 +88,18 @@ public sealed class Analysis
     public Dictionary<string, string> Owners = new();
 
     /// <summary>
-    /// The module a field belongs to: the system of the file its type is declared in (sim/State/Climate.cs: Climate);
-    /// for the shared tables of GameState.cs, the declared owner, or else the table (ProvinceState: Province).
+    /// The module a field belongs to: its declared owner (<c>Declared.Owners</c>: a field of a shared table that one
+    /// system writes, or a part of a module's state declared apart, such as the climate's records); else the system of
+    /// the file its type is declared in (sim/State/Climate.cs: Climate); else, for the shared tables of GameState.cs, the
+    /// table (ProvinceState: Province).
     /// </summary>
     public string ModuleOf(int k)
     {
         var cat = Fx.Cat;
         if (cat.Decls[k]?.ContainingType is not { } t) return "?";
+        if (Owners.TryGetValue(cat.Keys[k], out var o)) return o;
         string sys = Coupling.SystemOf(SimSource.FileOf(t));
         if (sys != "(shared)") return sys;
-        if (Owners.TryGetValue(cat.Keys[k], out var o)) return o;
         return t.Name.EndsWith("State") && t.Name.Length > 5 ? t.Name[..^5] : t.Name;
     }
 
