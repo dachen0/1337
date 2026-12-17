@@ -899,15 +899,19 @@ The P1d "P5 seam" specification of the last round, built (research P§1.14). Wit
   The draught kinds are sized by the arable's need (`draught_head` ox-equivalents a hectare of arable: 0.15 in north-west
   Europe, a pair to 13 ha; 0.5 in wet rice), oxen two to one over horses by head (`draught_weight`), at most
   `production_draught_lu_max` of the arable's units; the rest divided among the kinds held by their weights (a pig does
-  not graze). The start scales these targets to P1b's herd, so the livestock units and the normal harvest are P1b's.
+  not graze), with enough cattle on the farms to rear the oxen's replacements three times over (taken from the other
+  kinds' farm units; England c. 1300 held about two non-working cattle to each working beast). The start scales these
+  targets to P1b's herd, so the livestock units and the normal harvest are P1b's.
 - *The year at the harvest* (`HerdsYear`, in place of P1b's `HerdYear`): each kind loses `death` of its head and bears
   `birth` × the herders' care a beast against 1337's to `production_herd_care_elasticity` (the grass's share of the kind;
   the farms' beasts are the crop households') × the year's feed; the ox is reared from the cattle's steers (half their
   young at most: `bred_from`), not born. The feed is the worse season: the grass's year (its weather × the harvest's
   factor), or the winter's (hay, and the crop's straw, stubble and fodder in proportion to the arable's share of the
-  herd). Beasts the year's feed cannot carry (the target × the feed, never below `1 − production_herd_loss_max` of what
-  was held) are killed: the meat above the normal offtake goes into the food in hand (`FoodAcct.Slaughtered`), every dead
-  or killed beast gives its hide, the sheep are shorn (`HerdLog`, not state). A kind wiped out restocks from a twentieth
+  herd). Above the target × the feed in a good year (the target in a bad one) beasts are sold or killed; in a bad year
+  what the feed cannot carry is killed in `slaughter_order`, the small stock first and the team last, each kind no lower
+  than `1 − production_herd_loss_max` of what it held. The meat above the normal offtake goes into the food in hand
+  (`FoodAcct.Slaughtered`), every dead or killed beast gives its hide, the sheep are shorn (`HerdLog`, not state; the
+  CLI `production` report prints its totals by kind). A kind wiped out restocks from a twentieth
   of its target bought in (P1b's rule; not conserved across provinces).
 - *The grass's food* is 1337's × the herd on the grass against 1337's × min(care, `production_herd_care_max`)^0.25: the
   herd is the capital and another herder adds little (P§1.8). A grass no one herded in 1337 yields its system's custom a
