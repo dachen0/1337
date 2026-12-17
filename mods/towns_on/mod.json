@@ -1,0 +1,5 @@
+{
+  "name": "Towns on",
+  "version": "1.0",
+  "description": "Turns on the town record (towns_enabled true; towns stage 1, docs/design/towns_record.md): one town per province with its own people, built area and density, the states' grain flows to their capitals; disease, markets, wages, know-how and the statistics read their town from it. Compare a run with and without it."
+}

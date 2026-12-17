@@ -114,6 +114,12 @@ public sealed class GzRegion
     public double PopulationK;
     public double UrbanShare;
     [JsonConverter(typeof(FlexString))] public string? Source;
+    /// <summary>Grain the region sends to its realm's capital each year, in shi, and how (bureaucracy.md "What a
+    /// gazetteer must record"): the town record's flows (history/towns.json, EarthHistory.TownsFile).</summary>
+    public double GrainTributeShi;
+    [JsonConverter(typeof(FlexString))] public string? TributeRoute;
+    /// <summary>The region's river and canal works as written (read leniently: the regions' files differ).</summary>
+    public JsonArray? Works;
     [JsonIgnore] public string Region = "";
 }
 

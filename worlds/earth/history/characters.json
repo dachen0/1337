@@ -6950,6 +6950,16 @@
       "generated_court": true,
       "regnal": 1
     },
+    "ALA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "ALW": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "ANH": {
       "ruler": "anh_ruler",
       "succession": "agnatic",
@@ -7022,7 +7032,8 @@
       "ruler": "ayd_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "BAD": {
       "ruler": "bad_ruler",
@@ -7116,7 +7127,9 @@
       "ruler": "brew_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "BRG": {
       "ruler": "brg_ruler",
@@ -7128,7 +7141,8 @@
       "ruler": "brn_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "BRT": {
       "ruler": "brt_ruler",
@@ -7209,19 +7223,28 @@
       "ruler": "cha_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "CHO": {
       "ruler": "cho_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "CHU": {
       "ruler": "chu_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "CIR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "CLE": {
       "ruler": "cle_ruler",
@@ -7233,13 +7256,16 @@
       "ruler": "cnd_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "CON": {
       "ruler": "con_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "CYP": {
       "ruler": "cyp_ruler",
@@ -7293,19 +7319,28 @@
       "ruler": "dsm_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "EBR": {
       "ruler": "ebr_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "EIC": {
       "ruler": "eic_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "ELY": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "ENG": {
       "ruler": "eng_ruler",
@@ -7331,7 +7366,9 @@
       "ruler": "ere_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "ETH": {
       "ruler": "eth_ruler",
@@ -7349,7 +7386,9 @@
       "ruler": "ferw_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "FLA": {
       "ruler": "fla_ruler",
@@ -7386,7 +7425,13 @@
       "ruler": "fri_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "FUE": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "FUL": {
       "ruler": "ful_ruler",
@@ -7400,6 +7445,11 @@
       "generated_court": true,
       "regnal": 2
     },
+    "GCA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "GEL": {
       "ruler": "gel_ruler",
       "succession": "male_preference",
@@ -7410,7 +7460,8 @@
       "ruler": "gen_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "GEO": {
       "ruler": "geo_ruler",
@@ -7428,7 +7479,9 @@
       "ruler": "gol_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "GOR": {
       "ruler": "gor_ruler",
@@ -7446,7 +7499,8 @@
       "ruler": "grm_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "GVA": {
       "ruler": "gva_ruler",
@@ -7458,7 +7512,8 @@
       "ruler": "haf_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 2
+      "regnal": 2,
+      "recorded": "ottoman"
     },
     "HAI": {
       "ruler": "hai_ruler",
@@ -7500,7 +7555,8 @@
       "ruler": "hmd_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "HRM": {
       "ruler": "hrm_ruler",
@@ -7542,25 +7598,31 @@
       "ruler": "inc_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "INJ": {
       "ruler": "inj_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "ISL": {
       "ruler": "isl_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "JAL": {
       "ruler": "jal_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "JAW": {
       "ruler": "jaw_ruler",
@@ -7590,13 +7652,19 @@
       "ruler": "kar_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "KIE": {
       "ruler": "kie_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "KMI": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "KNI": {
       "ruler": "kni_ruler",
@@ -7608,7 +7676,9 @@
       "ruler": "knm_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "KOL": {
       "ruler": "kol_ruler",
@@ -7638,7 +7708,8 @@
       "ruler": "krs_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "KRT": {
       "ruler": "krt_ruler",
@@ -7657,6 +7728,11 @@
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 2
+    },
+    "LAN": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "LAU": {
       "ruler": "lau_ruler",
@@ -7680,7 +7756,9 @@
       "ruler": "lei_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "LIE": {
       "ruler": "lie_ruler",
@@ -7692,7 +7770,9 @@
       "ruler": "lit_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "LIV": {
       "ruler": "liv_ruler",
@@ -7705,6 +7785,11 @@
       "succession": "male_preference",
       "generated_court": true,
       "regnal": 1
+    },
+    "LPA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "LRS": {
       "ruler": "lrs_ruler",
@@ -7744,7 +7829,9 @@
       "ruler": "mal_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MAM": {
       "ruler": "mam_ruler",
@@ -7762,7 +7849,8 @@
       "ruler": "mar_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "MBL": {
       "ruler": "mbl_ruler",
@@ -7780,13 +7868,17 @@
       "ruler": "mecs_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MED": {
       "ruler": "med_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MEI": {
       "ruler": "mei_ruler",
@@ -7794,11 +7886,17 @@
       "generated_court": true,
       "regnal": 2
     },
+    "MEM": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "MET": {
       "ruler": "met_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "MEW": {
       "ruler": "mew_ruler",
@@ -7818,11 +7916,17 @@
       "generated_court": true,
       "regnal": 1
     },
+    "MKR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "MNT": {
       "ruler": "mnt_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "MON": {
       "ruler": "mon_ruler",
@@ -7846,6 +7950,11 @@
       "generated_court": true,
       "regnal": 2
     },
+    "MSI": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "MTB": {
       "ruler": "mtb_ruler",
       "succession": "elective",
@@ -7862,13 +7971,16 @@
       "ruler": "mus_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "MUZ": {
       "ruler": "muz_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "MZC": {
       "ruler": "mzc_ruler",
@@ -7969,7 +8081,18 @@
       "ruler": "nov_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
+    },
+    "OBR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
+    "OFA": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "OLD": {
       "ruler": "old_ruler",
@@ -7982,6 +8105,11 @@
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "OMR": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "OPA": {
       "ruler": "opa_ruler",
@@ -8011,7 +8139,8 @@
       "ruler": "ott_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "PAD": {
       "ruler": "pad_ruler",
@@ -8041,7 +8170,8 @@
       "ruler": "pav_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "PDS": {
       "ruler": "pds_ruler",
@@ -8053,7 +8183,8 @@
       "ruler": "pis_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "PLN": {
       "ruler": "pln_ruler",
@@ -8098,11 +8229,17 @@
       "generated_court": true,
       "regnal": 5
     },
+    "PRM": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "PSK": {
       "ruler": "psk_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "RAV": {
       "ruler": "rav_ruler",
@@ -8133,6 +8270,11 @@
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "SAM": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "SAV": {
       "ruler": "sav_ruler",
@@ -8206,7 +8348,8 @@
       "ruler": "shb_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "SHI": {
       "ruler": "shi_ruler",
@@ -8261,6 +8404,11 @@
       "generated_court": true,
       "regnal": 1
     },
+    "SNE": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "SPE": {
       "ruler": "spe_ruler",
       "succession": "elective",
@@ -8271,19 +8419,23 @@
       "ruler": "srh_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "STR": {
       "ruler": "str_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "SUT": {
       "ruler": "sut_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "SUZ": {
       "ruler": "suz_ruler",
@@ -8317,25 +8469,34 @@
       "ruler": "swz_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "TCO": {
       "ruler": "tco_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "TEK": {
       "ruler": "tek_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "TEU": {
       "ruler": "teu_ruler",
       "succession": "elective",
       "generated_court": true,
       "regnal": 1
+    },
+    "TFE": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "THO": {
       "ruler": "tho_ruler",
@@ -8347,25 +8508,35 @@
       "ruler": "thow_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "TLE": {
       "ruler": "tle_ruler",
       "succession": "agnatic",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "ottoman"
     },
     "TOG": {
       "ruler": "tog_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "TRE": {
       "ruler": "tre_ruler",
       "succession": "agnatic",
       "generated_court": true,
       "regnal": 1
+    },
+    "TRG": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "TRI": {
       "ruler": "tri_ruler",
@@ -8395,13 +8566,17 @@
       "ruler": "tyrw_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "UMA": {
       "ruler": "uma_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "URB": {
       "ruler": "urb_ruler",
@@ -8415,11 +8590,17 @@
       "generated_court": true,
       "regnal": 1
     },
+    "VAI": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "VEN": {
       "ruler": "ven_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     },
     "VER": {
       "ruler": "ver_ruler",
@@ -8437,7 +8618,9 @@
       "ruler": "wal_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "tanistry",
+      "lineage": {}
     },
     "WER": {
       "ruler": "wer_ruler",
@@ -8469,6 +8652,11 @@
       "generated_court": true,
       "regnal": 1
     },
+    "YUG": {
+      "generated_court": false,
+      "recorded": "tanistry",
+      "lineage": {}
+    },
     "ZAY": {
       "ruler": "zay_ruler",
       "succession": "elective",
@@ -8485,7 +8673,8 @@
       "ruler": "zur_ruler",
       "succession": "elective",
       "generated_court": true,
-      "regnal": 1
+      "regnal": 1,
+      "recorded": "republic"
     }
   }
 }

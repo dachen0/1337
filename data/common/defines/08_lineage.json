@@ -1,0 +1,15 @@
+// Lineage succession (sim/Systems/Lineage.cs; docs/design/orders.md §4, v1 item 2; research in
+// docs/research/other_orders.md, cited as R§n). Realms the gazetteers record as succeeding by lineage, rotation or
+// tanistry. Every number is an estimate unless a source is given.
+{
+  "lineage_enabled": false,           // false: they keep the law the game gave them (tanistry elective, the rest drawn)
+
+  // Claim of an eligible man by kinship to the dead ruler: a son, a brother, a nephew or uncle, a cousin, further.
+  // The design's closeness (orders.md §4: son 1.0, brother 0.9, nephew 0.7, cousin 0.5) [estimate]. With the prime
+  // below a grown brother outranks a young son, as agnatic seniority had it (Kanem, Songhay, the Rus rota, R§2, R§6).
+  "lineage_closeness": [1.0, 0.9, 0.7, 0.5, 0.4],
+  "lineage_prime": 0.2,               // claim of a man in his prime (from 0 at 16 to this at lineage_prime_age)
+  "lineage_prime_age": 30,
+  "lineage_ability": 0.05,            // claim per standard deviation of ability: the kin chose the able (tanistry)
+  "lineage_turn": 0.5                 // the branch whose turn it is (orders.md §4: +0.5 for the house whose turn it is)
+}

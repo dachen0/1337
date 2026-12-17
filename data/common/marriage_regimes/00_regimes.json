@@ -26,19 +26,21 @@
 {
   // ---------------------------------------------------------------- variants named in the design's notes (§1)
   "gaelic": {
-    "name": "Gaelic", "color": "#4f9a5a", "order": 1, "household": "nuclear",
+    "name": "Gaelic", "color": "#4f9a5a", "order": 1, "household": "nuclear", "noble_passing": "all",
     "age0": 23.5, "single0": 0.12, "standard": 1.4, "service": 0.45, "remarriage": 0.6, "fertility": 0.30, "nursing": 1.0, "culling": 0.01,
     "where": [ { "cultures": ["irish", "scottish_gaelic", "manx"] } ],
     "sources": {
+      "noble_passing": "[U l] noble kindreds kept their status in every branch while lordship passed to one kinsman",
       "age0": "design §1 note: Irish and Gaelic cultures use the north-west regime at 23.5 [R§1 l]",
       "rest": "as northwest"
     }
   },
   "east_central": {
-    "name": "East-central", "color": "#a0785a", "order": 2, "household": "joint",
+    "name": "East-central", "color": "#a0785a", "order": 2, "household": "joint", "noble_passing": "all",
     "age0": 21, "single0": 0.04, "standard": 1.0, "service": 0.10, "remarriage": 0.7, "fertility": 0.31, "nursing": 1.2, "culling": 0.01,
     "where": [ { "cultures": ["polish", "kashubian", "masovian", "lithuanian", "samogitian", "old_prussian", "curonian", "semigallian", "latvian", "livonian", "estonian"] } ],
     "sources": {
+      "noble_passing": "C§1: the szlachta and Hungary, status to every child; shares 3–10% and about 5% [S m]",
       "age0": "design §1 note: Polish at 21; the east-west gradient in Poland and the Baltic is a per-culture variant, not a regime of its own (R§1, D&O T1 range 17.5–22.7) [R m]",
       "single0": "between eastern 0.03 and the west [calc l]", "service": "between eastern and the west [calc l]",
       "rest": "as eastern"
@@ -47,7 +49,7 @@
 
   // ---------------------------------------------------------------- foragers and herders of the far north
   "forager": {
-    "name": "Foragers", "color": "#8a7f5a", "order": 10, "household": "joint", "placeholder": true,
+    "name": "Foragers", "color": "#8a7f5a", "order": 10, "household": "joint", "noble_passing": "nobly", "placeholder": true,
     "age0": 16, "single0": 0.01, "standard": 1.0, "service": 0.0, "remarriage": 0.8, "fertility": 0.19, "nursing": 0.8, "culling": 0.03,
     "where": [
       { "religions": ["forager_traditional", "khoe_san_traditional", "ph_aboriginal_traditional", "oc_australian", "ph_inuit_traditional", "ainu_religion", "siberian_shamanism"] },
@@ -56,6 +58,7 @@
       { "no_coordinates": true, "climates": ["tundra"] }
     ],
     "sources": {
+      "noble_passing": "placeholder [U l]: no nobility; chiefs' kin",
       "fertility": "[U l] Howell 1979 (!Kung): total fertility about 4.7 with births about four years apart; 4.7 over 30 years at a married share near 0.85 gives about 0.18–0.19",
       "nursing": "[U l] long nursing spaces births (Howell; Lee) and is taken to protect infants",
       "age0": "[U l] girls married at or before puberty in many forager societies (placeholder)",
@@ -65,7 +68,7 @@
 
   // ---------------------------------------------------------------- South-east Asia and the Pacific
   "southeast_asian": {
-    "name": "South-east Asian", "color": "#5aa08a", "order": 20, "household": "stem", "placeholder": true,
+    "name": "South-east Asian", "color": "#5aa08a", "order": 20, "household": "stem", "noble_passing": "nobly", "placeholder": true,
     "age0": 18, "single0": 0.02, "standard": 1.0, "service": 0.10, "remarriage": 0.8, "fertility": 0.26, "nursing": 0.9, "culling": 0.01,
     "where": [
       { "lat_min": -11, "lat_max": 26, "lon_min": 92.5, "lon_max": 130, "religions": ["theravada", "tai_folk", "hill_animist", "shaiva", "austronesian_folk", "ph_austronesian_traditional", "tantric_buddhist", "mahayana", "sunni", "northeast_traditional", "buddhist", "island_traditional"] },
@@ -73,11 +76,12 @@
       { "no_coordinates": true, "climates": ["tropical"] }
     ],
     "sources": {
+      "noble_passing": "[U l] placeholder: rank fell a step each generation from the royal line",
       "all": "[U l] Reid (South-east Asia in the Age of Commerce): bilateral kinship, women's relatively strong position, divorce and remarriage common; ages and rates here are placeholders"
     }
   },
   "pacific": {
-    "name": "Pacific", "color": "#3f8fb0", "order": 21, "household": "joint", "placeholder": true,
+    "name": "Pacific", "color": "#3f8fb0", "order": 21, "household": "joint", "noble_passing": "nobly", "placeholder": true,
     "age0": 18, "single0": 0.02, "standard": 1.0, "service": 0.05, "remarriage": 0.7, "fertility": 0.25, "nursing": 0.85, "culling": 0.05,
     "where": [
       { "religions": ["ph_oceanic_traditional", "papuan_folk", "ph_papuan_traditional", "island_traditional"] },
@@ -85,13 +89,14 @@
       { "lon_min": -180, "lon_max": -150 }
     ],
     "sources": {
+      "noble_passing": "placeholder [U l]",
       "culling": "[U l] infanticide is reported from Polynesia (Tikopia, Hawaii) (placeholder)", "rest": "placeholders: early, near-universal marriage"
     }
   },
 
   // ---------------------------------------------------------------- South Asia
   "south_asian": {
-    "name": "South Asian", "color": "#d08a3a", "order": 25, "household": "joint",
+    "name": "South Asian", "color": "#d08a3a", "order": 25, "household": "joint", "noble_passing": "all",
     "age0": 15, "single0": 0.01, "standard": 1.0, "service": 0.0, "remarriage": 0.6, "fertility": 0.27, "nursing": 0.9, "culling": 0.02,
     "where": [
       { "religions": ["hindu", "jain", "kirati", "tribal_central"] },
@@ -99,6 +104,7 @@
       { "lat_min": 27.5, "lat_max": 33, "lon_min": 71, "lon_max": 92.5 }
     ],
     "sources": {
+      "noble_passing": "[U m] status by birth in a caste or clan",
       "age0": "R§1: women about 13 at marriage (Broadberry 2013 T9 via P), cohabitation later after the gauna [U m]; 15 [calc l]", "single0": "R§1 [calc l]",
       "remarriage": "R§1: Manu forbade widow remarriage, binding the upper castes (× family_widow_remarriage 0.3); widowhood cut fertility 16% in 1901 (Coale via B&DZ) [S m]",
       "fertility": "[calc l] between the Chinese and the European", "nursing": "R§3: two to three years at the breast in much of India [S m]", "culling": "[U l]",
@@ -108,42 +114,46 @@
 
   // ---------------------------------------------------------------- East Asia and the high plateau
   "chinese": {
-    "name": "Chinese", "color": "#c04a3a", "order": 30, "household": "joint",
+    "name": "Chinese", "color": "#c04a3a", "order": 30, "household": "joint", "noble_passing": "heir",
     "age0": 19, "single0": 0.01, "standard": 1.0, "service": 0.05, "remarriage": 0.3, "fertility": 0.23, "nursing": 0.85, "culling": 0.08,
     "where": [
       { "religions": ["chinese_folk", "white_lotus"] },
       { "lat_min": 20, "lat_max": 45, "lon_min": 98, "lon_max": 125, "religions": ["buddhist", "mahayana", "chinese_folk"] }
     ],
     "sources": {
+      "noble_passing": "[U m] gentry status by degree and office, not inherited without them",
       "age0": "R, Parameters: China c. 1800, 19 (17.5–22), Lee and Wang via Clark; V&V [S m]", "single0": "R§1: 99% of women married (Lee and Wang) [S m]",
       "remarriage": "[U m] widow chastity was the ideal", "fertility": "design §1 note: Clark's 20–44 rate 0.20 with the 15–19 married counted [R§3 m]",
       "nursing": "R§3: two to three years at the breast in East Asia [S m]", "culling": "R§3: female infanticide took 20–25% of girls in Liaoning (Lee and Campbell via Clark), 0.08 of all births [S m]", "household": "R§1: joint ideal, stem common [U h]"
     }
   },
   "korean": {
-    "name": "Korean", "color": "#b05a6a", "order": 30, "household": "joint", "placeholder": true,
+    "name": "Korean", "color": "#b05a6a", "order": 30, "household": "joint", "noble_passing": "all", "placeholder": true,
     "age0": 17, "single0": 0.01, "standard": 1.0, "service": 0.05, "remarriage": 0.2, "fertility": 0.25, "nursing": 0.9, "culling": 0.01,
     "where": [ { "religions": ["korean_buddhist"] }, { "cultures": ["korean", "tamna"] } ],
     "sources": {
+      "noble_passing": "[U m] yangban status to all descendants",
       "remarriage": "[U m] Joseon law from 1485 barred the sons of remarried widows from office; widow chastity was the elite's ideal",
       "rest": "placeholders between chinese and japanese; no infanticide assumed"
     }
   },
   "japanese": {
-    "name": "Japanese", "color": "#d06a8a", "order": 30, "household": "stem",
+    "name": "Japanese", "color": "#d06a8a", "order": 30, "household": "stem", "noble_passing": "heir",
     "age0": 21, "single0": 0.03, "standard": 1.0, "service": 0.25, "remarriage": 0.8, "fertility": 0.22, "nursing": 0.9, "culling": 0.04,
     "where": [ { "religions": ["japanese_buddhist", "ryukyuan_native"] } ],
     "sources": {
+      "noble_passing": "[U m] the stipend and house to one heir (stem household); younger sons adopted out or dependants",
       "age0": "R, Parameters: Japan 18th–19th c., 22 (14.7–24.9 by village), Kurosu et al. [S m]", "household": "R§1: stem (ie) [S h]",
       "single0": "R§1: 94–99% had married by 50 (Kurosu et al.) [S m]", "remarriage": "R§1: remarriage common everywhere (Kurosu et al.) [S m]", "fertility": "design §1 note: Clark's 0.21 [R§3 m]",
       "service": "R§1: service away from home (hōkō) [S m]", "culling": "R§3: mabiki [S m]", "nursing": "R§3: East Asia [S m]"
     }
   },
   "tibetan": {
-    "name": "Tibetan", "color": "#9a6ab0", "order": 24, "household": "stem", "placeholder": true,
+    "name": "Tibetan", "color": "#9a6ab0", "order": 24, "household": "stem", "noble_passing": "heir", "placeholder": true,
     "age0": 20, "single0": 0.20, "standard": 1.0, "service": 0.10, "remarriage": 0.5, "fertility": 0.26, "nursing": 0.9, "culling": 0.01,
     "where": [ { "religions": ["kagyu", "sakya", "nyingma", "jonang", "kadam", "bon"] }, { "cultures": ["balti", "kinnauri", "ladakhi", "bhutia", "tamang"] } ],
     "sources": {
+      "noble_passing": "[U l] estates kept whole for one heir (fraternal polyandry)",
       "single0": "[U l] fraternal polyandry left many women unmarried (Goldstein); placeholder",
       "household": "[U m] stem household with one marrying set of brothers", "rest": "placeholders; monks (12% of men, R§3) are the clergy pops"
     }
@@ -151,7 +161,7 @@
 
   // ---------------------------------------------------------------- the steppe
   "steppe": {
-    "name": "Steppe", "color": "#b0a050", "order": 40, "household": "stem",
+    "name": "Steppe", "color": "#b0a050", "order": 40, "household": "stem", "noble_passing": "all",
     "age0": 18, "single0": 0.02, "standard": 1.0, "service": 0.05, "remarriage": 0.8, "fertility": 0.26, "nursing": 0.9, "culling": 0.01,
     "where": [
       { "religions": ["tengri"] },
@@ -160,13 +170,14 @@
       { "no_coordinates": true, "climates": ["steppe"] }
     ],
     "sources": {
+      "noble_passing": "[U l] aristocratic lineages, status to every son",
       "remarriage": "R§1: the levirate married a widow to her husband's brother [S m]", "age0": "R§1: no ages found; early marriage presumed [U l]", "rest": "R, Not verified: thin evidence [l]"
     }
   },
 
   // ---------------------------------------------------------------- Africa south of the Sahara
   "sub_saharan": {
-    "name": "Sub-Saharan", "color": "#a05a2a", "order": 50, "household": "joint", "placeholder": true,
+    "name": "Sub-Saharan", "color": "#a05a2a", "order": 50, "household": "joint", "noble_passing": "nobly", "placeholder": true,
     "age0": 17, "single0": 0.01, "standard": 1.0, "service": 0.05, "remarriage": 0.9, "fertility": 0.25, "nursing": 0.8, "culling": 0.01,
     "where": [
       { "lat_min": -36, "lat_max": 17.5, "lon_min": -20, "lon_max": 42 },
@@ -179,16 +190,18 @@
       { "no_coordinates": true, "climates": ["savanna"] }
     ],
     "sources": {
+      "noble_passing": "placeholder [U l]",
       "all": "[U l] placeholders. The usual finding (Goody; Caldwell, for later centuries) is early, near-universal marriage of women, polygyny and bride-wealth, with births spaced by long nursing and postpartum abstinence (hence fertility and nursing below the joint regimes'); widows kept by the levirate (remarriage high). Nothing here is from a source read"
     }
   },
 
   // ---------------------------------------------------------------- the Americas
   "americas": {
-    "name": "Americas", "color": "#3a8a6a", "order": 60, "household": "joint", "placeholder": true,
+    "name": "Americas", "color": "#3a8a6a", "order": 60, "household": "joint", "noble_passing": "nobly", "placeholder": true,
     "age0": 17, "single0": 0.02, "standard": 1.0, "service": 0.05, "remarriage": 0.6, "fertility": 0.27, "nursing": 0.85, "culling": 0.02,
     "where": [ { "lon_min": -170, "lon_max": -30 } ],
     "sources": {
+      "noble_passing": "placeholder [U l]",
       "age0": "[U l] the Codex Mendoza shows marriage at about fifteen (placeholder for every people of the Americas)",
       "rest": "[U l] placeholders: early, near-universal marriage; long nursing"
     }
@@ -196,7 +209,7 @@
 
   // ---------------------------------------------------------------- the Muslim world and the eastern churches
   "islamic": {
-    "name": "Middle Eastern", "color": "#4a8a3a", "order": 70, "household": "joint",
+    "name": "Middle Eastern", "color": "#4a8a3a", "order": 70, "household": "joint", "noble_passing": "heir",
     "age0": 18, "single0": 0.02, "standard": 1.0, "service": 0.05, "remarriage": 0.8, "fertility": 0.28, "nursing": 1.0, "culling": 0.01,
     "where": [
       { "religions": ["sunni", "twelver", "ibadi", "zaydi", "ismaili_nizari", "ismaili_tayyibi", "druze", "nusayri", "yazidi", "zoroastrian", "manichaean",
@@ -205,6 +218,7 @@
       { "no_coordinates": true, "climates": ["desert"] }
     ],
     "sources": {
+      "noble_passing": "[U m] rank by office and grant (iqta, timar) more than by birth: a place is needed",
       "age0": "R§1: Roman Egypt, the nearest measured analogue, 17.5 (Clark) [S m]; Ottoman Anatolian brides 15–20 [U l]", "household": "[U m]",
       "single0": "[U l] near-universal marriage", "remarriage": "R§1: Mamluk Cairo's frequent divorce and remarriage (Rapoport) [U m]", "fertility": "R§1: Roman Egypt births 40–44 per 1,000 [S m]; [calc l]",
       "rest": "R, Not verified: thin evidence [l]"
@@ -213,7 +227,7 @@
 
   // ---------------------------------------------------------------- Europe
   "mediterranean": {
-    "name": "Mediterranean", "color": "#d0a040", "order": 80, "household": "stem",
+    "name": "Mediterranean", "color": "#d0a040", "order": 80, "household": "stem", "noble_passing": "all",
     "age0": 21, "single0": 0.10, "standard": 1.2, "service": 0.15, "remarriage": 0.35, "fertility": 0.33, "nursing": 1.1, "culling": 0.03,
     "where": [
       { "lat_min": 35.5, "lat_max": 44, "lon_min": -10, "lon_max": 3.6 },
@@ -226,6 +240,7 @@
       { "no_coordinates": true, "climates": ["mediterranean", "subtropical"] }
     ],
     "sources": {
+      "noble_passing": "C§1: Castile, hidalguía to every child, nobles 5–10% of the people [S m]; Venice, every patrician son [U m]; Italy and southern France otherwise nearer nobly [U l]",
       "age0": "R§1: D&O T1 Mediterranean 17th–18th c. 23 (21.8–25.2); Tuscany 1427 women 18 (P); Italy 1370–1470 rose to about 20 [S m]; 21 [calc m]",
       "single0": "R§1 D&O T2 [S m]", "standard": "[calc l]", "service": "[calc l]",
       "remarriage": "R§1: the age gap of 7–15 years made young widows common; B&DZ's Florence [S m]", "fertility": "R§3: Clark T4.1 France 9.1 births married 20–44 [S h]",
@@ -233,17 +248,18 @@
     }
   },
   "alpine": {
-    "name": "Alpine", "color": "#6a8ad0", "order": 85, "household": "stem",
+    "name": "Alpine", "color": "#6a8ad0", "order": 85, "household": "stem", "noble_passing": "all",
     "age0": 26.5, "single0": 0.18, "standard": 1.4, "service": 0.40, "remarriage": 0.5, "fertility": 0.34, "nursing": 1.4, "culling": 0.01,
     "where": [ { "lat_min": 45.8, "lat_max": 50.5, "lon_min": 6.9, "lon_max": 17.5 } ],
     "sources": {
+      "noble_passing": "[U m] German nobility passed to every legitimate child",
       "age0": "R§1: D&O T1 central Europe [S h]", "single0": "R§1: D&O T2 [S h]",
       "nursing": "R§3: infants not breastfed in parts of Bavaria; Bavarian infant mortality 30–40% [U m]",
       "fertility": "R§3: Clark T4.1 Germany 8.6 births married 20–44 [S h]", "rest": "as northwest"
     }
   },
   "eastern": {
-    "name": "Eastern European", "color": "#a05a8a", "order": 90, "household": "joint",
+    "name": "Eastern European", "color": "#a05a8a", "order": 90, "household": "joint", "noble_passing": "all",
     "age0": 19, "single0": 0.03, "standard": 1.0, "service": 0.05, "remarriage": 0.7, "fertility": 0.31, "nursing": 1.2, "culling": 0.01,
     "where": [
       { "lat_min": 40, "lat_max": 50, "lon_min": 16, "lon_max": 60 },
@@ -252,18 +268,20 @@
       { "no_coordinates": true, "climates": ["continental", "subarctic"] }
     ],
     "sources": {
+      "noble_passing": "[U m] Muscovite service nobility and Balkan lords, status to every son",
       "age0": "R, Parameters: D&O T1 east 20 (17.5–22.7) [S h]", "single0": "R, Parameters: D&O T2 2 (0.8–7.7) [S h]", "household": "R, Parameters: D&O T3 complex 45–63% [S h]",
       "fertility": "[calc l]", "nursing": "[U l]", "rest": "R§1 [m]"
     }
   },
   "northwest": {
-    "name": "North-western", "color": "#4a6ab0", "order": 95, "household": "nuclear",
+    "name": "North-western", "color": "#4a6ab0", "order": 95, "household": "nuclear", "noble_passing": "heir",
     "age0": 25.5, "single0": 0.12, "standard": 1.4, "service": 0.45, "remarriage": 0.6, "fertility": 0.30, "nursing": 1.0, "culling": 0.01,
     "where": [
       { "lat_min": 45.8, "lat_max": 72, "lon_min": -30, "lon_max": 32 },
       { "no_coordinates": true, "climates": ["oceanic"] }
     ],
     "sources": {
+      "noble_passing": "C§1: England, the title and estate to the heir, younger sons commoners (McFarlane via secondary summaries) [S m]; the Low Countries and northern France were nearer nobly [U l]",
       "age0": "R, Parameters: D&O T1 and Clark T4.2, 26 (24.3–28.5); 25.5 for the reference conditions [R h]",
       "single0": "R, Parameters: D&O T2 12 (5–29) [R h]", "standard": "R§2 [calc m]: a household of one's own at about 1.4 times the bare-bones basket",
       "service": "R, Parameters: Hajnal via V&V, 33–51% of women 20–24 [S m]", "remarriage": "[calc l]",

@@ -81,6 +81,10 @@ public sealed partial class Simulation
                 foreach (var c in Line(from, false, x => Ok(x, false))) { line.Other.Add(c); if (line.Other.Count >= count) break; }
                 break;
             }
+            case SuccessionLaw.Lineage: // Lineage.cs: the lineage's eligible men by claim; the other rule, the line through sons and daughters
+                foreach (var (c, _) in LineageCandidates(realm, from, count)) line.Law.Add(c);
+                foreach (var c in Line(from, false, x => Ok(x, false))) { line.Other.Add(c); if (line.Other.Count >= count) break; }
+                break;
             case SuccessionLaw.Agnatic:
                 foreach (var c in Line(from, true, x => Ok(x, true))) { line.Law.Add(c); if (line.Law.Count >= count) break; }
                 foreach (var c in Line(from, false, x => CanInherit(x, realm, false) && !x.Female)) { line.Other.Add(c); if (line.Other.Count >= count) break; }
@@ -183,6 +187,8 @@ public sealed partial class Simulation
         bool open = country.Succession == OpenLaw;
         int rank = line.Law.IndexOf(c);
         if (open && OpenClaimant(line.From, c)) Add(b == null ? "" : $"{(Ch(c.Father) == line.From || Ch(c.Mother) == line.From ? "Son" : "Brother")} of {NameOf(line.From)}: an equal claim", r.HeirByLaw * 0.75);
+        else if (country.Succession == SuccessionLaw.Lineage && LineageClaimShare(realm, line.From, c) is > 0 and var lin) // Lineage.cs
+            Add(b == null ? "" : rank == 0 ? "First of the lineage" : $"Of the lineage: a right {lin:P0} of the first's", r.HeirByLaw * lin);
         else if (rank == 0) Add(b == null ? "" : country.Succession == SuccessionLaw.Elective ? "First choice of the electors" : "Heir under the law", r.HeirByLaw);
         else if (rank == 1) Add(b == null ? "" : country.Succession == SuccessionLaw.Elective ? "Second choice of the electors" : "Second in line", r.SecondInLine);
         else if (rank >= 2) Add(b == null ? "" : $"{RankWord(rank + 1)} in line", r.SecondInLine * Math.Pow(r.LineStep, rank - 1));

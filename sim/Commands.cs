@@ -21,7 +21,7 @@ public sealed record DeclareWarCmd(int Country, int Target, WarAimKind? Aim = nu
 /// either side it is a separate peace that takes only the junior out.
 /// </summary>
 public sealed record OfferPeaceCmd(int Country, int WarId, int Beneficiary, int[] Provinces, double Gold,
-    int TributeYears = 0, bool Homage = false, bool Humble = false, int To = -1, double Promised = 0) : Command(Country);
+    int TributeYears = 0, bool Homage = false, bool Humble = false, int To = -1, double Promised = 0, TieTerm? Tie = null) : Command(Country);
 public sealed record RespondPeaceCmd(int Country, int OfferId, bool Accept) : Command(Country);
 public sealed record ProposeAllianceCmd(int Country, int Target, AllianceKind Kind) : Command(Country);
 public sealed record BreakAllianceCmd(int Country, int Target) : Command(Country);
@@ -257,8 +257,8 @@ public sealed partial class Simulation
         return CommandResult.Done();
     }
 
-    static PeaceTerms TermsOf(OfferPeaceCmd o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble, o.Promised);
-    static PeaceTerms TermsOf(PeaceOffer o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble, o.Promised);
+    static PeaceTerms TermsOf(OfferPeaceCmd o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble, o.Promised, o.Tie);
+    static PeaceTerms TermsOf(PeaceOffer o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble, o.Promised, o.Tie);
 
     CommandResult DoOfferPeace(OfferPeaceCmd o)
     {
@@ -281,7 +281,7 @@ public sealed partial class Simulation
             {
                 Id = State.NextOfferId++, WarId = w.Id, From = o.Country, To = receiver, Beneficiary = o.Beneficiary,
                 Provinces = o.Provinces.ToList(), Gold = o.Gold, TributeYears = o.TributeYears, Homage = o.Homage, Humble = o.Humble, Day = State.Day,
-                Promised = o.Promised,
+                Promised = o.Promised, Tie = o.Tie,
             };
             State.Offers.Add(offer);
             DiplomacyVersion++;

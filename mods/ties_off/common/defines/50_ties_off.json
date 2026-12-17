@@ -1,4 +1,4 @@
 // Ties between rulers (sim/Systems/Ties*.cs; docs/design/orders.md §1): off here.
 {
-  "ties_enabled": false
+  "realm_ties_enabled": false
 }

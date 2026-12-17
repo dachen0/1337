@@ -107,6 +107,7 @@ internal sealed class CharacterGenerator
         foreach (var c in St.Countries)
             c.Succession = sc.Countries.TryGetValue(c.Tag, out var rs) && rs.Succession != null
                 ? CharacterData.ParseLaw(rs.Succession) : RandomLaw();
+        s.ApplyLineageLaws(); // Lineage.cs (lineage_enabled): realms the gazetteers record as succeeding by lineage
 
         St.Day = start - R.Generation.PrehistoryYears * 365;
         foreach (var c in St.Countries)

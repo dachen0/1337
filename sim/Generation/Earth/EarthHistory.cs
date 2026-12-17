@@ -761,6 +761,10 @@ public static class EarthHistory
             c.Armies.Add(new ArmySetup { Location = capital, Regiments = Math.Max(1, (int)Math.Round(2 * Math.Sqrt(popK / 100))) });
             scenario.Countries.Add(c);
             if (pol?.Ruler != null) AddRuler(chars, tag, pol, cul, rel, startDate, rep);
+            // A realm with no named ruler whose gazetteer records a succession within a lineage keeps the record (its law is
+            // still drawn as before; Lineage.cs reads the record with lineage_enabled).
+            if (pol != null && !chars.Countries.ContainsKey(tag) && LineageSetupOf(pol) is { } ls)
+                chars.Countries[tag] = new RealmSetup { Recorded = pol.Succession, Lineage = ls };
         }
 
         // ------------------------------------------------------------ files
@@ -784,11 +788,12 @@ public static class EarthHistory
         res.Files[HistorySetupData.DiplomacyPath] = JsonSerializer.SerializeToUtf8Bytes(
             StartDiplomacy(gz, new HashSet<string>(scenario.Countries.Select(c => c.Tag)), lordshipHeads, startDate, rep,
                            globeRules ? PeopleSides() : null, carried), Json.DataWrite);
+        // Both worlds: the records carry the ties' grades, dues and intervals that the ties read with realm ties on
+        // (TiesStart.TieSetupsFromRecords); outside the globe's rules no people became polities, so peoples' sides are empty.
+        res.Files["history/records.json"] = Records(gz, new HashSet<string>(scenario.Countries.Select(c => c.Tag)), carried,
+            globeRules ? PeopleSides() : new Dictionary<string, List<string>>(StringComparer.Ordinal), placeProv, owner);
         if (globeRules)
-        {
-            res.Files["history/records.json"] = Records(gz, new HashSet<string>(scenario.Countries.Select(c => c.Tag)), carried, PeopleSides(), placeProv, owner);
             res.Files["history/province_regions.json"] = ProvinceRegions(n, regionOf, passable, owner);
-        }
         res.Files["history/polities.json"] = PolitiesFile(gz, byOwner, pop);
         var capFile = CapacityOverlay(src, map, passable, pop, out double factor);
         if (capFile != null) res.Files[CapacityFile] = capFile;
@@ -799,6 +804,7 @@ public static class EarthHistory
         var cropsFile = CropsFile(gz, n, passable, regionOf, infos, rep, readCrops);
         if (cropsFile != null) res.Files[CropsPath] = cropsFile;
         res.Files[KnownWorldFile.RegionsPath] = RegionsFile(gz, n, passable, regionOf, rep);
+        res.Files[TownsPath] = TownsFile(gz, n, passable, regionOf, owner, pop, scenario, placeProv, rep);
 
         // ------------------------------------------------------------ report
         int land = Enumerable.Range(0, n).Count(p => passable[p]);
@@ -1065,6 +1071,15 @@ public static class EarthHistory
         return Encoding.UTF8.GetBytes(text);
     }
 
+    /// <summary>The gazetteer's lineage object of a polity (orders.md §4), or for the words lineage, rotation and tanistry
+    /// without one an empty object (the game's defaults); null when it records no succession within a lineage.</summary>
+    static LineageSetup? LineageSetupOf(GzPolity pol)
+    {
+        if (pol.Extra != null && pol.Extra.TryGetValue("lineage", out var lin) && lin.ValueKind == JsonValueKind.Object)
+            return lin.Deserialize<LineageSetup>(Json.Data);
+        return pol.Succession is "lineage" or "rotation" or "tanistry" ? new LineageSetup() : null;
+    }
+
     static void AddRuler(CharacterScenario chars, string tag, GzPolity pol, string cul, string rel, string start, List<string> rep)
     {
         var r = pol.Ruler!;
@@ -1133,6 +1148,10 @@ public static class EarthHistory
         {
             Ruler = rid, Succession = law, GeneratedCourt = true, RegnalBefore = before,
             Regnal = RegnalNumber(r.Regnal) ?? (before?.GetValueOrDefault(rulerName) ?? 0) + 1,
+            // The gazetteer's own word where the game's law differs from it, and its lineage object (Lineage.cs reads them
+            // with lineage_enabled; off, the law above stands).
+            Recorded = pol.Succession != null && pol.Succession != law ? pol.Succession : null,
+            Lineage = LineageSetupOf(pol),
         };
     }
 
@@ -1642,13 +1661,14 @@ public static class EarthHistory
     }
 
     /// <summary>
-    /// history/records.json (globe_rules): every record of the regions' wars_1337.json (wars, ties, trade, quarters,
+    /// history/records.json (both worlds; peoples' sides under globe_rules only): every record of the regions' wars_1337.json (wars, ties, trade, quarters,
     /// contacts, travellers, the stage-1 corrections' new records), tags renamed, with what the built world makes of it:
     /// "carried" when diplomacy.json holds it (a war; ties between two countries are carried by type), its parties
     /// that are countries and those that are not, the peoples it names with the polities they became and the
     /// provinces of their places, its lordships with their realms, and its places (a port, a quarter's town, a
     /// traveller's station) with their provinces. The record itself follows, as written (trade's contact, carriers,
-    /// ports, vessels and months included). For the known world's shadow (known_world.md §9.1); the game reads none.
+    /// ports, vessels and months included). For the known world's shadow (known_world.md §9.1) and, with realm ties on,
+    /// the ties' grades (TiesStart.TieSetupsFromRecords).
     /// </summary>
     static byte[] Records(Gazetteer gz, HashSet<string> countries, HashSet<string> carried, Dictionary<string, List<string>> peopleSides, int[] placeProv, string?[] owner)
     {
@@ -1794,6 +1814,88 @@ public static class EarthHistory
             "// places' vote, then the globe's rules for outvoted regions and islands). Placeholder areas are left out. Read by the\n" +
             "// known world (sim/Data/KnownWorldData.cs) over its own stand-in. Do not edit.\n" +
             JsonSerializer.Serialize(list, Json.DataWrite) + "\n");
+    }
+
+    const string TownsPath = "history/towns.json";
+
+    /// <summary>
+    /// history/towns.json: what the town record (sim/Systems/Urban.cs, UrbanProvision.cs; docs/design/towns_record.md)
+    /// reads from the gazetteers. Each region's grain to its realm's capital (grain_tribute_shi, tribute_route) is a
+    /// flow from the region's provinces of that realm, weighted by their people, to the capital's province, passing the
+    /// river, canal and harbour works of the capital's region (the last leg) and, by river or canal, of its own region.
+    /// Each region's urban share and people, with its provinces, for comparing the record with its sources.
+    /// </summary>
+    static byte[] TownsFile(Gazetteer gz, int n, bool[] passable, string?[] regionOf, string?[] owner, double[] pop,
+        ScenarioDef scenario, int[] placeProv, List<string> rep)
+    {
+        var provsOf = new Dictionary<string, List<int>>(StringComparer.Ordinal);
+        for (int p = 0; p < n; p++)
+            if (passable[p] && regionOf[p] is { } id)
+            {
+                if (!provsOf.TryGetValue(id, out var l)) provsOf[id] = l = new List<int>();
+                l.Add(p);
+            }
+        var start = new UrbanStartDef();
+        foreach (var r in gz.PopRegions.OrderBy(r => r.Id, StringComparer.Ordinal))
+            if (provsOf.TryGetValue(r.Id, out var l) && (r.UrbanShare > 0 || r.PopulationK > 0))
+                start.Regions.Add(new UrbanRegionDef { Id = r.Id, Name = r.Name, PopulationK = r.PopulationK, UrbanShare = r.UrbanShare, Provinces = l });
+        var capital = scenario.Countries.ToDictionary(c => c.Tag, c => c.Capital, StringComparer.Ordinal);
+        var regionById = gz.PopRegions.GroupBy(r => r.Id, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var workIds = new Dictionary<string, string?>(StringComparer.Ordinal); // region id -> its route works added (by id prefix)
+        List<string> RouteWorks(string regionId)
+        {
+            var ids = new List<string>();
+            if (!regionById.TryGetValue(regionId, out var r) || r.Works == null) return ids;
+            var provs = provsOf.GetValueOrDefault(regionId) ?? new List<int>();
+            for (int i = 0; i < r.Works.Count; i++)
+            {
+                if (r.Works[i] is not JsonObject o) continue;
+                string kind = Str(o["kind"]) ?? "";
+                if (kind is not ("canal" or "river" or "harbour")) continue;
+                string id = $"{regionId}:{i}";
+                ids.Add(id);
+                if (workIds.ContainsKey(id)) continue;
+                workIds[id] = null;
+                string place = Str(o["place"]) ?? "";
+                int prov = -1;
+                for (int k = 0; k < gz.Places.Count && prov < 0; k++)
+                    if (placeProv[k] >= 0 && passable[placeProv[k]] && string.Equals(gz.Places[k].Name, place, StringComparison.OrdinalIgnoreCase)) prov = placeProv[k];
+                if (prov < 0 && provs.Count > 0) prov = provs.OrderByDescending(p => pop[p]).ThenBy(p => p).First();
+                if (prov < 0) { ids.Remove(id); continue; }
+                double cond = o["condition"] is JsonValue cv && cv.TryGetValue<double>(out var c) ? c
+                    : (Str(o["state"]) ?? "") switch { "good" => 0.8, "neglected" => 0.5, "broken" => 0, _ => 1 };
+                start.Works.Add(new UrbanWorkDef { Id = id, Name = Str(o["name"]) ?? id, Kind = kind, Province = prov, Condition = Math.Clamp(cond, 0, 1) });
+            }
+            return ids;
+        }
+        foreach (var r in gz.PopRegions.OrderBy(r => r.Id, StringComparer.Ordinal))
+        {
+            if (!(r.GrainTributeShi > 0)) continue;
+            if (!provsOf.TryGetValue(r.Id, out var provs)) { rep.Add($"towns: {r.Id} sends {r.GrainTributeShi:F0} shi but has no province"); continue; }
+            var tag = provs.Where(p => owner[p] != null).GroupBy(p => owner[p]!).OrderByDescending(g => g.Sum(p => pop[p])).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).FirstOrDefault();
+            if (tag == null || !capital.TryGetValue(tag, out int to) || to < 0) { rep.Add($"towns: {r.Id} sends grain but no realm with a capital holds it"); continue; }
+            var from = provs.Where(p => owner[p] == tag && p != to).ToList();
+            if (from.Count == 0) continue;
+            string route = r.TributeRoute ?? "";
+            var via = new List<string>();
+            if (regionOf[to] is { } capRegion) via.AddRange(RouteWorks(capRegion));
+            if (route is "river" or "canal") via.AddRange(RouteWorks(r.Id).Where(v => !via.Contains(v)));
+            start.Flows.Add(new UrbanFlowDef
+            {
+                Id = r.Id, Name = r.Name, Owner = tag, Route = route, Shi = r.GrainTributeShi, To = to,
+                From = from.Select(p => new UrbanFlowSourceDef { Province = p, Weight = Math.Round(pop[p], 3) }).ToList(),
+                Via = via,
+            });
+        }
+        rep.Add($"towns: {start.Flows.Count} grain flows ({start.Flows.Sum(f => f.Shi):F0} shi a year) through {start.Works.Count} works; " +
+                $"{start.Regions.Count} regions with an urban share ({TownsPath})");
+        return Encoding.UTF8.GetBytes(
+            "// Generated by earthgen history: the gazetteers' grain flows to the capitals (grain_tribute_shi, tribute_route), the works\n" +
+            "// on their routes, and the regions' urban shares. Read by the town record (sim/Systems/Urban.cs, UrbanProvision.cs) when\n" +
+            "// towns_enabled is on. Do not edit.\n" +
+            JsonSerializer.Serialize(start, Json.DataWrite) + "\n");
+
+        static string? Str(JsonNode? v) => v is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : null;
     }
 
     static byte[] Wars(Gazetteer gz)

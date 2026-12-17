@@ -95,6 +95,24 @@ public static class FamilyUi
         cells.Add(Ui.Text("Men 15–44"));
         cells.Add(Ui.Text($"{Ui.F(sim.MenOfFightingAge(p) * 1000, 0)} ({Ui.Pct(factor)} of the 1337 share)", 0, factor < 0.95 ? Ui.Bad : null,
             man.Format("Manpower", manV, 0) + "\n\nManpower follows the men of fighting age against the share of them in 1337: a plague of children shows here 15 years later."));
+        if (sim.FamilyMovesOn)
+        {
+            // Stage 2 (FamilyMoves.cs): last year's young who left their class for want of a place of it, and men missing.
+            var lines = Enumerable.Range(0, sim.Data.PopClasses.Count).Select(c => (Cls: sim.Data.PopClasses[c], N: sim.LeftClassLastYear(p, c)))
+                .Where(x => x.N > 0).Select(x => $"{x.Cls.Name}: {Ui.F(x.N * 1000, 0)}").ToList();
+            cells.Add(Ui.Text("Left their class"));
+            cells.Add(Ui.Text(lines.Count == 0 ? "none last year" : string.Join(", ", lines), 0, null,
+                "Last year's young who had no place of their class here (a holding, a manor, a benefice, a trade) and left it: " +
+                "nobles by their custom's rule of passing (to the heir alone, to those who live nobly, or to every child), " +
+                "the others alike; they took the open places of the church and the trades, and the rest went to the land. " +
+                "The church's open places are also filled by vocation from every class."));
+            double missing = 1 - sim.MenAtHome(p);
+            if (missing > 0.001)
+            {
+                cells.Add(Ui.Text("Men missing"));
+                cells.Add(Ui.Text(Ui.Pct(missing), 0, Ui.Bad, "The realm's battle losses, spread over its men of 15–44: fewer women can marry, and manpower is less. It fades as those years age."));
+            }
+        }
         body.AddChild(ProvinceSections.Grid(2, cells.ToArray()));
     }
 

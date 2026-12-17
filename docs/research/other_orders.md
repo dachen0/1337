@@ -338,6 +338,38 @@ centres took (no accounts survive outside Burma's revenue inquests and the Mugha
 Triple Alliance and Mali; the enslaved share before 1600; the size of Ethiopia's camp; whether a distant tributary's
 tie meant anything beyond trade.
 
+## 9. What made a tributary refuse (December 2026, for ties v1 item 2)
+
+The question for the model: what opened the question of the tie? Cases read for it (Wikipedia pages fetched December
+2026 [S], dates as given there):
+- **Moscow and the Horde.** "From 1374, Dmitry refused to pay tribute to Mamai", a non-Chinggisid ruling through puppet
+  khans while the Horde was divided [S m]. Mamai punished at the Vozha (1378) and Kulikovo (1380) and failed; Tokhtamysh,
+  who reunited the Horde, sacked Moscow in 1382, after which Dmitry was again the khan's tax collector [S m]. The opening
+  was the overlord's contested throne and divided strength; the punishment came when a stronger overlord was free.
+- **Wallachia and the Ottomans.** Vlad III "failed to pay tribute to the sultan for three years", turning while the sultan
+  "was away on the long expedition in Trebizon" (1461), with Hungarian backing (his letter of 11 February 1462); Mehmed
+  II invaded in June 1462 [S m]. The opening: the overlord at war elsewhere, and a rival offering cover.
+- **Moldavia.** Petru did homage to Poland at Lwów on 27 September 1387 [S h]; the page gives no reason. Moldavia then
+  balanced Poland against Hungary (R§6): a second tie as cover.
+- **Melaka and Siam.** The Ming gave protection "from the constant threat of Siamese attack" for regular tribute (envoys
+  1405, 1411; the Ming warned Siam in 1419); Siam attacked in 1446 and 1456 and was repelled [S m]. Cover from a far
+  overlord against a near one.
+- **Ifat and Ethiopia.** Sabr ad-Din, a new ruler, seized the emperor's goods and rose; Amda Seyon crushed him in 1332
+  and set up his brother [S m] (R§3). A new ruler testing the tie, punished at once by a free overlord.
+- **The Aztec provinces.** Rebellions were "commonplace"; "Ahuizotl began his reign by suppressing a Huastec
+  rebellion"; Morelos towns were "re-conquered after the drought subsided" [S m] (R§5). Openings at the overlord's
+  accession and in a bad season; punishment when the overlord could move.
+- **Yugra and Moscow.** "Taxes could be collected only by means of armed forces"; the expedition of 1499 went with dog
+  and reindeer teams [S m]. Distance and season: the tie held only when an army could reach.
+- **Serbia after Ankara (1402).** Stefan Lazarević became Sigismund's vassal (1403/04) while still paying the Ottomans [S
+  m]: the overlord's defeat opened a second tie rather than ending the first.
+
+What opens the question, in the order the cases give it: the overlord at war elsewhere or beaten (Wallachia, Serbia,
+Moscow under Mamai); its throne contested or a new ruler on it (Moscow, the Aztec accessions); a rival or a far power
+offering cover (Wallachia, Melaka, Moldavia); a new ruler of the subject (Ifat); distance and season (Yugra, Morelos).
+Punishment follows when the overlord is free and strong (Tokhtamysh in 1382, Mehmed in 1462, Amda Seyon in 1332,
+Ahuizotl), often years after the refusal (Moscow: eight years). None of this gives a rate; it gives the occasions.
+
 ## Patterns for the model
 
 1. Where land is plentiful (under about 8 people a km²: the Sahel, South-East Asia, Central Africa, the Americas,

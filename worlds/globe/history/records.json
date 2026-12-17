@@ -2688,6 +2688,9 @@
       "overlord": "NOV",
       "vassal": "KMI",
       "since": "13th century",
+      "grade": "tribute",
+      "sent": "furs",
+      "every": 1,
       "tie": "fur tribute collected by Novgorod's expeditions"
     }
   },
@@ -2712,6 +2715,9 @@
       "overlord": "NOV",
       "vassal": "PRM",
       "since": "13th century",
+      "grade": "tribute",
+      "sent": "furs",
+      "every": 1,
       "tie": "fur tribute collected by Novgorod's expeditions"
     }
   },
@@ -2736,6 +2742,9 @@
       "overlord": "NOV",
       "vassal": "YUG",
       "since": "13th century",
+      "grade": "tribute",
+      "sent": "furs",
+      "every": 1,
       "tie": "fur tribute, irregular and often refused"
     }
   },
@@ -11917,6 +11926,9 @@
       "name": "Cilician Armenia tributary to the Mamluks",
       "overlord": "MAM",
       "vassal": "ARM",
+      "grade": "tribute",
+      "sent": "silver and half of Ayas's customs",
+      "every": 1,
       "since": "1323",
       "status_1337": "Under the 1323 treaty Armenia paid tribute and half of Ayas's customs. With the Ilkhanate gone, al-Nasir prepares to take more: in 1337 his armies (with Karamanid and Turcoman help) take Ayas and the lands east of the Jayhan and impose harsher terms.",
       "notes": "The Pope and Philip VI promise help that never comes; Leo IV's Latinizing party is unpopular at home.",
@@ -12582,6 +12594,8 @@
       "name": "Ifat tributary to Ethiopia",
       "overlord": "ETH",
       "vassal": "IFA",
+      "grade": "tribute",
+      "every": 1,
       "since": "1332",
       "status_1337": "After Amda Seyon crushed Sabr ad-Din's rising and the Muslim coalition (1332), Ifat is ruled by a sultan of his choosing; the Walashma will rise again (Haqq ad-Din II, 1370s) and move to Adal.",
       "notes": "Ethiopian garrisons and governors in the Muslim borderlands; the Zeila trade continues under royal supervision.",
@@ -12925,6 +12939,9 @@
       "name": "Badakhshan tributary to the Chagatai khans",
       "overlord": "CHA",
       "vassal": "BDK",
+      "grade": "tribute",
+      "sent": "rubies and lapis",
+      "every": 1,
       "since": "1270s",
       "notes": "The shahs pay in rubies and lapis; the Qara'unas emirs are the nearest enforcers.",
       "sources": [
@@ -12981,6 +12998,8 @@
       "name": "The Soomras of Sind under Delhi",
       "overlord": "DEL",
       "vassal": "SOO",
+      "grade": "tribute",
+      "every": 1,
       "since": "1300s",
       "notes": "Loose suzerainty; Delhi holds upper Sind directly from Sehwan and Bhakkar. The Samma rising of c. 1333 was crushed, but the Sammas take the lower Indus in the 1330s-50s.",
       "sources": [

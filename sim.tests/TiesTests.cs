@@ -24,7 +24,7 @@ public class TiesTests : IClassFixture<WorldFixture>
         this.output = output;
     }
 
-    const string On = "\"ties_enabled\": true";
+    const string On = "\"realm_ties_enabled\": true";
 
     /// <summary>The largest realm and three of its neighbours (by id), as tags: A the overlord, B to do homage, C to pay
     /// tribute, D to send gifts.</summary>

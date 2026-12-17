@@ -33,6 +33,7 @@ public sealed partial class Simulation
     /// <summary>Thousands of townspeople (burghers) in a province now.</summary>
     double Townspeople(int p)
     {
+        if (UrbanOn) return UrbanPeople(p); // towns (Urban.cs): the town record's people
         int bc = BurghersClass;
         double v = 0;
         if (bc >= 0) foreach (var g in State.Provinces[p].Pops) if (g.Class == bc) v += g.Size;

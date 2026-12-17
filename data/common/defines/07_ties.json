@@ -2,7 +2,7 @@
 // research in docs/research/other_orders.md, cited as R§n). Merged after 06_*.json; a mod can override single keys
 // (mods/ties_on, mods/ties_off). Every number is an estimate unless a source is given: the research gives cases, not series.
 {
-  "ties_enabled": false,              // false: homage and tribute as before (Relations.cs); nothing saved for ties; hashes as before
+  "realm_ties_enabled": false,              // false: homage and tribute as before (Relations.cs); nothing saved for ties; hashes as before
 
   // Reach r = 1 / (1 + (d / tie_half_days)^2), d the courier days from the overlord's court to the subject's. The
   // realm's grip on its own lords halves at 10 days; a tie asks only a payment at intervals and a campaign when refused,
@@ -58,5 +58,17 @@
   "tie_people_income_share": 0.1,
   "tie_people_men_share": 0.05,
   "tie_min_due": 0.5,                 // gold a year: no court sends for less
-  "tie_kind_stock_max": 0.5           // a payer in kind sends at most half the good's stock in its market
+  "tie_kind_stock_max": 0.5,          // a payer in kind sends at most half the good's stock in its market
+  // The log of ended ties (TiesLog.cs): its read-out widens from the cell (grade, courier days, strength) to the grade
+  // and then to all ties until at least this many in the pool have ended. A sample size, not a fitted number.
+  "tie_outlook_min_ended": 5,
+  // Refusal at an opening (TiesRefusal.cs; research in other_orders.md §9): the overlord's free strength is what its
+  // wars leave (its enemies' strength over its side's), an opening against it (a war elsewhere, a contested throne, a
+  // minor, a protector at war with it: war motives' occasions within war_occasion_months) makes the subject weigh its sum
+  // at the next due, a rival's cover lowers the fear, and an overlord busy at a refusal punishes when it is free. false:
+  // as v1 item 1 (tie_war_free while at war, a yearly weighing).
+  "tie_openings_enabled": true,
+  // The new ruler's N (tie_new_ruler_factor) lasts until he has reigned tie_new_ruler_years, half his tied people have
+  // renewed, or he has won a battle (orders.md §1: a reign is proved in the field, as the Aztec ruler's first campaign).
+  "tie_battle_clause": true
 }

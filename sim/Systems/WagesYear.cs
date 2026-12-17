@@ -266,7 +266,9 @@ public sealed partial class Simulation
         // Towns near: the burgher share here and next door against the world's.
         double pop = TotalPop(p), town = 0;
         int burghers = Data.PopClasses.IndexOf(D.MarketTownClass);
-        foreach (var g in ps.Pops) if (g.Class == burghers) town += g.Size;
+        bool urban = UrbanOn; // towns (Urban.cs): the town record's people against the world's urban share
+        if (urban) town = UrbanPeople(p);
+        else foreach (var g in ps.Pops) if (g.Class == burghers) town += g.Size;
         int rivals = 0;
         foreach (int q in Map.Provinces[p].Neighbors)
         {
@@ -274,14 +276,15 @@ public sealed partial class Simulation
             var qs = State.Provinces[q];
             double qp = TotalPop(q);
             pop += qp;
-            foreach (var g in qs.Pops) if (g.Class == burghers) town += g.Size;
+            if (urban) town += UrbanPeople(q);
+            else foreach (var g in qs.Pops) if (g.Class == burghers) town += g.Size;
             if (qs.Owner != ps.Owner || qs.Holder != ps.Holder) rivals++;
         }
         double share = pop > 0 ? town / pop : 0;
-        double t = D.SerfExitTowns * (share / Math.Max(1e-6, D.WorldTownShare) - 1);
+        double t = D.SerfExitTowns * (share / Math.Max(1e-6, urban ? UrbanWorldShare : D.WorldTownShare) - 1);
         t = Math.Clamp(t, -0.5, 1.5);
         v += t;
-        if (Math.Abs(t) > 0.005) b?.Add($"Towns near ({Breakdown.Num(share * 100, 0)}% burghers)", t);
+        if (Math.Abs(t) > 0.005) b?.Add($"Towns near ({Breakdown.Num(share * 100, 0)}% {(urban ? "townspeople" : "burghers")})", t);
         double g0 = Grip(p);
         double gr = D.SerfExitGrip * (0.5 - g0);
         v += gr;
@@ -398,6 +401,7 @@ public sealed partial class Simulation
             if (f <= 1e-6 || size <= 0) continue;
             double moved = MovePeople(from, to, c, f / size);
             MoveImmunity(from, to, moved); // epidemics: the movers carry their immunity, newcomers arrive susceptible (DiseaseCohort.cs)
+            FamilyMove(from, to, moved); // family stage 2 (FamilyMoves.cs): the movers take their ages; nothing while off
             WagesMigrated?.Invoke(from, to, moved);
             PopAccount?.Migrated(from, to, moved); // the population account (PopulationAccount.cs), counting only
             w.Flight[from] += f * w.Serfdom[from];
@@ -453,10 +457,11 @@ public sealed partial class Simulation
             {
                 if (g.Class != peasants) continue;
                 double take = g.Size * m / size;
+                FamilyLeaveSingle(g, take); // family stage 2 (FamilyMoves.cs): the young leave unmarried (Sharlin); nothing while off
                 g.Size -= take;
                 groups.Add((g.Culture, g.Religion, take, g.Satisfaction));
             }
-            foreach (var x in groups) AddPops(ps, burghers, x.Cul, x.Rel, x.Size, x.Sat);
+            foreach (var x in groups) { FamilyArriveSingle(ps, burghers, x.Cul, x.Rel, x.Size); AddPops(ps, burghers, x.Cul, x.Rel, x.Size, x.Sat); }
             AccountMove(2, p, m); // a change of class inside the province (population account)
             RemoveTinyPops(ps, p);
         }

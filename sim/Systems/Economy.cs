@@ -95,7 +95,7 @@ public sealed partial class Simulation
     /// <summary>Yearly growth rate of a pop group, including crowding and unemployment.</summary>
     public double PopGrowthRate(int p, PopGroup g, Breakdown? b = null) =>
         FamilyOn ? ExplainFamilyGrowth(p, g, b) : // family (Family.cs): births and deaths replace the one net rate
-        PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), TotalPop(p), Jobs(p).UnemployedShare(g.Class),
+        PopGrowthRate(g, ProvinceMod(p, ModKeys.PopGrowth), PopCapacity(p), UrbanOn ? UrbanCountryPeople(p) : TotalPop(p), Jobs(p).UnemployedShare(g.Class),
             State.Provinces[p].Hunger, b, p);
 
     /// <summary>Extra yearly deaths in a group from hunger (0..1): the poor die first (Harvest.cs).</summary>
@@ -204,7 +204,7 @@ public sealed partial class Simulation
             bool family = FamilyOn; // family (Family.cs): each group's births and deaths, set on 1 January
             double capacity = family ? 0 : PopCapacity(p);
             double famine0 = ps.FamineDeaths;
-            double total = TotalPop(p);
+            double total = UrbanOn ? UrbanCountryPeople(p) : TotalPop(p); // towns (Urban.cs): the land crowds the country's people only
             var owner = ps.Owner >= 0 ? State.Countries[ps.Owner] : null;
             double satMod = owner != null ? ProvinceMod(p, ModKeys.Satisfaction) : 0;
             // Employment at the start of the month, before anyone grows.

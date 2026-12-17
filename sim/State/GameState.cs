@@ -77,6 +77,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public WagesState? Wages;
     /// <summary>Land stocks and villages (Settlement.cs); null, and not saved, while settlement is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public SettlementState? Settlement;
+    /// <summary>The town record (Urban.cs, towns stage 1); null, and not saved, while towns are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public UrbanState? Urban;
     /// <summary>Production (Production.cs): the seed reserve, the area sown and the running ration; null, and not saved, while production_crops is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ProductionState? Production;
     /// <summary>Climate over time (Climate.cs); null, and not saved, while climate_enabled is off.</summary>
@@ -176,6 +178,9 @@ public sealed class Country
     /// <summary>Character id of the ruler, or -1.</summary>
     public int Ruler = -1;
     public SuccessionLaw Succession;
+    /// <summary>The rule of a lineage realm (SuccessionLaw.Lineage, sim/Systems/Lineage.cs); null otherwise, and then not saved.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LineageRule? Lineage;
     /// <summary>True while the ruler is a minor: a regent (or a council) governs.</summary>
     public bool Minority;
     /// <summary>Character governing for a minor ruler, or -1 (a regency council).</summary>
@@ -318,5 +323,8 @@ public sealed class PeaceOffer
     /// <summary>Gold the giver promises to pay at the term (court step 4; 0 when promises are off, and then not saved).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double Promised;
+    /// <summary>A graded tie the giver takes on (ties, TiesPeace.cs; null when none, and then not saved).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TieTerm? Tie;
     public int Day;
 }

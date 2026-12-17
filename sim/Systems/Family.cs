@@ -160,7 +160,7 @@ public sealed partial class Simulation
     {
         if (!FamilyOn) return 1;
         double s0 = Fam.Share0[p];
-        return s0 > 0 ? ShareFighting(p) / s0 : 1;
+        return (s0 > 0 ? ShareFighting(p) / s0 : 1) * MenAtHome(p); // stage 2: less the men missing
     }
 
     /// <summary>The group's marriage regime.</summary>
@@ -273,22 +273,23 @@ public sealed partial class Simulation
     /// widowed then remarry toward this target. (The design's v* read the adult death rate with crises in, which
     /// counted a crisis's widows twice, once at the kill and again as a target held up for a decade.)
     /// </summary>
-    (double Age, double Single, double Widowed, double Married) Targets(PopGroup g, MarriageRegimeDef r, double s, double background, Breakdown? b = null)
+    (double Age, double Single, double Widowed, double Married) Targets(PopGroup g, MarriageRegimeDef r, double s, double background, Breakdown? b = null, double men = 1, double premium = 1)
     {
         bool noble = g.Class == NobleClass;
-        double age = r.Age0 + r.AgeFlex * s + (noble ? D.FamilyNobleYears : 0);
+        double age = r.Age0 + r.AgeFlex * s + (noble ? D.FamilyNobleYears * premium : 0);
         double ageC = Math.Clamp(age, D.FamilyAgeMin, D.FamilyAgeMax);
         double single = Math.Clamp(r.Single0 + r.SingleFlex * s, D.FamilySingleMin, D.FamilySingleMax);
         double rem = r.Remarriage * (g.Religion >= 0 && g.Religion < Data.WidowRemarriageOf.Length ? Data.WidowRemarriageOf[g.Religion] : 1);
         double widowed = Math.Clamp(D.FamilyWidowed * (background / D.FamilyAdult) * (1 - D.FamilyWidowedRemarriage * rem), 0, 0.9);
         double clergy = g.Class == ClergyClass && g.Religion >= 0 && g.Religion < Data.ClergyMarryOf.Length ? Data.ClergyMarryOf[g.Religion] : 1;
-        double married = (1 - single) * Math.Clamp((45 - ageC) / 30, 0, 1) * (1 - widowed) * clergy;
+        double married = (1 - single) * Math.Clamp((45 - ageC) / 30, 0, 1) * (1 - widowed) * clergy * men;
         if (b != null)
         {
-            if (noble) b.Note($"Nobles marry {Breakdown.Num(-D.FamilyNobleYears, 0)} years younger");
+            if (noble) b.Note($"Nobles marry {Breakdown.Num(-D.FamilyNobleYears * premium, 1)} years younger" + (premium < 1 ? $" (those with a place, {Breakdown.Num(premium * 100, 0)}%: stage 2)" : ""));
             if (ageC != age) b.Note($"Age held within {Breakdown.Num(D.FamilyAgeMin, 0)}–{Breakdown.Num(D.FamilyAgeMax, 0)}");
             b.Note($"Widowed {Breakdown.Num(widowed * 100, 0)}% (remarriage {Breakdown.Num(rem, 2)})");
             if (clergy < 1) b.Note($"Clergy who may marry: {Breakdown.Num(clergy * 100, 0)}%");
+            if (men < 1) b.Note($"Men 15–44 missing (battles): {Breakdown.Num((1 - men) * 100, 1)}%");
         }
         return (ageC, single, widowed, married);
     }
@@ -298,10 +299,10 @@ public sealed partial class Simulation
     {
         double wr = FamilyWelfare(p, g.Class, r);
         double want = Math.Clamp(Math.Pow(Math.Max(1e-6, wr / r.Standard), -D.FamilyWantElasticity), D.FamilyWantMin, D.FamilyWantMax);
-        double cls = g.Class == NobleClass ? D.FamilyNobleMortality : 1;
+        double cls = g.Class == NobleClass ? 1 + (D.FamilyNobleMortality - 1) * NoblePremium(p, g) : TownFactor(g);
         b?.Base("Place (the endemic disease environment, set at the start)", place);
         b?.Pct($"Want: living standard {Breakdown.Num(wr, 2)} against {Breakdown.Num(r.Standard, 1)}", want - 1);
-        if (cls != 1) b?.Pct("Nobles", cls - 1);
+        if (cls != 1) b?.Pct(g.Class == NobleClass ? "Nobles" : "Towns' graveyard (stage 2)", cls - 1);
         if (modFactor != 1) b?.Pct("Modifiers", modFactor - 1);
         return place * want * cls * modFactor;
     }
@@ -397,6 +398,7 @@ public sealed partial class Simulation
             BirthHunger = A(), PriceLast = A(), HungerYear = A(), PriceYear = A(), Newborn = A(), CrisisYoung = A(), CrisisAdult = A(), Share0 = A(),
         };
         Array.Fill(f.BirthHunger, 1.0);
+        if (D.FamilyMovesEnabled) { f.MenShort = A(); f.LeftClass = new double[n * Data.PopClasses.Count]; } // stage 2 (FamilyMoves.cs)
         f.RegimeOf = ResolveRegimes(out _);
         double placeSum = 0, placeW = 0;
         for (int p = 0; p < n; p++)
@@ -564,9 +566,9 @@ public sealed partial class Simulation
     }
 
     /// <summary>Births a head of a group: women 15–44 a head × married × fertility × hunger × (1 − culling) × class.</summary>
-    double BirthsOf(PopGroup g, MarriageRegimeDef r, double w, double married, double hunger, Breakdown? b = null)
+    double BirthsOf(PopGroup g, MarriageRegimeDef r, double w, double married, double hunger, Breakdown? b = null, double premium = 1)
     {
-        double cls = g.Class == NobleClass ? D.FamilyNobleFertility : 1;
+        double cls = g.Class == NobleClass ? 1 + (D.FamilyNobleFertility - 1) * premium : 1;
         b?.Base($"Women 15–44 {Breakdown.Num(w * 100, 1)}% of the people, {Breakdown.Num(married * 100, 0)}% of them married, {Breakdown.Num(r.Fertility, 2)} births each a year", w * married * r.Fertility);
         if (hunger < 1) b?.Pct("Last year's hunger", hunger - 1);
         if (r.Culling > 0) b?.Pct("Infanticide and abandonment", -r.Culling);
@@ -638,6 +640,7 @@ public sealed partial class Simulation
             f.HungerYear[p] = f.PriceYear[p] = f.Newborn[p] = f.CrisisYoung[p] = f.CrisisAdult[p] = 0;
         }
         f.Year = year;
+        if (FamilyMovesOn) FamilyMoves(); // stage 2 (FamilyMoves.cs): men missing, leavers by route, vocations
         double marriages = 0;
         var byRealm = new double[State.Countries.Count];
         for (int p = 0; p < n; p++)
@@ -740,7 +743,8 @@ public sealed partial class Simulation
         {
             var r = RegimeOf(g);
             double s = Squeeze(p, g, r, jobs, adult, f.PriceLast[p], null);
-            var t = Targets(g, r, s, background);
+            double premium = NoblePremium(p, g);
+            var t = Targets(g, r, s, background, null, MenAtHome(p), premium);
             double before = g.Married;
             if (initial || (g.Births == 0 && g.Deaths == 0)) g.Married = t.Married;
             else if (t.Married > g.Married) g.Married += D.FamilyMarryUp * (t.Married - g.Married);
@@ -748,7 +752,7 @@ public sealed partial class Simulation
             g.Married = Math.Clamp(g.Married, 0, 1);
             double m = FamilyLevel(p, g, r, place, modFactor);
             double imr = InfantMortality(m, r.Nursing);
-            g.Births = BirthsOf(g, r, sh.W, g.Married, hunger);
+            g.Births = BirthsOf(g, r, sh.W, g.Married, hunger, null, premium);
             g.Deaths = sh.Crude * m + g.Births * imr;
             levelSum += g.Size * m;
             size += g.Size;
@@ -959,7 +963,7 @@ public sealed partial class Simulation
         foreach (var l in sq.Lines)
             if (l.Kind == Breakdown.Kind.Add) b.Add(l.Label, l.Value * r.AgeFlex);
         var ring = f.Ages.AsSpan(p * FamSlots, FamSlots);
-        var t = Targets(g, r, s, AdultRate(ring, Mod5(f.Year), FloorDiv5(f.Year), f.Level[p] > 0 ? f.Level[p] : f.Place[p]), b);
+        var t = Targets(g, r, s, AdultRate(ring, Mod5(f.Year), FloorDiv5(f.Year), f.Level[p] > 0 ? f.Level[p] : f.Place[p]), b, MenAtHome(p), NoblePremium(p, g));
         b.Note($"Squeeze {Breakdown.Signed(s, 2)}: × {Breakdown.Num(r.AgeFlex, 1)} years of age and {Breakdown.Num(r.SingleFlex * 100, 0)} points never marrying each");
         return (t.Age, t.Single, t.Married);
     }
@@ -972,7 +976,7 @@ public sealed partial class Simulation
         var r = RegimeOf(g);
         double s = Squeeze(p, g, r, Jobs(p), f.AdultDeaths[p], f.PriceLast[p], null);
         var ring = f.Ages.AsSpan(p * FamSlots, FamSlots);
-        var t = Targets(g, r, s, AdultRate(ring, Mod5(f.Year), FloorDiv5(f.Year), f.Level[p] > 0 ? f.Level[p] : f.Place[p]));
+        var t = Targets(g, r, s, AdultRate(ring, Mod5(f.Year), FloorDiv5(f.Year), f.Level[p] > 0 ? f.Level[p] : f.Place[p]), null, MenAtHome(p), NoblePremium(p, g));
         return (t.Age, t.Single, t.Married);
     }
 
@@ -982,7 +986,7 @@ public sealed partial class Simulation
         if (!FamilyOn) return 0;
         var f = Fam;
         var sh = ReadShape(f.Ages.AsSpan(p * FamSlots, FamSlots), Mod5(f.Year), FloorDiv5(f.Year));
-        double v = BirthsOf(g, RegimeOf(g), sh.W, g.Married, f.BirthHunger[p], b);
+        double v = BirthsOf(g, RegimeOf(g), sh.W, g.Married, f.BirthHunger[p], b, NoblePremium(p, g));
         b.Note("Set on 1 January; the married share moves toward its target over the years");
         return v;
     }
