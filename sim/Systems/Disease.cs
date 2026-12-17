@@ -92,6 +92,7 @@ public sealed partial class Simulation
             var ds = Epi.Diseases[d];
             ds.Id = defs[d].Id;
             if (ds.Immune.Length != n) ds.Immune = Resized(ds.Immune, n, 0.0);
+            if (ds.TownImmune != null && ds.TownImmune.Length != n) ds.TownImmune = Resized(ds.TownImmune, n, 0.0);
             if (ds.LastToll.Length != n) ds.LastToll = Resized(ds.LastToll, n, 0.0);
             if (ds.LastSeverity.Length != n) ds.LastSeverity = Resized(ds.LastSeverity, n, 0.0);
             if (ds.LastStart.Length != n) ds.LastStart = Resized(ds.LastStart, n, NeverDay);
@@ -355,6 +356,7 @@ public sealed partial class Simulation
     /// <summary>Advances one outbreak by its step. Returns false if it has ended.</summary>
     bool StepOutbreak(Outbreak o, DiseaseDef def)
     {
+        if (o.Split != null) return StepSplit(o, def);
         int p = o.Province;
         var ds = Epi.Diseases[o.Disease];
         double n = TotalPop(p);
@@ -392,18 +394,21 @@ public sealed partial class Simulation
     }
 
     /// <summary>Removes the dead from the province's pop groups, weighted by class. Returns thousands removed.</summary>
-    double KillPops(Outbreak o, int p, double dead)
+    double KillPops(Outbreak o, int p, double dead, int part = 0)
     {
         if (dead <= 0) return 0;
         var pops = State.Provinces[p].Pops;
         var cm = classMortality[o.Disease];
+        // part: 0 all of them, 1 the town's (trading classes), 2 the country's (DiseaseSplit.cs).
+        bool Takes(PopGroup g) => part == 0 || (tradeWeight[g.Class] > 0) == (part == 1);
         double w = 0;
-        foreach (var g in pops) w += g.Size * cm[g.Class];
+        foreach (var g in pops) if (Takes(g)) w += g.Size * cm[g.Class];
         if (w <= 0) return 0;
         double k = dead / w, total = 0;
         if (o.DeathsByClass.Length < cm.Length) o.DeathsByClass = Resized(o.DeathsByClass, cm.Length, 0.0);
         foreach (var g in pops)
         {
+            if (!Takes(g)) continue;
             double x = Math.Min(g.Size * 0.95, g.Size * cm[g.Class] * k);
             g.Size -= x;
             o.DeathsByClass[g.Class] += x;
@@ -474,7 +479,7 @@ public sealed partial class Simulation
     /// Starts an outbreak, unless the province already has one or (when not forced) the disease cannot take hold
     /// there now (too few susceptible people, or the wrong season).
     /// </summary>
-    Outbreak? Seed(int d, int p, OutbreakRoute route, int source, double people, bool force)
+    Outbreak? Seed(int d, int p, OutbreakRoute route, int source, double people, bool force, bool atTown = false)
     {
         var pd = Map.Provinces[p];
         if (pd.Sea || outbreakAt[d][p] != null) return null;
@@ -484,7 +489,15 @@ public sealed partial class Simulation
         var ds = Epi.Diseases[d];
         double i0 = Math.Min(0.5, people / 1000.0 / n);
         double s = Math.Max(0, 1 - i0 - Math.Min(1, ds.Immune[p] / n));
-        if (!force)
+        OutbreakSplit? split = null;
+        if (SplitOn)
+        {
+            // Two parts: the town or the country takes it, by its own crowding and its own susceptible (DiseaseSplit.cs).
+            split = SplitSeed(def, ds, d, p, n, people, atTown, force, out i0);
+            if (split == null) return null;
+            s = Math.Max(0, 1 - i0 - Math.Min(1, ds.Immune[p] / n));
+        }
+        else if (!force)
         {
             double r = s * def.Transmission * Season(def, p, State.Day) * DensityFactor(def, d, p, n, TradePop(p)) * def.DaysInfectious;
             if (r < 0.5) return null;
@@ -494,7 +507,7 @@ public sealed partial class Simulation
         {
             Province = p, Disease = d, Country = ps.Owner, StartDay = State.Day, Route = route, Source = source,
             Infected = i0, PeakInfected = i0, PeakDay = State.Day, Pop0 = n, S0 = s,
-            DeathsByClass = new double[Data.PopClasses.Count],
+            DeathsByClass = new double[Data.PopClasses.Count], Split = split,
         };
         Epi.Active.Add(o);
         outbreakAt[d][p] = o;
@@ -599,7 +612,7 @@ public sealed partial class Simulation
         int d = Data.Diseases.IndexOf(diseaseId);
         if (d < 0 || province < 0 || province >= Map.Count) return null;
         var def = Data.Diseases[d];
-        var o = Seed(d, province, OutbreakRoute.Outside, -1, people > 0 ? people : def.ArrivalPeople, true);
+        var o = Seed(d, province, OutbreakRoute.Outside, -1, people > 0 ? people : def.ArrivalPeople, true, true);
         if (o != null) DiseaseVersion++;
         return o;
     }
@@ -631,7 +644,7 @@ public sealed partial class Simulation
         if (d >= Data.Diseases.Count || p < 0 || p >= Map.Count || outbreakAt[d][p] != null) return;
         // Round two, stage 4: how well the controls are enforced where they are ordered (DiseaseControls.cs).
         if (ControlsStop(p)) return;
-        Seed(d, p, OutbreakRoute.Sea, from, Data.Diseases[d].SeedPeople, false);
+        Seed(d, p, OutbreakRoute.Sea, from, Data.Diseases[d].SeedPeople, false, true);
     }
 
     double[] seaDist = Array.Empty<double>(), portDist = Array.Empty<double>();
@@ -885,7 +898,7 @@ public sealed partial class Simulation
         // harbour depended on the season and on the trade there, which moves with whatever else is switched on, and the
         // year the pandemic arrives must not (own_random_stream). The outbreak's course is the model's, as before.
         bool landsForSure = route == OutbreakRoute.Outside && Data.DiseaseDefines.OwnRandomStream && Epi.Own != null;
-        var o = Seed(d, p, route, -1, route == OutbreakRoute.Outside ? def.ArrivalPeople : def.SeedPeople, landsForSure);
+        var o = Seed(d, p, route, -1, route == OutbreakRoute.Outside ? def.ArrivalPeople : def.SeedPeople, landsForSure, true);
         if (o != null && firstEver && !def.Endemic)
             Post(MessageKind.Major, $"A ship from beyond the known world has brought the {def.Name} to {ProvinceName(p)}" +
                                     (o.Country >= 0 ? $" in {CountryName(o.Country)}." : "."), o.Country >= 0 ? new[] { o.Country } : Array.Empty<int>());

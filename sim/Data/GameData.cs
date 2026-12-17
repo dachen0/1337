@@ -102,6 +102,7 @@ public sealed partial class GameData
         if (!g.Defines.DiseaseRoundTwoEnabled) g.DiseaseDefines.RoundTwoOff();
         if (!g.Defines.DiseaseSailedLinksEnabled) g.DiseaseDefines.SailedLinks = false;
         if (!g.Defines.DiseaseTroddenLinksEnabled) g.DiseaseDefines.TroddenLinks = false;
+        if (!g.Defines.DiseaseTownCountryEnabled) g.DiseaseDefines.TownCountry = false;
         ReportNulls(g.Defines, "common/defines", errors);
         ReportNulls(g.Characters, "common/characters", errors);
         ReportNulls(g.StaticModifiers, "common/static_modifiers", errors);

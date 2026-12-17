@@ -545,3 +545,73 @@ a year. Traffic cannot change that gate; it only throws seeds further, to towns 
 
 Open: the whole question on the globe is the overland leg from the focus, and it is the receiving province's transmission
 (thin country at a province's resolution) that a longer road does not change.
+
+### Town and country (disease5, December 2026)
+
+`DiseaseSplit.cs`; own switch `disease_town_country_enabled` (a line in `WorldFixture.Landed`; it needs stages 1 and 2, the
+cohort immune stock and the present numbers). Research: `docs/research/epidemics.md` "Town and country".
+
+**What a province's two parts are.** An outbreak has a town part and a country part, each with its own people, immune,
+sick and crowding.
+- *Town*: the trading classes' people (`trade_classes`, the burghers; a town under 50 people is not a part). Crowding is what a
+  town is: `town_density_per_km2` = 10,000 (**[fit]**, an order of magnitude, no checked source; it enters only through
+  `density_max`).
+- *Country*: everyone else, over the land they use: settlement's arable plus pasture (kha x 10 = km2), else a share of the area
+  (`country_used_share`, **[fit]**, the share at which an average province is unchanged). Villagers on arable are crowded,
+  herders over grass are thin and stay thin. Both parts go through the old density rule (exponent, bounds) and the want term.
+- *Between the parts*: a townsman's contacts are `town_country_contact` = 0.3 (**[fit]**) with the country, balanced so the
+  country gets the contacts the town gives it, per person far fewer.
+- *Between provinces*: ships, caravans (`DiseaseCaravan`), outside arrivals and reservoir flares arrive at the town; a party
+  leaves from the town's infected share; neighbour contact is country to country, and the traders' contacts town to town
+  (`trade_contact_weight`); an army catches it from whoever is sick. The gate a seed must pass (s x transmission x season x
+  crowding x days infectious >= 0.5) is that of the part it lands in.
+
+**One structure.** The province's immune stock is still `Immune[p]`; the town's part of it is `TownImmune[p]` (the country's
+is the rest, and immunity that does not fit in the country is the town's), waning, starving and capped by the town's people
+with the whole. The sick are `Outbreak.Split` (`TownSick`, `CountrySick` in thousands, tolls and cases by part). Everything
+outside this file still reads the whole-province numbers, which are kept (`Infected` is the sum over the province's people).
+Deaths are taken from the town's classes or the others'. The family hooks stay at the province: `KillPops` tells them the
+province's total, and an age share for one part would be a share of the province's ring by the part's people (not built).
+
+**Saved.** `Outbreak.Split` and `DiseaseState.TownImmune`, both left out of a save when null. `TownImmune` is made when the
+first outbreak with two parts begins, so a new game's state and start hashes are as before.
+
+**Not built (seams).** A town's density does not shrink with the town's people: an emptied province's small town still burns,
+and the country does not (`AnEmptyProvinceCannotSustainIt` reads the country). No per-part years since the last outbreak (the
+province's `LastStart`). `MoveImmunity` moves the province's stock, not a part. `Transmission()` and the front diagnostic
+(`LandTerms`) still read the whole province. Towns' growth and refill from the country, their own death rate, and ages are
+the towns' and the family designs'.
+
+**Measured** (`out/tmp/disease5/`; the globe is the rebuilt one of main 153c5f7 (18,496 provinces, 15,917 of land), 30 years, seeds 1
+and 2, on against off; Earth is the stage-1 Earth, 200 years seed 1, on against off; generated 400 years seeds 1 and 5, measured
+before the rebuilt globe and not repeated, the generated world not being among what it changed).
+
+| | off | on |
+|---|---|---|
+| Globe, provinces the pandemic struck in 30 years (seeds 1, 2) | 70 and about 13 | 12,717 and 12,793 of 15,917 (80%); the Americas not reached |
+| First wave, deaths as a share of the land's people (globe seeds 1, 2; Earth; generated 1, 5) | 0.1%; 31.7%; 39.9% (seed 5) | 39.0 and 38.8%; 38.5%; 44.5 and 43.9% |
+| First wave, town toll against country toll (globe seeds 1, 2) | | 53.6 against 40.9%; 54.4 against 40.9% (town 14% of the dead) |
+| First-wave outbreaks that struck a town and spared the country (under 2%) | | 21% and 24% (globe), 21% (Earth), 2% (generated) |
+| Overland hop speed, km/day median (research 1-4) | 2.2 (globe), 2.3 (Earth), 2.4 (gen 5) | 8.2 and 8.1 (globe), 8.1 (Earth), 7.3-7.5 (generated) |
+| Sea hop speed, km/day median (research 5-40) | 3.9-5.2 | 9.6, 9.0 (globe), 8.4 (Earth) |
+| Sweep, 1% to 90% of the people (research: 1347-53) | | 1.9 and 1.9 y (globe), 1.0 y (Earth) |
+| Arrival to the first Black Sea port; first Mediterranean port; Europe's provinces 10 / 50 / 90% struck (days, globe seeds 1, 2) | no port struck | 204, 276; 277, 355; 310 / 473 / 555 and 364 / 494 / 613 |
+| Return interval in a province, median (research 10-12 y in the 14th c., 30+ in the 17th) | 15 y (Earth), 24-27 y (generated 5) | 7 y (globe), 8 y (Earth), 9-12 y at every century (generated) |
+| Share not immune at a later outbreak (research 10-35%) | 72-91% | 66-75% |
+| Long-run plague deaths per 1,000 a year (target about 2.5), by century on 1357 | Earth 4.6, 4.3; gen 5 14.6, 7.2, 7.0, 6.4 | Earth 7.5, 7.3; gen 5 7.8, 8.7, 8.1, 8.3; gen 1 8.2, 8.6, 8.0, 8.1 |
+| Population at 1737 over 1337, generated 5 | 0.33 | 0.23 |
+
+**What improved.** The pandemic now crosses the globe: the roads and ships arrive at a town, which passes its own gate, where
+the whole province's refused. The first wave's toll is where the research has it (about 39% of the people, the town struck
+harder, the median province near 47%). Where it ends is thin country and the sea (the neighbour's gate for 89% of edge pairs,
+median 0.39), not the steppe's first border. Recurrence in a province comes back to the 14th century's 10-12 years.
+
+**What did not.** (1) It is 3 times too fast: overland 8 km/day against 1-4, a sweep of 2 years against about 6, Europe struck
+inside 1.3-1.8 years of the first arrival. The brake that was the receiving province's gate is gone, and `land_spread`,
+`land_traffic` and the traders' weight were set against that brake: they are the owners of the speed. (2) The returns do not
+lengthen: 9-12 years in the 17th century as in the 14th (target 30+), and the long-run rate is 8 to 9 per 1,000 a year against
+6 to 7 before the split and about 2.5 in the sources. A town with R about 4.6 at its peak passes the gate again when 11% of
+its people are not immune, so it is struck again as soon as births have refilled that, and the country keeps catching it from
+the town. The cause is the town's crowding at the cap (`density_max`) with nothing in the model that rations a town's returns
+other than people (no rat stock, no quarantine learning in the town itself): stage 1's and stage 2's numbers, not the split's.
+Not patched.

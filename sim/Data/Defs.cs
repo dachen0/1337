@@ -412,6 +412,17 @@ public sealed class DiseaseDefines
     /// <summary>True: overland loads carry sickness along the roads they take (DiseaseTrodden.cs). Defines
     /// <c>disease_trodden_links_enabled</c> false turns it off, and land spread is then the neighbour's alone.</summary>
     public bool TroddenLinks = true;
+    /// <summary>True: an outbreak has a town part and a country part, each with its own people, immune and sick and its
+    /// own crowding (DiseaseSplit.cs). Defines <c>disease_town_country_enabled</c> false turns it off. Needs stages 1 and 2.</summary>
+    public bool TownCountry = true;
+    /// <summary>People per km2 inside a town. [fit] an order of magnitude for a walled medieval town (about 100 a hectare);
+    /// not from a checked source (docs/research/epidemics.md "Town and country"). Its effect is capped by density_max.</summary>
+    public double TownDensityPerKm2 = 10000;
+    /// <summary>Share of a town person's contacts that are with country people (market days, tolls, the church). [fit]</summary>
+    public double TownCountryContact = 0.3;
+    /// <summary>Share of a province's land taken as in use (arable and pasture) at the reference density, so the split changes
+    /// nothing for a province whose land is used at the average. [fit] set from the world's own mean at the start.</summary>
+    public double CountryUsedShare = 0.5;
     /// <summary>A party on the road reaches at most this many days away; destinations are weighted by loads x exp(-days / this). [fit]</summary>
     public double TroddenDecayDays = 12;
     /// <summary>Longest stretch of road a party travels, in days (the survival law, voyage_survival_days, cuts it sooner).</summary>
