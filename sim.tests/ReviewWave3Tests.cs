@@ -79,7 +79,7 @@ public class ReviewWave3Tests
     /// the next day (<c>Epidemics.Own.Stream</c>). Here: harbours finished in coastal provinces that were not ports, and
     /// each province's roads compared with a loaded copy's.
     /// </summary>
-    [Fact(Skip = "review wave 3: finding 2, open")]
+    [Fact]
     public void RoadsAfterAHarbourIsBuiltMatchALoadedGame()
     {
         var data = Fictional;
