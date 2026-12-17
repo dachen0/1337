@@ -207,6 +207,7 @@ public partial class BusinessPanel : PanelContainer
             new Widgets.Opinion("", interest >= 0 ? $"On balance: {LowerFirst(yes)} ({Ui.Signed(interest, 0)})" : $"On balance: against ({Ui.Signed(interest, 0)})",
                 interest >= 0 ? Ui.Good : Ui.Bad, view.Lines, "The terms the realm's own judgement weighs: what an AI ruler of this realm would decide by"),
         }, TextWidth));
+        CounselUi.AddTo(body, sim, it, TextWidth); // a peace offer: the treasurer's and the chancellor's opinions (shadow advice)
 
         Section("Answers");
         for (int i = 0; i < kind.Options.Count; i++) BuildOption(sim, pc, it, i);

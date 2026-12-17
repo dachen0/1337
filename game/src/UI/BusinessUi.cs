@@ -307,7 +307,7 @@ public static class BusinessUi
     /// <summary>--business-demo, once the game runs (before the panel opens on an item).</summary>
     public static void RunDemoOnce()
     {
-        demo ??= HasArg("--business-demo");
+        demo ??= HasArg("--business-demo") || HasArg("--counsel-demo");
         if (demo != true || Main.I.Sim == null || Main.I.InMenu) return;
         demo = false;
         Demo();
@@ -329,6 +329,13 @@ public static class BusinessUi
             int near = sim.ProvincesOf(pc).Where(p => p != sim.C(pc).Capital)
                 .OrderBy(p => sim.ProvincesOf(enemy).Min(q => sim.Map.CenterDistance(p, q))).FirstOrDefault(-1);
             var tries = new List<OfferPeaceCmd>();
+            // --counsel-demo: the enemy holds the seat of one of our lords nearest it and asks for it (court.md's first case).
+            if (HasArg("--counsel-demo") && sim.ProvincesOf(pc).Where(p => sim.HolderOf(p) is { } l && l.Seat == p)
+                    .OrderBy(p => sim.ProvincesOf(enemy).Min(q => sim.Map.CenterDistance(p, q))).FirstOrDefault(-1) is int seat and >= 0)
+            {
+                sim.SetController(seat, enemy);
+                tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, new[] { seat }, 0));
+            }
             if (near >= 0) tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, new[] { near }, 0, TributeYears: 3));
             tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, Array.Empty<int>(), Math.Floor(Math.Max(0, sim.C(pc).Treasury) / 2), TributeYears: 3));
             tries.Add(new OfferPeaceCmd(enemy, war.Id, enemy, Array.Empty<int>(), 0));

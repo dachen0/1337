@@ -250,6 +250,7 @@ public static class WarDialogs
         ClaimKind.Lost => "lost to them",
         ClaimKind.Cultural => "our people",
         ClaimKind.Dynastic => "dynastic",
+        ClaimKind.Recorded => "standing claim",
         _ => k.ToString(),
     };
 

@@ -196,7 +196,7 @@ public static class CoreModes
         if (focus < 0 || owner < 0 || owner >= relationColor.Length) return new Color(0.78f, 0.75f, 0.68f);
         var col = relationColor[owner];
         // Land the focus country claims, unless it is already at war over it.
-        if (owner != focus && !s.AtWar(focus, owner) && (dynasticClaim[owner] || s.LostClaim(focus, p) || s.CulturalClaims(focus).Contains(p)))
+        if (owner != focus && !s.AtWar(focus, owner) && (dynasticClaim[owner] || s.LostClaim(focus, p) || s.RecordedClaim(focus, p) || s.CulturalClaims(focus).Contains(p)))
             return col.Lerp(Claim, 0.7f);
         return col;
     }

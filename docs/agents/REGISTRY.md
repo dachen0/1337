@@ -59,8 +59,11 @@ Consequences recorded here so they are not forgotten:
 |---|---|---|---|---|
 | CT1 | implement | Court experiment, steps 1 and 2 (PLAN §12; `court.md`): claims separated from transfers; two councillors' advice on a peace offer as a shadow | `agent/court` | running |
 | CQ1 | implement | Conquest prospects logged beside every war target, as a shadow (PLAN §12 item 5; `conquest.md`) | `agent/prospect` | running |
-| PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | running |
-| FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | running |
+| PN1 | research + design | Persons: aptitude, knowledge by field, ties (PLAN §5.12) → `docs/research/persons_and_networks.md`, `docs/design/persons.md` | `agent/persons` | merged (0a97f5b); PLAN §5.12 rewritten to follow it |
+| PN2 | implement | Persons stages 0 and 1 (`persons.md` §11): career record, aptitude and knowledge in shadow; ties in shadow | `agent/persons-build` | running |
+| U2 | implement | HUD phase B (resumed; top bar overflow first) | `agent/hud` | running |
+| FR1 | research + design | Frontiers: lines, marches and open country; posts and their accounts (PLAN §5.13) → `docs/research/frontiers_and_borders.md`, `docs/design/frontiers.md` | `agent/frontiers` | merged (8bbe1c9); PLAN §5.13 rewritten to follow it |
+| FR2 | implement | Frontiers stage 0 (`frontiers.md` §12): a shadow of reach by channel, edge class and dispute exposure, checked against about thirty edges of 1337; a presence map mode | `agent/frontier-shadow` | running |
 | A1 | implement | Wages (resumed; told not to fit births and deaths to population rows) | `agent/wages` | running |
 | LR1 | diagnose | Population and food accounts; diagnosis by system and scale (resumed, re-briefed) | `agent/recovery` | running |
 | FX1 | fix | Finance fixes (resumed) | `agent/finance-fix` | merged |
@@ -68,7 +71,7 @@ Consequences recorded here so they are not forgotten:
 | C1 | implement | Structures: pressures, interests, the weight of a person (resumed) | `agent/structures` | running |
 | B2 | implement | Armies by source (resumed) | `agent/armies` | running |
 
-**Queue, in order as slots free:** HUD phase B (U2), know-how's last merge (K1),
+**Queue, in order as slots free:** know-how's last merge (K1),
 battles (B1), long-run harness (LR2), help (U3), modding (MD1), church (D1), towns (D2), assemblies (C3), money
 (N1), justice (J1), hordes (H1), risings (R1), earth stage 2 map (E4), the five stage-2 gazetteers and the inner
 Asia review (E3, GR5). Then, from the plan: court step 3 (a bounded mandate; a confirmed privilege survives
@@ -184,12 +187,28 @@ lane starts from `realism` after the previous one has merged. Shared files stay 
 
 ## Event kind ranges (`EventKind`)
 
-Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores.
+Claim a block here before using it. 100–199 characters; 200–299 realm (LordThink 200, GripRecompute 201); 300–399 armies and campaign; 400–499 country AI; 500–599 disease; 600–699 know-how; 700–799 risings; 800–899 orders and news; 900–999 the sea; 1000–1099 succession contests; 1100–1199 belief; 1200–1299 markets; 1300–1399 church, towns, assemblies; 1400–1499 justice; 1500–1599 settlement; 1600–1699 hordes and households; 1700–1799 the realm's business; 1800–1899 climate over time (if it needs any); 1900–1999 the state (offices and collection); 2000–2099 ventures; 2100–2199 bureaucracy; 2200–2299 woodland; 2300–2399 family (if it needs any); 2400–2499 other orders; 2500–2599 titles and unions and the far shores. 2600–2699 persons (PN2); 2700–2799 frontiers (claims, posts, boundary records).
 
 `SuccessionLaw` values: 0–2 exist (see `sim/State/Characters.cs`); 3 `Partible` (titles), 4 `Open` (contest among sons; hordes and households, succession wars), 5 `Seniority`, 6 `Lineage`, 7 next free.
 
 ## Merge log
 
+- **agent/frontiers → realism (8bbe1c9): documents only.** Density does not draw lines: registers and courts on both
+  sides, a neighbour that quarrels over land or people, a party that gains from a line, and surveying do; rich
+  contested land was often shared; realm lines are mostly 18th century, so the 1337 data needs very few boundary
+  records. Posts are held things with a money column (who paid: the centre, other provinces' estates, lords under
+  contract, land instead of coin; some frontiers paid) and a position column computed from previews with and without
+  the post. **For the hordes agent (H1) and `steppe_and_household_states.md`:** a recorded Crimean raid took about
+  1,450 captives, not 3,000; about 5 million captives 1500–1700, not 2 million; Hellie's 1 million rubles (1613–50)
+  was tribute; fur was 7–10% of state income. Replaces, when built: flat `GarrisonCost`, `CanEnter` in open country,
+  hordes' shelter from fort level alone.
+- **agent/persons → realism (0a97f5b): documents only.** The research moved the owner's "IQ, EQ" to one hidden
+  aptitude (learning rate, a little judgment noise) with reading people carried by ties and traits; four knowledge
+  fields that systems read (`war`, `law`, `accounts`, `letters`) plus languages and places; ties as facts; reputation
+  computed, never stored; two tiers with demotion instead of pruning; elite shares by region; measured cost about
+  60 ns a light person-year (4 million add 1.5–8.5% to a simulated year; the same hash on 1, 4 and 8 threads); no
+  GPU; new families by the period's routes as realm data. Unverified items are listed at the end of the research
+  note (Padgett and Ansell's counts, Kettering's numbers, McFarlane's own text, China's gentry share and others).
 - **agent/finance-fix → realism: conflicts only in the pinned hashes** (both it and succession had retaken them;
   resolved and retaken with `out/tools/golden.py`, which every later merge will need). 238/238 tests; start hashes
   `A12125B9FFDD8AB9` fictional, `2D1E620AEF5AF824` earth; 12- and 15-year runs clean. A played realm after a year:
