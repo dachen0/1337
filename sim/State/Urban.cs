@@ -23,8 +23,11 @@ public sealed class UrbanState
     /// <summary>Gold a month spent at the seat by those who reside there (the realm's court, administration and patronage;
     /// the lords' households and retinues), at the last new year.</summary>
     public double[] Spending = Array.Empty<double>();
-    /// <summary>Thousands of migrants the spending keeps (the target of the migrant share), at the last new year.</summary>
+    /// <summary>Thousands of servants and poor the households' wages keep (the target of the migrant share), at the last
+    /// new year.</summary>
     public double[] MigrantTarget = Array.Empty<double>();
+    /// <summary>The province's mean monthly hunger over last year (0 fed, 1 nothing to eat).</summary>
+    public double[] HungerLast = Array.Empty<double>();
     /// <summary>The world's urban share (all town people over all people) at the last new year: wages' town reference.</summary>
     public double WorldShare;
 

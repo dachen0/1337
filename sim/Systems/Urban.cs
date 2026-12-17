@@ -14,8 +14,9 @@ namespace Sim;
 /// - **Its people.** The trading classes live there by their trade; at a seat (a living realm's capital, a living
 ///   lord's seat) the court's and the lords' households do; the church follows the lay people; and the servants,
 ///   porters and the poor are a share of the migrant class that is the record's own. That share moves each year
-///   toward what the spending of those who reside there keeps at the bare-bones basket, less the town's own trading
-///   people without work (they take that work first), and less as the province went hungry (the poor leave first).
+///   toward the people the residing households' servants' wages keep at the seat's price of a living, less the town's
+///   own trading people without work (they take that work first), and less as the province went hungry (the poor
+///   leave first).
 ///   So a town grows where food reaches and money is spent and shrinks when either fails, and a capital is large
 ///   because the realm's rent and tax are spent in it.
 /// - **What bounds it.** Not the land: with the record on, the land's capacity crowds the country's people only
@@ -106,8 +107,11 @@ public sealed partial class Simulation
     /// <summary>Gold a month spent at the seat by those who reside there, at the last new year.</summary>
     public double UrbanSpending(int p) => UR.Spending[p];
 
-    /// <summary>Thousands of servants and poor the spending keeps (the migrants' target), at the last new year.</summary>
+    /// <summary>Thousands of servants and poor the households' wages keep (the migrants' target), at the last new year.</summary>
     public double UrbanMigrantTarget(int p) => UR.MigrantTarget[p];
+
+    /// <summary>The province's mean monthly hunger over last year, as the record read it at the new year.</summary>
+    public double UrbanHungerLast(int p) => p < UR.HungerLast.Length ? UR.HungerLast[p] : 0;
 
     /// <summary>The share of a class's people in the province that live in the town.</summary>
     public double UrbanClassShare(int p, int cls) => UR.Share[p * Data.PopClasses.Count + cls];
@@ -124,7 +128,7 @@ public sealed partial class Simulation
         {
             Share = new double[n * nc], AreaHa = new double[n], HungerSum = new double[n],
             FedOwn = new double[n], FedFlow = new double[n], FedRest = new double[n],
-            Spending = new double[n], MigrantTarget = new double[n],
+            Spending = new double[n], MigrantTarget = new double[n], HungerLast = new double[n],
         };
         State.Urban = u;
         var seats = UrbanSeats();
@@ -136,7 +140,7 @@ public sealed partial class Simulation
         }
         InitProvision();
         u.WorldShare = UrbanWorldShareNow();
-        for (int p = 0; p < n; p++) if (!Map.Provinces[p].Sea) u.Spending[p] = UrbanSpendingNow(p, seats);
+        UrbanSeatMoney(u.Spending, new double[n]);
     }
 
     /// <summary>Hectares a town of this many thousand people stood on about 1300 (Cesaretti et al. 2016).</summary>
@@ -187,35 +191,33 @@ public sealed partial class Simulation
         return n > 0 ? t / n : 0;
     }
 
-    /// <summary>Gold a month spent at the seat by those who reside there: the realms whose capital it is (court,
-    /// administration, patronage) and the lords whose seat it is (household and retinue, as last reckoned).</summary>
-    double UrbanSpendingNow(int p, bool[] seats)
-    {
-        if (!seats[p]) return 0;
-        double s = 0;
-        foreach (var c in State.Countries)
-            if (c.Alive && c.Capital == p) s += CourtCost(c.Id) + AdministrationCost(c.Id) + PatronageCost(c.Id);
-        foreach (var l in State.Realm.Lords)
-            if (l.End == LordEnd.None && l.Seat == p) s += Math.Max(0, l.LastHousehold) + Math.Max(0, l.LastRetinue);
-        return s;
-    }
-
     /// <summary>
-    /// Gold a month the households residing at the seat pay their servants: the crown's household (its court) and the
-    /// lords' households, at wealth's household_wages_share (Alice de Bryene's accounts, 1419: wages 18% of the
-    /// household's spending; 07_wealth.json). The rest of what the residents spend buys food from the country, and
-    /// goods and work from the trading people, whom jobs already count; patronage, the retinue and the officials pay
-    /// people already of the seat's classes.
+    /// Gold a month spent at each seat by those who reside there, and the part of it that is servants' wages. Spending:
+    /// the realms whose capital it is (court, administration, patronage) and the lords whose seat it is (household and
+    /// retinue, as last reckoned). Wages: the crown's household (its court) and the lords' households pay their servants
+    /// wealth's household_wages_share (Alice de Bryene's accounts, 1419: wages 18% of the household's spending;
+    /// 07_wealth.json). The rest of what the residents spend buys food from the country, and goods and work from the
+    /// trading people, whom jobs already count; patronage, the retinue and the officials pay people already of the
+    /// seat's classes.
     /// </summary>
-    double UrbanServantWagesNow(int p, bool[] seats)
+    void UrbanSeatMoney(double[] spending, double[] wages)
     {
-        if (!seats[p]) return 0;
-        double s = 0;
+        Array.Clear(spending);
+        Array.Clear(wages);
         foreach (var c in State.Countries)
-            if (c.Alive && c.Capital == p) s += CourtCost(c.Id);
+        {
+            if (!c.Alive || c.Capital < 0 || c.Capital >= spending.Length) continue;
+            double court = CourtCost(c.Id);
+            spending[c.Capital] += court + AdministrationCost(c.Id) + PatronageCost(c.Id);
+            wages[c.Capital] += court * D.HouseholdWagesShare;
+        }
         foreach (var l in State.Realm.Lords)
-            if (l.End == LordEnd.None && l.Seat == p) s += Math.Max(0, l.LastHousehold);
-        return s * D.HouseholdWagesShare;
+        {
+            if (l.End != LordEnd.None || l.Seat < 0 || l.Seat >= spending.Length) continue;
+            double household = Math.Max(0, l.LastHousehold);
+            spending[l.Seat] += household + Math.Max(0, l.LastRetinue);
+            wages[l.Seat] += household * D.HouseholdWagesShare;
+        }
     }
 
     // ------------------------------------------------------------------ the month and the year
@@ -247,8 +249,11 @@ public sealed partial class Simulation
         int nc = Data.PopClasses.Count;
         var seats = UrbanSeats();
         var flowIn = new double[Map.Count];
+        var wages = new double[Map.Count];
+        UrbanSeatMoney(u.Spending, wages);
         foreach (var f in u.Flows) if (f.To >= 0) flowIn[f.To] += f.Delivered;
         double months = Math.Max(1, u.HungerMonths);
+        if (u.HungerLast.Length != Map.Count) u.HungerLast = new double[Map.Count];
         for (int p = 0; p < Map.Count; p++)
         {
             if (Map.Provinces[p].Sea) continue;
@@ -262,13 +267,13 @@ public sealed partial class Simulation
 
             double hunger = Math.Clamp(u.HungerSum[p] / months, 0, 1);
             u.HungerSum[p] = 0;
-            u.Spending[p] = UrbanSpendingNow(p, seats);
+            u.HungerLast[p] = hunger;
             if (urbanMigrant >= 0)
             {
                 double mig = 0;
                 foreach (var g in ps.Pops) if (g.Class == urbanMigrant) mig += g.Size;
                 // The people the households' wages keep at the seat's price of a living, less the town's own idle.
-                double kept = u.Spending[p] > 0 ? UrbanServantWagesNow(p, seats) / Math.Max(1e-9, BasketCost(p)) : 0;
+                double kept = wages[p] > 0 ? wages[p] / Math.Max(1e-9, BasketCost(p)) : 0;
                 double idle = 0;
                 if (kept > 0)
                 {

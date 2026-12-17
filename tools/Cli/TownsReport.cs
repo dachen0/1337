@@ -65,10 +65,26 @@ static class TownsReport
     static void Tracked(Simulation sim, List<int> track)
     {
         if (track.Count == 0) return;
+        var acc = sim.PopAccount;
+        if (acc != null)
+        {
+            // What moved each tracked province's people since the last print (the population account's flows).
+            foreach (int p in track)
+            {
+                var parts = new List<string>();
+                for (int c = 0; c < acc.Causes; c++)
+                    if (Math.Abs(acc.Flow[c][p]) >= 0.05) parts.Add($"{PopulationAccount.CauseName(sim, c)} {F(acc.Flow[c][p], 1)}");
+                for (int m = 0; m < PopulationAccount.MoveNames.Length; m++)
+                    if (Math.Abs(acc.Moves[m][p]) >= 0.05) parts.Add($"{PopulationAccount.MoveNames[m]} {F(acc.Moves[m][p], 1)}");
+                Console.WriteLine($"    {sim.ProvinceName(p)} since the last: " + (parts.Count > 0 ? string.Join(", ", parts) : "nothing"));
+            }
+            acc.Reset();
+        }
+        else sim.EnsurePopAccount().Reset();
         double all = 0;
         for (int p = 0; p < sim.Map.Count; p++) if (!sim.Map.Provinces[p].Sea) all += sim.TotalPop(p);
         Console.WriteLine($"  tracked, {sim.Date} (world {F(all / 1000, 2)}M): " + string.Join("; ", track.Select(p =>
-            $"{sim.ProvinceName(p)} {F(sim.TotalPop(p), 1)}k, town {F(sim.TownPeople(p), 1)}k, hunger {F(sim.State.Provinces[p].Hunger, 2)}, unemployed {F(100 * Unemployed(sim, p), 0)}%")));
+            $"{sim.ProvinceName(p)} {F(sim.TotalPop(p), 1)}k, town {F(sim.TownPeople(p), 1)}k, hunger {F(sim.State.Provinces[p].Hunger, 2)}{(sim.UrbanOn ? $" (last year {F(sim.UrbanHungerLast(p), 2)})" : "")}, unemployed {F(100 * Unemployed(sim, p), 0)}%")));
     }
 
     static double Unemployed(Simulation sim, int p)
@@ -121,7 +137,7 @@ static class TownsReport
             bool seat = sim.State.Countries.Any(c => c.Alive && c.Capital == p) ? true : sim.State.Realm.Lords.Any(l => l.End == LordEnd.None && l.Seat == p);
             string cap = sim.State.Countries.Any(c => c.Alive && c.Capital == p) ? "cap" : seat ? "lord" : "";
             Console.WriteLine($"  {Trim(sim.ProvinceName(p), 28),-28} {owner,-5} {F(t[p], 1),8} {F(100 * t[p] / Math.Max(1e-9, sim.TotalPop(p)), 0) + "%",7} {Trim(classes, 40),-40} {F(sim.UrbanAreaHa(p), 0),7} {F(sim.UrbanDensityKm2(p), 0),7} {cap,4} " +
-                              $"{F(sim.UrbanSpending(p), 1),8} {F(sim.UrbanMigrantTarget(p), 1),7} {fedS,-22} {F(ps.Hunger, 2),6} {(mt == p ? "itself" : mt >= 0 ? Trim(sim.ProvinceName(mt), 20) : "-"),-20}");
+                              $"{F(sim.UrbanSpending(p), 1),8} {F(sim.UrbanMigrantTarget(p), 1),7} {fedS,-22} {F(sim.UrbanHungerLast(p), 2),6} {(mt == p ? "itself" : mt >= 0 ? Trim(sim.ProvinceName(mt), 20) : "-"),-20}");
         }
         if (u.Flows.Count > 0)
         {

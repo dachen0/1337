@@ -200,7 +200,8 @@ For the family design's author, who builds the sink. This design does not.
 - Wrigley 1967 and 1985, Ringrose 1983, Bairoch 1988, de Vries 1984 and Malanima: not read beyond what is marked.
 - Cairo's, Constantinople's and Delhi's grain in the 1330s: no figures.
 - Servants' share of town people (the Florentine *catasto*, Herlihy and Klapisch-Zuber): not found. The design keeps
-  servants and the poor as what the residents' spending can keep (§3 there), not as a share.
+  servants and the poor as what the residing households' servants' wages can keep (wealth's household_wages_share,
+  18% from Alice de Bryene's accounts; towns_record.md §3), not as a share.
 - The Sahel, the Andes and Mesoamerica in 1337: no urban share found. The gazetteers' own shares stand alone there.
 
 ## Sources
