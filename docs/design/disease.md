@@ -522,3 +522,26 @@ Measured on the globe, 20 years from 1337, seeds 1 and 2, before and after: the 
 (1346 and 1340, Outside) and strikes 3-47 provinces there; nothing crosses an ocean by ship in either arm. The lesser
 epidemic reaches South America and Mesoamerica in 1340-1354 by the Reservoir route (stage 3's local flares, not ships),
 in both arms: that is stage 3's, and wants a rule about which places can flare, not a change to the ship links.
+
+### Trodden links (disease4, December 2026)
+
+The land twin of sailed links (`DiseaseTrodden.cs`; own switch `disease_trodden_links_enabled`, a line in
+`WorldFixture.Landed`). Neighbour-to-neighbour spread is unchanged. What is added: the overland loads the markets carried
+last month, laid along the road they take (a market link joins two neighbouring markets, so its route is the chain from
+the one town to the border crossing and on to the other, over the markets' own nearest-town tree and edge costs), give
+every province on a route the other provinces on it as `TroddenLinks(province)`, weighted by loads, with the days on the
+road. A party leaving an infected province (`land_traffic` per infected share and loads a month through it) stops at one
+of them, more likely where there is trade, and reaches it if the sickness lasts the days (the ships' survival law).
+`Simulation.ExtraRoutes` is the hook for couriers, envoys and herds on the move. Herding peoples' seasonal moves are not
+built (`hordes_households.md`: "seasons move no pops"), so nothing reads them. Armies marching infect through the army
+route, unchanged. `land_traffic`, `trodden_decay_days` are [fit]: no source gives a rate.
+
+What stops a front across thin country (globe, 30 years, two seeds, before the change): the chance a seed is thrown across
+a border at the peak infection a province reached is 70-100% a year, so the export term is not the one that is small. The
+receiving province's own gate (s x transmission x season x density x days infectious, which Seed requires to reach 0.5) is
+about 0.5 at the median edge (0.51 and 0.52; below 0.5 for 21% and 35% of pairs), where the plague's R is about one: the
+density term of the receiving province, `density_min` and the thin country, holds the front, and the wave is over inside
+a year. Traffic cannot change that gate; it only throws seeds further, to towns where trade lifts it.
+
+Open: the whole question on the globe is the overland leg from the focus, and it is the receiving province's transmission
+(thin country at a province's resolution) that a longer road does not change.

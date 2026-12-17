@@ -161,6 +161,7 @@ public sealed partial class Simulation
         sim.AssessThreats();
         sim.StartChronicle();
         if (sim.D.CourtCommitments) sim.StartCommitments(); // court step 3 (Commitments.cs)
+        if (sim.D.KnownWorldEnabled) sim.InitKnownWorld(); // the known world of 1337 (KnownWorld.cs): last, it reads markets, ties and know-how
         return sim;
     }
 
@@ -241,6 +242,7 @@ public sealed partial class Simulation
             case EventKind.CharacterBirth: OnCharacterBirth(e.A, e.B); break;
             case EventKind.DiseaseIntroduction: OnDiseaseIntroduction(e); break;
             case EventKind.DiseaseVoyage: OnDiseaseVoyage(e); break;
+            case EventKind.DiseaseCaravan: OnDiseaseCaravan(e); break;
             case EventKind.MastersArrive: OnMastersArrive(e); break;
             case EventKind.BusinessArrives: OnBusinessArrives(e.A); break;
             case EventKind.BusinessLapses: OnBusinessLapses(e.A); break;
@@ -299,6 +301,7 @@ public sealed partial class Simulation
         YearlyPopulation();
         Run("structures", YearlyStructures);
         Run("prune_characters", PruneCharacters);
+        if (KnownWorldOn) Run("known_world", YearlyKnownWorld); // the known world (KnownWorld.cs): contact, talk, loss
     }
 
     // ------------------------------------------------------------------ lookups

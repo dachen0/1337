@@ -40,6 +40,7 @@ try
         "prospects" => ProspectReport.Command(opts, LoadData),
         "wages" => WagesReport.Command(opts, LoadData), // wages: the arc after the plague (WagesReport.cs)
         "persons" => PersonsReport.Command(opts, LoadData),
+        "known-world" => KnownWorldReport.Command(args, opts, LoadData, root), // the known world (KnownWorldReport.cs)
         "production" => ProductionReport.Command(opts, LoadData), // production (ProductionReport.cs): crops by farming system
         _ => Help(),
     };
@@ -105,6 +106,8 @@ int Help()
                    (prices with their reasons, links, flows); --probe embargo runs the wool-embargo experiment.
           wages    [--years 110] [--seed 1] [--kill 0.4 --at 1347]: the arc after the plague for a feudal and a household
                    realm (real income, rent a holding, lords' income, output a head, people at 0/10/25/50/100 years).
+          known-world build --world <earth|globe> | check --world <w> [--why] | stats [--years 0]: the known world
+                   (docs/design/known_world.md): write a world's history/known_world.json; the 1337 horizons against the research.
 
           structures [--years 20] [--seed 1] | --swap [--seeds 1,2] [--replicates 6] [--years 20] | --pair [--country TAG] [--warm 2] [--forward 10]
                    Pressures, personalness, war appetite and the lords' consent year by year (docs/design/structures.md);

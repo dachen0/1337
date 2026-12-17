@@ -830,3 +830,92 @@ Each stage is behind its own switch (`common/defines`), off until its tests pass
    when sailed regularly (§4.6).
 8. **Phantom islands in the horizons file** are history's own wrong beliefs. Recommend including the few that drew
    ventures (Antillia, Brasil, St Brendan), as rumours with their sources.
+
+## 15. As built: KW0, the shadow
+
+Behind `known_world_enabled` (off; the mod `known_world_on` turns it on for a new game). Code: `sim/State/KnownWorld.cs`
+(the record), `sim/Data/KnownWorldData.cs` (the world's file), `sim/Data/KnownWorldDefines.cs` with
+`data/common/defines/07_known_world.json` (every rate, with its target), `sim/Systems/KnownWorld.cs` (the start, the
+yearly pass, loss), `sim/Systems/KnownWorldUnits.cs` (units), `sim/Systems/KnownWorldViews.cs` (regular contact,
+presence, talk, the seams), `sim/Generation/KnownWorldBuild.cs` (the builder), `tools/Cli/KnownWorldReport.cs`
+(`known-world build | check | stats`), `game/src/UI/KnownWorldUi.cs` (the map mode), `sim.tests/KnownWorldTests.cs`.
+Nothing reads it: with it on, two years end in the state of two years without it once its record is set aside
+(`OnItReadsOnly`).
+
+**Units.** A world's file gives regions (`history/known_world.json` "regions"; `history/regions.json` instead when the
+assembler writes it). Land not in a region, and all land of a world without them (the generated world), is cut into
+groups of about `cluster_provinces` (9) neighbouring land provinces, grown from the lowest id; a group under half that
+joins its lowest neighbouring group. Nine because the globe has about nine land provinces a gazetteer region, so a unit
+is of comparable size on every world (the generated world: 29 units of 5–14 provinces from 263). Every sea zone is its
+own unit. A unit's seat is its province nearest its centre.
+
+**Where the regions come from.** The built world does not record each province's gazetteer region. The builder repeats
+the assembler's own vote (`EarthHistory`: places weighted by `PlaceWeight`, spread overland within its reach) from
+`worlds/earth/src` and the built map: on the globe 2,154 regions hold 15,200 of the 15,740 land provinces (the rest,
+small islands and land beyond any place's reach, are 349 derived units); on stage-1 Earth 4,652 of 4,806. The field asked of the map's owner: `history/regions.json`, a list of
+`{ "id": "<folder>:<region id>", "name", "provinces": [ids] }` from the vote the assembler already makes; the loader
+prefers it to the stand-in.
+
+**How the built world gets the file.** `known-world build --world <w>` writes `worlds/<w>/history/known_world.json`
+from the gazetteers, `worlds/earth/src/horizons_1337.json` and the built map, stamped with the map's hash; the sim uses
+it only for that map (otherwise a warning, and derived units with no routes or horizons). earthgen's history step
+deletes `history/`, so until it calls `KnownWorldBuild.Build` (one line, the map owner's) the file is rebuilt after
+each earthgen run.
+
+**What the builder reads.** Trade records: a route from the first end to each other end, the ends being the record's
+ports and each party's nearest province (a port, where the lead's seat is coastal; a party's ports list names stations,
+not all of them), held by the carriers' communities (else the first party's culture; else, where neither is in the
+world, the realm holding the first end, marked as a stand-in), at itinerary, as of 6 months (occasional 5 years, lapsed
+150). Quarter records (and those in `stage1_corrections_1337.json`): resident merchants. Contact records (embassies):
+each party a written report of the other's seat. Traveller records with `serves`: the court served a report of the
+traveller's home. The horizons file: its entries, quarters, party aliases (a tag one folder uses for another's polity)
+and the checks.
+
+**Departures from §1–§9, with the reason.**
+1. `contact_share` 0.5, not 0.3: half the reports cross a shared market in the first year and seven in eight within
+   three, K-T4's "months"; 0.3 left a third uncrossed after three years.
+2. Goods of origin (§9.1 item 5) are not derived; the start instead lets talk run `max_hops` rounds at share 1, which
+   gives the same reports of origins through the communities that carry the goods.
+3. A route is renewed while its two ends' markets are joined by links that carried goods last month: the markets'
+   trade stands for the carriers until KW3's voyages.
+4. Passages are stored and halve every 10 years, but nothing adds to them before KW3.
+5. Regular contact is computed, not stored, always as of now; the bitsets of §1.6 are a cache of views (64 courts).
+6. Talk is between communities; a court hears through its own merchants (its primary culture's and the cultures of
+   its markets' subjects) and through foreign merchants resident at its markets (capped at report).
+7. Community entries are lost as courts' are (written ones kept); a culture with no people left loses everything.
+8. Placeholder cultures (`ph_*`, `unassigned`) are no community: they span oceans on the globe.
+9. Near seas are bounded by distance (800 km) as well as zones: the open ocean's zones are vast.
+10. No packets (persons) yet: a traveller's knowledge returns with him in KW2.
+
+**The clock.** As-of is months from the start month (signed, 16 bits); talk's dice are keyed by the yearly pass; no rate
+reads a year. `ShiftedCalendarSameOutcomes` runs 30 known-world years from one saved state with the calendar moved on
+a century and ends on the same record. The test is scoped to the known world's pass: the rest of the world is not
+calendar-free (the history files' birth dates are absolute days; a game started in 1437 instead of 1337 differs within
+a year in nearly every record).
+
+**Seams offered.** `Knows(court, province)` (Chart while off: the answer frontiers' `KnowsOf` and orders' ties should
+take at KW1, behind `known_world_orders`), `KnownViewOf(court)`, `CommunityView(culture)`, `CommunitiesOf(court)`,
+`KnownMarketsOf(culture)`, `GradeAt(view, province)` (a coast is known as well as the sea off it), `KnownReason(court,
+province)`, `KnownHolderAsOf(unit, month)`.
+
+**Measured** (17 December, Release). The yearly pass: 3.7 ms a simulated year on the generated world (100 years), 12.5
+ms on stage-1 Earth (20 years), 57.6 ms on the globe (5 years; the most 89 ms) against its 28.6 s a year. The start's
+derivation on the globe: 0.09 s of a 38 s new game. Saved: the generated world 68 KB at the start (65 courts, 46
+communities, 4,936 entries) and 97 KB after 100 years (6,477 entries), of a 19–36 MB state; the globe 1.17 MB at the
+start (321 courts, 614 communities, 92,167 entries, 207 routes) and 1.34 MB after 5 years, of a 121–142 MB state.
+
+**The 1337 check** (`known-world check --world globe`; `HorizonsAt1337MatchResearch`, slow): 68 facts about 21
+courts and communities from K§a.10, each a place and the grade the research gives. The derivation alone meets 34; the
+horizons file the other 34, with none short. What the derivation gets right: a court's own seas and neighbours, its
+merchants' markets (Venice and Genoa at Tana and Alexandria, Mali's Sijilmasa, Kilwa's Sofala, Aden and Cambay, the
+Maya canoe round, Delhi's Bengal and Deccan), the Yuan's Calicut through the sea trade, and reports carried by talk
+(the Mamluks of Khanbaliq, Paris of Saray). What the file supplies: whatever one person or embassy carried that no
+market repeats (Pegolotti's road to Khanbaliq, the hajj road for Mali, the Karimi's Calicut for Cairo, Vinland, the
+Yuan's Paris and Mogadishu, the Societies for Tonga). Where the derivation reaches further than the research: the
+Mongol merchants, present at markets from Saray to Dadu, tell every court that trades with them of the whole Mongol
+world, so Venice has a report of Tibet and the Yenisei; and a market's sea links (up to four zones) give an itinerary
+of every linked town, so the Chontal Maya know the Louisiana coast. Both are the markets' reach, not sailing: KW1
+should take itineraries from links that carried goods (or `SailedLinks`), not from every link. The globe's Americas and
+Pacific are still placeholder realms, so Greenland, Tonga, Hawaii, Aotearoa, Chincha and Cusco are answered by the
+realm holding their seat, a stand-in that the check marks.
+
