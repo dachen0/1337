@@ -88,8 +88,8 @@ public class CommitmentTests
     {
         Assert.False(w.Data.Defines.CourtCommitments);
         // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
-        var noWagesNoAssemblies = GameData.Load(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source, "{ \"wages_enabled\": false, \"know_how_enabled\": false }"),
-            "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff));
+        var noWagesNoAssemblies = GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source, "{ \"wages_enabled\": false, \"know_how_enabled\": false }"),
+            "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)); // persons off too: a shadow whose records are hashed
         foreach (var (seed, start, after) in new[] { (2UL, "3AA6447EAD6AEEFD", "6455683119A73CBE"), (7UL, "6022C4913CF5E82E", "04189F5DA3A21B4E") })
         {
             // Wages and assemblies off too: the pinned values are from before both, which are on by default and move

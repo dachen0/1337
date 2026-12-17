@@ -917,3 +917,149 @@ the player knows, and reputation with its source.
   line, which the tier helps only by letting the record-bounding valves return to the period's rates (the rest is
   `family.md`'s demography); extinct attainted houses are fixed by demotion; a royal cadet's following needs ties
   (this design) and land (apanages, `titles.md`).
+
+## As built: stages 0 and 1 (agent/persons-build)
+
+Both stages are shadows behind their switches (`common/persons`: `enabled`, `ties_enabled`; both on in data, the mod
+`persons_off` turns them off). Nothing in the simulation reads a record or a tie: 50 years on seeds 1 and 2, every part
+of the state outside `Persons` hashes the same with persons (and ties) on and off (`PersonsTests`). No draw is taken
+from the game's stream and no event is scheduled: the persons' seed comes from the stream without drawing (as the
+climate's), aptitude's draws are hashes of (seed, id, purpose). `GameState.Persons` is null when off and absent from
+the save; an old save loads and begins persons from the old skills at its first pass.
+
+### Stage 0: the record, aptitude and knowledge
+
+**What is built.** `sim/State/Persons.cs` (records, spells, ties), `sim/Data/PersonsDefs.cs` and
+`data/common/persons/00_persons.json` (every rate, with its source), `sim/Systems/Persons.cs` (records, aptitude,
+inbreeding, regions), `PersonsCareer.cs` (spells), `PersonsKnowledge.cs` (§2.3 learning, languages, places, words for
+the panel), `PersonsInvariants.cs`; the panel sections in `game/src/UI/PersonsUi.cs`; the report `p1337 persons`.
+Hooks, one line each: the birthday (`Characters.cs` `OnCharacterYearly`), a death (`Kill`; `LeaveRecord` in
+`RealmRecord.cs`; `Bury` in `CharacterGenerator.cs`, a death the start's history records), the yearly prune, a battle
+and a siege (`Military.cs`), the monthly pass (`Simulation.cs`), one block in `Invariants.cs`, one call in
+`CharacterPanel.Build` that hosts a "character" view other modules add sections to.
+
+- **When a record begins.** When persons begin (every living character, at once), on a character's first birthday after
+  that, or when he takes a position. Aptitude: born under persons to known parents, by heritability from the parents'
+  records (b = 0.5, residual SD √(1 − b²/2)) less 0.06 a point of inbreeding (Wright's path coefficient over five
+  generations; a first cousins' child has F = 1/16, a test); an adult the game makes up (outsider spouse, new
+  commander), N(0, 1); a character from before persons, §11.1 (0.5 × mean z of the inborn skills). Quick and slow add
+  ±1.5.
+- **Spells** are read, not hooked: positions held now (thrones, regencies, the great offices as `OfficeHolder` names them,
+  commands, campaigns, lordships) are computed for every realm once a month and their holders' spells opened or closed;
+  residence, upbringing and the Church on the birthday; battles and sieges are appended when decided. A test holds the
+  monthly pass's office holders to `OfficeHolder` realm by realm. The pass visits only this month's and last month's
+  holders (a list rebuilt from the records after a load).
+- **Knowledge** is stepped yearly on the birthday by §2.3 over the year's spells (u from the data's use mixes). Practice
+  depth is 1 everywhere: know-how is not merged on `realism`, so the fallback of §2.2 is used and `PracticeDepth` is the
+  one place to read it when it lands.
+
+**Measured** (`p1337 persons`; fictional world 50 years seed 1, earth 30 years):
+
+| | fictional, 50 y | earth, 30 y |
+|---|---|---|
+| aptitude of the living: mean, SD | −0.01, 1.11 | 0.02, 1.10 |
+| r(aptitude, level in main field), adult laymen within rank, weighted (target 0.4–0.6) | 0.52 | 0.52 |
+| — rulers / lords' heads / house members / outsiders | 0.70 / 0.49 / 0.53 / 0.50 | 0.61 / 0.51 / 0.56 / 0.40 |
+| laymen of 40+ masters (> 0.8) of war and accounts at once (wrong above a third) | 0 of 647 | 0 of 1175 |
+| rulers' median accounts / letters / law / war | 0.58 / 0.51 / 0.32 / 0.04 | 0.57 / 0.51 / 0.32 / 0.00 |
+| clergy letters / law | 0.79 / 0.39 | 0.82 / 0.40 |
+| councillors who never practised the office's field before it: chancellor / treasurer / marshal | 34% / 51% / 69% | 21% / 58% / 65% |
+| adults' languages spoken (mean), two or more | 1.5, 46% | 1.7, 52% |
+
+- **The correlation.** Within rank it is in the band; rulers are above it (0.61–0.70). Cause, not dial: every ruler
+  practises the same mix (the reign's), so after ten years his level sits at the equilibrium of §2.3's gain and its
+  partial-use forgetting, L* = k/(k + m) with k = (1 + λa)u/τ and m = δ(1 − u)(1 − F), which depends on *a* alone; with
+  practice depth 1 everywhere and one use mix for every reign there is no other source of spread. Know-how's depth by
+  place (stage-4 neighbour) and stage 2's varied appointments add it. Among men still learning a field (2–8 years of
+  use) r is 0.65–0.76.
+- **The routes** (the model stepped from nothing, a = −1 / 0 / +1): a lord's household 7–16, war 0.33 / 0.45 / 0.55
+  (half use; the design's page and squire to 21 at full use gives 0.92 in yearly steps, 0.90 continuous); five years at
+  the exchequer, accounts 0.59 / 0.76 / 0.87 (P§2.5's abacus school and firm, 2 + 5 years); six as marshal, war
+  0.50 / 0.67 / 0.78 (janissary novices 6–7); six as chancellor, law only 0.25 / 0.36 / 0.45 (half his year is letters;
+  the period's law route was 5–7 years full time at a faculty or inn, and no school exists in the game).
+- **Councillors who never practised the field**: half to two thirds, because `OfficeHolder` still picks by the old
+  skills, which a person's record does not enter (stage 2's appointment by recorded competence is what changes this).
+  `OfficeHolder` also lets one man hold several offices and women hold them; not touched (not mine).
+
+**Decided where the design gives no number** (all marked [chosen] in the data with the reason): the reign's and the
+regency's use mix (the chief minister's, §6.2); a command in peace, war 0.25; upbringing at a court or at home,
+letters 0.5 (§5 example B needs about this); girls take no war from a household; a year's uses sum to at most 1 (u is a
+share of one year: three offices at once give a third each); the spoken-tongue threshold 0.2; region = a 400 km cell
+of the map; career cap 48 spells (the oldest battles and sieges go first); law and letters from rank and age for
+characters from before persons (§11.1 gives none); an adult made up from outside the record learns at his own rate the
+years of use his skills imply (§11.1 is for characters whose aptitude comes from the same skills; without this their
+r is 0.1); the panel's bands (0.1, 0.3, 0.55, 0.8).
+
+**Where the design is wrong or silent.** The squire of §2.3 falls from 0.6 to 0.42 in four years by the design's own
+rule (0.336 + 0.264 × 0.75⁴), not 0.39; the design's forgetting figures (42% in three years, 18% in six, the
+commander's 0.86) are yearly steps, its learning figure (0.90 from 7 to 21) the continuous curve: built in yearly steps
+throughout, which gives 0.92 there. Example A's 0.56 leaves out the forgetting term, which §2.3 applies at partial use
+too. §2.5's school, embassy and captivity spells have no event on `realism` and are not recorded; offices are not
+recorded in the generated prehistory (no monthly pass runs there), and prehistory spells are at birthday precision.
+
+**Cost** (earth, 10 years, `run --profile`, a loaded machine): 18.4–19.3 s off, 19.9–21.0 s on (+8%); the monthly pass
+0.53–0.58 s of it, the rest the birthday's learning. Save: 22.5 → 29.3 MB (+30%), compressed 4.66 → 5.84 MB (+25%),
+for 18 000 records (the dead keep theirs until pruned; their last 5 spells). With ties and after wages merged
+(heavier load on the machine): 46.2 / 40.2 s off, 47.6 / 41.1 s on (+2–3%), the monthly pass 1.3 s; save 26.3 → 32.9 MB
+(+25%), compressed 6.13 → 7.30 MB (+19%). Hashes are the same under both .NET builds (5 years, persons and ties on).
+
+### Stage 1: ties
+
+**What is built.** `sim/Systems/PersonsTies.cs`: the stored kinds of §3.3 except godparenthood (it needs a religion
+flag and the parents' choice, which do not exist), with basis, since, last contact, favours each way, promises kept and
+broken with the last one named, inherited. Sorted by (A, B, kind); symmetric kinds A < B; nodes are characters or a
+lender (a body). Kin, homage, office and debt are not stored. A runtime index by node is rebuilt from the list after a
+load.
+
+Formed by: the commanders of one side in a battle or at a siege (`Comrade`, at most 10); an office or a command (`Service`
+to the ruler who has it, a favour from him when new; it ends with the term); a regency (`Upbringing`, the minor
+ruler by the regent); a child placed with a host who is not his parent (`Upbringing`), and children of one host within
+four years of age (`Companion`); a year at one court: the ruler and each adult living at his capital, and his great
+officers among themselves (`Acquaintance`); a loan (`Patron`, the lender's favour to the ruler); a grant of land or a
+privilege (`Patron`, the ruler's favour to the lord's head); a confiscation (`Enmity`); a call to arms answered or
+refused, a truce broken, a loan repaid in full or defaulted (a promise kept or broken, on the closest tie or a new
+acquaintance; broken to the other's loss, an `Enmity`); a commander killed in battle (his father, adult sons and
+brothers hold an `Enmity` against the commanders he faced). Contact: battles, campaigning for one realm in one
+country, the year at court, a marriage between the two families. Death: the dead's ties go; a dead master's or patron's
+`Service` and `Patron` pass to the heir of his throne, lordship or house, inherited, favours halved, lapsing after 5
+years unless renewed (serving the heir renews). Lapses by kind once a year; caps 32 / 48 (ruler or great officer),
+the weakest kinds with the oldest contact dropped first. Hooks, one line each: `Wed`, `AddToAccount`, `Repay`,
+`WriteOff` (Finance.cs), `DoGrant`, `DoGrantPrivilege`, `DoConfiscate` (RealmCrown.cs), `AnswerCall` twice
+(Diplomacy.cs), `BreakTruce` (Relations.cs); the rest rides on stage 0's hooks.
+
+**Decided** [chosen]: familiar kinds (upbringing, companion, acquaintance) are not stored between spouses or close kin
+(a parent or grandparent shared, `Characters.cs` `CloseKin`), whose tie the family record gives; companions within four
+years of age; the court is the ruler and those who live at his capital, not every pair of them; a promise is counted on
+the closest stored tie, or a new acquaintance (none between close kin, whose count is then not kept); an enmity goes
+after three half-lives; a man who leaves great office
+keeps his ties until his next new one (the invariant bounds every count by 48); commanders and the ruler who gives the
+army are a service.
+
+**Measured** (`p1337 persons`, 50 years, seed 1):
+
+| | fictional | earth |
+|---|---|---|
+| ties stored | 3 710 | 5 535 |
+| upbringing / companion / service / patron / comrade / acquaintance / enmity | 301 / 342 / 440 / 502 / 0 / 1 681 / 444 | 570 / 770 / 683 / 553 / 8 / 2 703 / 248 |
+| stored ties per adult man, median [p10–p90] (the design is wrong outside 4–20) | 0 [0–5], 53% none | 1 [0–5], 46% none |
+| — rulers / great officers / lords' heads / other men | 15 / 4 / 0 / 0 | 11 / 4 / 1 / 0 |
+| ties between persons across realm borders | 7% (enmities 100%) | 7% (enmities 83%) |
+| lords' heads with a stored tie to their ruler (wrong below half) | 48% | 51% |
+| promises kept / broken | 76 / 672 | 64 / 367 |
+| inherited ties standing | 52 | 63 |
+
+- **The band is missed below, for a cause in the game, not in the rates.** Rulers sit in it (11–15); everyone below
+  them has few of the events that tie men: lords do not take the field on `realism` (the armies branch is not merged),
+  and a battle has one commander a side, so comrades almost never form (0 and 8 in 50 years); there are no schools,
+  embassies, retinues or affinities (structures), and no godparents. The rates were not turned to fill the band.
+- **Lords and their king**: about half have a stored tie, mostly the crown's grants (patron) and wardship (upbringing).
+- **Broken promises outnumber kept** because a default breaks every loan at once, loans roll over rather than being
+  repaid in full, and a refused call to arms is a broken promise while most answered ones are by allies.
+- **Cost**: earth 10 years, the monthly pass 0.84 s with ties (0.55 s without); save +0.3 MB.
+- **Court commitments.** Promises the court's commitment record keeps (court step 3: a holder's privilege confirmed
+  when his seat passed) are read from it, not copied: `PromisesOn(tie)` adds, while `State.Commitments` exists, each
+  confirmation between the holder who made the condition and the present ruler of the crown that gave it, kept if
+  settled or collected and not revoked, broken if revoked, on the closest tie between them. The tie stores only the
+  promises no other system records (calls to arms, truces, loans). With `court_on`, 20 years: 5 kept, 0 broken read
+  from the record beside 91 kept and 577 broken counted at events.
+

@@ -275,9 +275,9 @@ public class WagesTests
         // With wages off the state has no wages and saves as before: the golden hashes of MarketsTests (markets off, the
         // same world), and the commands refuse.
         // Assemblies off too: they change every state; and know-how (on by default, agent/technique): that code had none.
-        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
+        var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
             "{ \"markets_enabled\": false, \"sea_enabled\": false, \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false }"),
-            "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff)), 3);
+            "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too: a shadow whose records are hashed
         Assert.False(sim.WagesOn);
         Assert.Null(sim.State.Wages);
         sim.State.Version = 5;

@@ -63,8 +63,8 @@ public class AssembliesTests
         // realism's own HashUnchangedWithClimateOff (realism a3c4e79, after the map identity fix), so the code with
         // assemblies off leaves realism's state untouched.
         // Know-how (on by default, agent/technique) is switched off too: that code had none, and off it leaves the state untouched.
-        var sim = Simulation.NewGame(GameData.Load(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
-            "{ \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false }"), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff)), 3);
+        var sim = Simulation.NewGame(GameData.Load(PersonsTests.WithPersons(WorldFixture.WithFile(WorldFixture.WithDefines(w.Source,
+            "{ \"climate_enabled\": false, \"wages_enabled\": false, \"know_how_enabled\": false }"), "common/assemblies/99_test_off.json", WorldFixture.AssembliesOff), PersonsTests.Off)), 3); // persons off too
         Assert.False(sim.AssembliesOn);
         Assert.Null(sim.State.Assemblies);
         sim.State.Version = 7; // pinned, so that a later format bump alone does not change the hashes

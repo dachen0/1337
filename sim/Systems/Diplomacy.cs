@@ -387,6 +387,7 @@ public sealed partial class Simulation
         {
             JoinWar(w, x, call.Attackers);
             Dip.Stats.CallsHonoured++;
+            PersonsCallAnswered(caller, x, true); // persons (PersonsTies.cs): a promise kept
             AddTrust(x, D.AnswerCallTrust);
             AddGrievance(caller, x, GrievanceKind.AnsweredCall, 25, 20);
             Post(MessageKind.War, $"{CountryName(x)} joins the {w.Name} on the side of {CountryName(caller)} against {CountryName(enemy)}.", x, caller, enemy);
@@ -410,6 +411,7 @@ public sealed partial class Simulation
         }
         double cost = call.Kind == CallKind.Offensive ? D.RefuseOffensiveCallTrust : D.RefuseDefensiveCallTrust;
         AddTrust(x, -cost);
+        PersonsCallAnswered(caller, x, false); // persons (PersonsTies.cs): a promise broken to the caller's loss
         AddGrievance(caller, x, GrievanceKind.RefusedCall, call.Kind == CallKind.Offensive ? -15 : -30, 20);
         string ended = "";
         switch (call.Kind)

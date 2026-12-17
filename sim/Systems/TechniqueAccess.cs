@@ -83,6 +83,28 @@ public sealed partial class Simulation
     /// practice-depth units (1 = what was commonly practised in 1337). 1 if know-how is off or nothing measures the
     /// field. Cheap: a lookup per practice.
     /// </summary>
+    /// <summary>
+    /// The most a person can know of a field (persons.md §2.2's D_max): the deepest any place has known its practices
+    /// since the game began, and at least 1. Persons' knowledge rises only toward the depth where it is learned, so it
+    /// never passes this. 1 if off.
+    /// </summary>
+    public double KnowledgeDepthMax(string field)
+    {
+        if (!KhOn) return 1;
+        double best = 1;
+        foreach (var id in KnowledgePractices(field))
+        {
+            int k = Data.Practices.IndexOf(id);
+            if (k >= 0) best = Math.Max(best, KH.Practices[k].Highest);
+        }
+        return best;
+    }
+
+    void RaiseHighest(int k, float depth)
+    {
+        if (depth > KH.Practices[k].Highest) KH.Practices[k].Highest = depth;
+    }
+
     public double KnowledgeDepthAt(int province, string field)
     {
         if (!KhOn || province < 0 || province >= Map.Count) return 1;
@@ -160,6 +182,7 @@ public sealed partial class Simulation
     {
         if (!KhOn || practice < 0 || practice >= Data.Practices.Count || p < 0 || p >= Map.Count || Map.Provinces[p].Sea) return;
         KH.Practices[practice].Depth[p] = Round(depth);
+        RaiseHighest(practice, KH.Practices[practice].Depth[p]);
         DepthChanged(practice, p);
         TechniqueVersion++;
         CheckAdvances(practice, p, route);

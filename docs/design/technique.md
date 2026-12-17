@@ -229,6 +229,18 @@ nobles and town militias as well), and guns bought abroad cost 1 gold a regiment
   - Any other name is read as a practice id, so persons' data can name one directly.
 
   The result is 1 with know-how off, as persons expects. Units are practice depth: about 1 for a typical place in 1337.
+
+  **Wired.** After the merge of persons stages 0 and 1, persons' one reader `PracticeDepth(field, province)` in
+  `PersonsKnowledge.cs` returns `KnowledgeDepthAt(province, field)`. Only that line changed. The persons on/off test
+  still holds: reading a depth changes nothing outside `GameState.Persons`.
+
+  Other systems that want a practice's depth by id use the accessors in `TechniqueAccess.cs`:
+  - `PracticeDepth(country, id)`: the realm, as its crown fields the practice;
+  - `PracticeDepthAt(province, id)`: one place.
+
+  Both return 0 when know-how is off or the id is unknown, so the caller keeps its own fallback. For example, the
+  money system can read `PracticeDepth(c, "mining")` or `PracticeDepthAt(p, "mining")` in place of its interim mining
+  depth.
 - **Disease round two: quarantine, lazarettos and cordons as practices.** Declare each practice as one entry in a
   file under `common/practices/`. Files and mods merge by id; the test `TechniqueSeamTests` declares a `quarantine`
   practice in `50_test_quarantine.json` and nothing else. The keys are the ones listed at the head of

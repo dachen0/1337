@@ -72,6 +72,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BusinessState? Business;
     /// <summary>Court commitments (Commitments.cs): holders' conditions on a peace, envoys' mandates; null, and not saved, while court_commitments is off.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public CommitmentState? Commitments;
+    /// <summary>Persons (Persons*.cs): aptitude, knowledge, careers and ties beside the family record; null, and not saved, while persons are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PersonsState? Persons;
 }
 
 public sealed class ProvinceState

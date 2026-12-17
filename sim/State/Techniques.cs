@@ -52,6 +52,9 @@ public sealed class PracticeState
     public string Id = "";
     /// <summary>Depth per province (0 for sea zones). Rounded to 1/10000 when stored.</summary>
     public float[] Depth = Array.Empty<float>();
+    /// <summary>The deepest any place has known this practice since the game began: the most a person can have learned
+    /// of it (persons.md §2.2's D_max; <c>KnowledgeDepthMax</c>).</summary>
+    public float Highest;
 }
 
 public sealed class AdvanceState

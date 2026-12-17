@@ -124,6 +124,7 @@ public sealed partial class Simulation
                      ?? new PracticeState { Depth = Enumerable.Repeat((float)Data.Practices[k].Floor, n).ToArray() };
             ps.Id = Data.Practices[k].Id;
             if (ps.Depth.Length != n) ps.Depth = Resized(ps.Depth, n, (float)Data.Practices[k].Floor);
+            foreach (float d in ps.Depth) if (d > ps.Highest) ps.Highest = d; // a save or mod from before Highest
             KH.Practices.Add(ps);
         }
         var oldA = KH.Advances;
@@ -1217,13 +1218,16 @@ public sealed partial class Simulation
         gain[0] += sDoing; gain[1] += sLand; gain[2] += sSea; gain[3] += sCourt; gain[4] += sCulture; gain[5] += sWar;
         KnowHowStats.Forgot[k] += sForgot; KnowHowStats.Sacked[k] += sSacked; KnowHowStats.Banned[k] += sBanned;
         var thresholds = khThresholds[k];
+        float highest = KH.Practices[k].Highest;
         foreach (int p in khLand)
         {
             float old = dep[p], now = Round(khNext[p]);
             dep[p] = now;
+            if (now > highest) highest = now;
             foreach (var t in thresholds)
                 if ((old >= t) != (now >= t)) { khCrossed[p] = true; break; }
         }
+        KH.Practices[k].Highest = highest;
         DepthChanged(k);
         foreach (int p in khLand)
             if (khCrossed[p]) { khCrossed[p] = false; CheckAdvances(k, p, (KnowRoute)khRoute[p]); }
@@ -1629,6 +1633,7 @@ public sealed partial class Simulation
         double add = Math.Max(0, Math.Min(dep[p] + share * Math.Min(gap, def.MaxGap), Math.Max(dep[p], cap)) - dep[p]);
         if (add <= 0) return;
         dep[p] = Round(dep[p] + add);
+        RaiseHighest(k, dep[p]);
         KnowHowStats.Gain[k][(int)(route == KnowRoute.Refugees ? KnowRoute.Masters : route == KnowRoute.Hired ? KnowRoute.Hired : KnowRoute.Masters)] += add * TotalPop(p);
         if (route == KnowRoute.Hired) KnowHowStats.HiredArrived++;
         else if (route == KnowRoute.Refugees) KnowHowStats.RefugeesArrived++;
@@ -1726,7 +1731,7 @@ public sealed partial class Simulation
         for (int k = 0; k < np; k++)
         {
             var dep = KH.Practices[k].Depth;
-            foreach (int p in khLand) dep[p] = Round(depth[k][p]);
+            foreach (int p in khLand) { dep[p] = Round(depth[k][p]); RaiseHighest(k, dep[p]); }
             DepthChanged(k);
         }
         foreach (int p in khLand) KH.LastPop[p] = (float)r.Pop[p];
