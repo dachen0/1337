@@ -882,6 +882,7 @@ public sealed partial class Simulation
         if (f.Landing >= 0) return "The fleet is putting troops ashore";
         if (f.Stance == FleetStance.LaidUp) return "The ships are laid up: commission them first";
         if (target < 0 || target >= Map.Count) return "No such place";
+        if (KnownRefusalAt(c, target, KnownPurpose.Sail, f.Location) is { } unknown) return unknown; // known world (KW1): a pilot of those waters
         var goal = GoalZones(target);
         if (goal.Length == 0) return "Not on the sea";
         double days = double.PositiveInfinity;

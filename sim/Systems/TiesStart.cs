@@ -151,11 +151,10 @@ public sealed partial class Simulation
 
     /// <summary>
     /// Whether a court knows enough of a province's people to tie them (to demand, and to weigh the demand): the one
-    /// place the known world plugs into ties. Today it asks the founding's <see cref="KnowsOf"/> (true everywhere). At the
-    /// known world's next stage it becomes <c>Knows(court, province) &gt;= KnownGrade.Report</c> (who ruled there and
-    /// roughly where, KnownWorldViews.cs); not wired while the known world is a shadow.
+    /// place the known world plugs into ties. With known_world_orders on, a report (who ruled there and roughly where,
+    /// KnownWorldViews.cs); everywhere while it is off.
     /// </summary>
-    public bool TieKnows(int court, int province) => KnowsOf(court, province);
+    public bool TieKnows(int court, int province) => !KnownOrdersOn || Knows(court, province) >= KnownGrade.Report; // known world (KW1)
 
     /// <summary>What a record says was sent: a market good named makes the due paid in it; gold, silver or coin in coin;
     /// labour or corvée in labour; grain, maize, rice or "in kind" in kind (grain from the bands with wealth W1 on, else
