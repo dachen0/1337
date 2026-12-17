@@ -369,7 +369,45 @@ public sealed partial class Simulation
         return null;
     }
 
-    public IEnumerable<Army> ArmiesOf(int country) => State.Armies.Where(a => a.Owner == country);
+    /// <summary>A country's armies, in the order of <see cref="GameState.Armies"/> (from an index kept by owner).</summary>
+    public IEnumerable<Army> ArmiesOf(int country) => ArmiesOwnedBy(country);
+
+    /// <summary>
+    /// Armies by owner, in the order of <see cref="GameState.Armies"/>: exactly that list filtered by
+    /// <see cref="Army.Owner"/> (which never changes). Rebuilt, into new lists, when an army is added or removed
+    /// (<see cref="ArmyListChanged"/>), or the list or the countries change, so a list in hand is never changed under its
+    /// reader.
+    /// </summary>
+    internal IReadOnlyList<Army> ArmiesOwnedBy(int country)
+    {
+        var all = State.Armies;
+        if (armiesByOwnerVersion != armyListVersion || armiesByOwnerCount != all.Count || !ReferenceEquals(armiesByOwnerList, all)
+            || armiesByOwner.Length != State.Countries.Count)
+        {
+            var by = new List<Army>?[State.Countries.Count];
+            foreach (var a in all)
+                if (a.Owner >= 0 && a.Owner < by.Length) (by[a.Owner] ??= new List<Army>()).Add(a);
+            armiesByOwner = by;
+            armiesByOwnerVersion = armyListVersion;
+            armiesByOwnerCount = all.Count;
+            armiesByOwnerList = all;
+        }
+        if (country < 0 || country >= armiesByOwner.Length)
+        {
+            // An owner outside the countries (none in a game): the list filtered as asked.
+            var l = new List<Army>();
+            foreach (var a in all) if (a.Owner == country) l.Add(a);
+            return l;
+        }
+        return armiesByOwner[country] ?? (IReadOnlyList<Army>)Array.Empty<Army>();
+    }
+
+    List<Army>?[] armiesByOwner = Array.Empty<List<Army>?>();
+    int armiesByOwnerVersion = -1, armiesByOwnerCount = -1, armyListVersion;
+    List<Army>? armiesByOwnerList;
+
+    /// <summary>Called wherever an army is added to or removed from <see cref="GameState.Armies"/>.</summary>
+    void ArmyListChanged() => armyListVersion++;
 
     public void SetOwner(int province, int owner)
     {

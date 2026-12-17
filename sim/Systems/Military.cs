@@ -78,6 +78,7 @@ public sealed partial class Simulation
         };
         a.Morale = MaxMorale(a) * moraleFraction;
         State.Armies.Add(a);
+        ArmyListChanged();
         ArmiesChanged();
         return a;
     }
@@ -86,6 +87,7 @@ public sealed partial class Simulation
     {
         a.Removed = true;
         State.Armies.Remove(a);
+        ArmyListChanged();
         ArmiesChanged();
     }
 
@@ -98,6 +100,7 @@ public sealed partial class Simulation
             {
                 a.Removed = true;
                 State.Armies.RemoveAt(i);
+                ArmyListChanged();
                 ArmiesChanged();
             }
         }
