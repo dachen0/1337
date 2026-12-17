@@ -1053,10 +1053,15 @@ unit: Dyer's 500 sheep a shepherd), the start's herd at most that. Head by kind 
 |---|---|---|---|
 | llamas and alpacas | 102,600 | 50,739 | "cannot be estimated"; larger than today's ~6 M, falling 80–90% after 1532 (Wheeler 2012): some 10–50 M |
 | reindeer | 830 | 71 | the great Chukchi and Koryak herds are 18th-century; before, small transport herds (Krupnik 1993) |
-| yaks | 4,639 | (keepers bind little: 8–40 units a herding hand) | today ~15 M (Wiener et al. 2003); Tibet's 1337 people some 1 M |
-| camels | 4,421 | (as yaks) | today some 35 M; the Somali herds largely later |
+| yaks | 4,639 | 2,655 | today ~15 M (Wiener et al. 2003), after the 20th century's growth; Tibet's people in 1337 some 1 M |
+| camels | 4,421 | 2,099 | today some 35 M (FAO), the Somali and Sahelian herds largely later; no 1337 estimate found |
 
-The generated world's grass units fall 4% (14.1 → 13.6 M). Still open: the kind's *range* (the records hold llamas in
+The generated world's grass units fall 4% (14.1 → 13.6 M); herds and hands there over a century, seeds 1 and 4: the
+real wage 25 years after 1.196 → 1.203, famine before the plague 0.093 → 0.092, growth before −4.1% → −3.8% (noise).
+The bound is the grass system's floor: grass_mixed's 5.4 days a unit matches Dyer's 500 sheep a shepherd, but
+pastoral_nomad's (1.5 days a hectare at 0.025 units: 19 days a unit at the floor) is some three times what a camel
+herder keeps (30–60 camels: 5–10 days a unit), so the desert's and the steppe's herds now sit low; pastoral_nomad's days
+are the datum to source next. Still open: the kind's *range* (the records hold llamas in
 lowland Córdoba and San Luis, where the Comechingones did keep them, and on the pampas' edge, where few did): the
 weights are the records'; and what the herd is for (a herd for the pack trains and the wool, sized by the households'
 needs) is not yet a bound of its own.
@@ -1113,25 +1118,32 @@ and 0.19). So: the market rose too little in a poor year, and a province's price
   (production_grain_hold_room 0.4 of a year's need, Clark's largest carry-over, and the granaries'); after a dear year
   they carry nothing. The stock lies in the provinces' stores by their room; P1b's put-by rule stands aside.
 
-**Measured with it** (one seed, generated 40 years and Earth 30, against P1c on the same seed):
+**Measured with it** (generated 100 years, seeds 1 and 4; Earth 60 years, seed 1; against P1c on the same tree, whose
+rows are unchanged by the hooks: the same famine share, wage and growth as before part 2):
 
 | row | target | P1c gen | grain gen | P1c Earth | grain Earth |
 |---|---|---|---|---|---|
-| `grain.rise_poor_year` (Clark's measure) | 0.6 (0.4–1.0) | 0.335 | 0.462 | 0.352 | 0.420 |
-| its slope, ln price on ln yield | −1.34 | −0.69 | −0.63 | −0.79 | −0.92 |
-| `grain.local_yield` | 0 (−0.25–0.05) | −0.39 | −0.24 | −0.37 | −0.26 |
-| `grain.spread` | 0.10 (0.03–0.25) | 0.13 | 0.11 | 0.16 | 0.10 |
-| `grain.persistence` | 0.45 (0.3–0.6) | 0.54 | 0.55 | 0.53 | 0.52 |
-| `harvest.famine_share_before` | | 8.7% | 8.0% | 13.0% | 10.9% |
-| `pop.growth_before_pandemic` | −2%–3% | −3.3% | −2.1% | −10.8% | −8.9% |
-| `prod.carryover_months` | 0.5 (0–1.2) | 0.65 | 0.23 | 0.73 | 0.26 |
-| `wages.real_wage_25y` | 1.5–2 | 1.31 | 1.26 | – | – |
+| `grain.rise_poor_year` (Clark's measure) | 0.6 (0.4–1.0) | 0.329 | 0.468 | 0.331 | 0.465 |
+| its slope, ln price on ln yield | −1.34 | −0.71 | −0.79 | −0.72 | −0.73 |
+| `grain.local_yield` | 0 (−0.25–0.05) | −0.368 | −0.219 | −0.355 | −0.216 |
+| `grain.spread` | 0.10 (0.03–0.25) | 0.123 | 0.100 | 0.148 | 0.089 |
+| `grain.persistence` | 0.45 (0.3–0.6) | 0.532 | 0.559 | 0.528 | 0.524 |
+| `harvest.price_rise_poor_year` (against 1) | 0.75 (0.5–1.0) | 0.057 | 0.127 | 0.280 | 0.150 |
+| `harvest.famine_share` | | 5.0% | 4.2% | 5.2% | 4.5% |
+| `harvest.famine_share_before` | | 8.2% | 8.3% | 13.0% | 10.9% |
+| `pop.growth_before_pandemic` | −2%–3% | −3.3% | −2.6% | −10.8% | −8.9% |
+| `wages.real_wage_25y` | 1.5–2 | 1.294 | 1.322 | 1.458 | 1.446 |
+| `prod.carryover_months` | 0.5 (0–1.2) | 0.67 | 0.32 | 0.79 | 0.34 |
 
-The poor year's rise comes into range without steepening either elasticity; the market's price still rises less than
-England's because the model's markets are smaller than Clark's one market and trade between them (Markets.cs, monthly)
-spreads a regional dearth; a carry-over after a normal year falls to 2% of a year's need (Clark 9–13%): the store's 10%
-loss a year (McCloskey & Nash's upper bound) and 10% interest ask a 22% rise where Clark found 10–15% enough. The
-hundred-year pair is below (§ measured at hand-over).
+Checks: 100 years generated and 20 Earth with `--check`, all monthly invariants clean; the speed as P1c's.
+
+The poor year's rise comes into range without steepening either elasticity, and a province's price follows its
+market's (the rest of `local_yield` is the carriage band of remote provinces: 2.5% a day). The market's price still
+rises less than England's (+47% against +59%; slope −0.73 to −0.79 against −1.34) because the model's markets are
+smaller than Clark's one market and trade between them (Markets.cs, monthly) spreads a regional dearth. A carry-over
+after a normal year falls to 3% of a year's need (Clark 9–13%): the store's 10% loss a year (McCloskey & Nash's upper
+bound) and 10% interest ask a 22% rise where Clark found 10–15% enough. The old row against 1 stays low because a
+province's price is now its market's: a local short crop is fed from the market.
 
 **Not done.** The price between markets (Markets.cs `PriceAt`, the inter-market flows' index) stays on the old curve:
 the town's and the provinces' prices are part 2's, the markets' index the old one. Holders release only at the harvest
