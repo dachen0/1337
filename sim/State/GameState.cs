@@ -61,6 +61,8 @@ public sealed class GameState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public ClimateState? Climate;
     /// <summary>The realm's business (Business.cs): items put to the player's realm and its delegations; null, and not saved, until the first.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public BusinessState? Business;
+    /// <summary>Persons (Persons*.cs): aptitude, knowledge, careers and ties beside the family record; null, and not saved, while persons are off.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public PersonsState? Persons;
 }
 
 public sealed class ProvinceState

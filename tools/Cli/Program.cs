@@ -29,6 +29,7 @@ try
         "finance-probe" => FinanceProbe.Run(opts, LoadData),
         "climate" => ClimateReport.Command(opts, LoadData),
         "realm" => RealmReport.Command(opts, LoadData),
+        "persons" => PersonsReport.Command(opts, LoadData),
         _ => Help(),
     };
 }
