@@ -25,7 +25,7 @@ public sealed class DiplomacySetup
 
 /// <summary>
 /// A tie of the start (orders.md "What a gazetteer must record"): a subject realm, or the people of unheld provinces,
-/// owes an overlord gifts, tribute or service. Read only with ties_enabled on.
+/// owes an overlord gifts, tribute or service. Read only with realm_ties_enabled on.
 /// </summary>
 public sealed class TieSetup
 {

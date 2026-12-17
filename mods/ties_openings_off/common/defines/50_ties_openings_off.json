@@ -1,0 +1,4 @@
+// With ties_on: refusal as in v1 item 1 (sim/Systems/TiesRefusal.cs off). For paired runs against tie openings.
+{
+  "tie_openings_enabled": false
+}

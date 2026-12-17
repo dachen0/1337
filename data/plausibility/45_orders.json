@@ -1,5 +1,5 @@
 // Other orders of rule: ties between rulers (docs/design/orders.md "Calibration targets"; sim/Systems/Ties*.cs), measured
-// by sim/Stats/TiesCollector.cs when ties_enabled is on. The research gives cases, not series (docs/research/
+// by sim/Stats/TiesCollector.cs when realm_ties_enabled is on. The research gives cases, not series (docs/research/
 // other_orders.md, cited R§n): most rows are low confidence, and none is fitted. The design's rows for men, labour,
 // stores, lineage and contact belong to later stages and are not listed until those are built.
 {

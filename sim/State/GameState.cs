@@ -318,5 +318,8 @@ public sealed class PeaceOffer
     /// <summary>Gold the giver promises to pay at the term (court step 4; 0 when promises are off, and then not saved).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double Promised;
+    /// <summary>A graded tie the giver takes on (ties, TiesPeace.cs; null when none, and then not saved).</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TieTerm? Tie;
     public int Day;
 }

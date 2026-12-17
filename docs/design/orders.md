@@ -544,7 +544,7 @@ invented worlds run the same rules.
 
 ### As built: ties (v1 item 1, December 2026)
 
-Behind `ties_enabled` (data/common/defines/07_ties.json; mods `ties_on`, `ties_off`), off by default. Code in
+Behind `realm_ties_enabled` (data/common/defines/07_ties.json; mods `ties_on`, `ties_off`), off by default. Code in
 sim/State/Ties.cs, sim/Systems/Ties.cs, TiesKind.cs, TiesStart.cs; UI in game/src/UI/TiesUi.cs; rows in
 data/plausibility/45_orders.json; `run --ties`. Departures from §1 and what they rest on:
 - **The record.** `Diplomacy.Ties` (`Tie`: subject or a people's province, overlord, grade, payment and good, share,

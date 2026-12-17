@@ -47,7 +47,7 @@ public sealed class TiesCollector : StatsCollector
         var ts = sim.State.Diplomacy.Ties;
         if (ts == null || !sim.RealmTiesOn)
         {
-            foreach (var id in Ids) r.NotMeasured(id, "ties are off (ties_enabled)");
+            foreach (var id in Ids) r.NotMeasured(id, "ties are off (realm_ties_enabled)");
             return;
         }
         r.Set("ties.due_share", dueShares.Count > 0 ? dueShares.Average() : null, $"{dueShares.Count} tie-years");

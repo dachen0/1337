@@ -40,7 +40,7 @@ public sealed partial class Simulation
     internal void StartTies()
     {
         if (!RealmTiesOn) return;
-        Dip.Ties = new TiesState();
+        Dip.Ties = new TiesState { LogFromStart = true };
         var d = Data.StartDiplomacy;
         var byTag = new Dictionary<string, int>();
         foreach (var c in State.Countries) if (c.Alive) byTag.TryAdd(c.Tag, c.Id);
@@ -207,7 +207,7 @@ public sealed partial class Simulation
     public string? CannotDemandTie(int c, int p, out TieSum? sum)
     {
         sum = null;
-        if (!RealmTiesOn || TieS == null) return "Ties are off (ties_enabled)";
+        if (!RealmTiesOn || TieS == null) return "Ties are off (realm_ties_enabled)";
         if (c < 0 || c >= State.Countries.Count || !State.Countries[c].Alive) return "No such realm";
         if (!Unheld(p)) return State.Provinces[p].Owner >= 0 ? $"{CountryName(State.Provinces[p].Owner)} holds it" : "No people live there";
         if (!TieKnows(c, p)) return "We know nothing of that people";
@@ -251,7 +251,7 @@ public sealed partial class Simulation
         var b = new Breakdown();
         var s = TieSubjectSum(a.Country, -1, a.Province, TieGrade.Tribute, 0);
         b.Base($"Receipts from the people there: what a tie yields, {Breakdown.Num(D.TieAskShare * 100, 0)}% of their sum ({Breakdown.Num(s.Sum, 2)} a year: " +
-               $"pull {Breakdown.Num(s.Pull, 2)} at {(double.IsFinite(s.Days) ? Breakdown.Num(s.Days, 0) + " courier days" : "beyond reach")}), over {a.Horizon} years", a.PvReceipts);
+               $"pull {Breakdown.Num(s.Pull, 2)} at {(TieInReach(s.Days) ? Breakdown.Num(s.Days, 0) + " courier days" : "beyond reach")}), over {a.Horizon} years", a.PvReceipts);
         b.Add("A tie instead, without the post: the same people pay the same", -TieAlternative(a));
         if (a.PvSettlers > 0)
             b.Add($"Settlers: {Breakdown.Num(Math.Min(a.Landless, a.Room), 1)}k of our {Breakdown.Num(a.Landless, 1)}k landless next door (room for {Breakdown.Num(a.Room, 1)}k), at most {Breakdown.Num(a.SettlersPerYear, 1)}k a year, {Breakdown.Num(a.SettlerYield, 3)} a month per thousand", a.PvSettlers);
@@ -316,7 +316,7 @@ public sealed partial class Simulation
 
     CommandResult DoTie(TieCommand c)
     {
-        if (!RealmTiesOn || TieS == null) return CommandResult.Fail("Ties are off (ties_enabled)");
+        if (!RealmTiesOn || TieS == null) return CommandResult.Fail("Ties are off (realm_ties_enabled)");
         switch (c)
         {
             case RenounceTieCmd r:
@@ -330,7 +330,7 @@ public sealed partial class Simulation
                 int o = t.Overlord;
                 var s = TieSubjectSum(t, fresh: true);
                 var grade = t.Grade;
-                EndTie(t, TieEnd.Lapsed);
+                EndTie(t, TieEndReason.Renounced, grievance: true);
                 TiePunish(o, r.Country, grade, s, TieOverlordSide(o, s));
                 return CommandResult.Done();
             }
@@ -347,7 +347,7 @@ public sealed partial class Simulation
     /// <summary>Why the realm cannot renounce the tie (null: it can).</summary>
     public string? CannotRenounceTie(int c, int id)
     {
-        if (!RealmTiesOn || TieS == null) return "Ties are off (ties_enabled)";
+        if (!RealmTiesOn || TieS == null) return "Ties are off (realm_ties_enabled)";
         var t = TieById(id);
         if (t == null) return "No such tie";
         if (t.Subject != c) return "We do not owe that tie";
@@ -360,7 +360,7 @@ public sealed partial class Simulation
     {
         var ts = Dip.Ties;
         if (ts == null) return;
-        if (!RealmTiesOn) { if (ts.List.Count > 0) bad("ties: ties with ties_enabled off"); return; }
+        if (!RealmTiesOn) { if (ts.List.Count > 0) bad("ties: ties with realm_ties_enabled off"); return; }
         if (Dip.Tributes.Count > 0) bad($"ties: {Dip.Tributes.Count} tributes outside the ties");
         int last = 0;
         var service = new HashSet<int>();
@@ -375,6 +375,11 @@ public sealed partial class Simulation
             if (t.Subject == t.Overlord) bad($"ties: tie {t.Id} of {t.Subject} to itself");
             if (!(t.Share >= 0) || !double.IsFinite(t.Share) || !(t.Arrears >= 0) || !double.IsFinite(t.Arrears) || t.EveryMonths < 1) bad($"ties: tie {t.Id} share {t.Share}, arrears {t.Arrears}, every {t.EveryMonths}");
             if (!pairs.Add((t.Overlord, t.Subject, t.Subject >= 0 ? -1 : t.People))) bad($"ties: two ties of {t.Subject}/{t.People} to {t.Overlord}");
+            // The log's record of the present grade (TiesLog.cs).
+            if (t.GradeSince > State.Day || !double.IsFinite(t.Days) || !double.IsFinite(t.StartDays) || !double.IsFinite(t.StartStrength)
+                || !(t.LifeDue >= 0) || !(t.LifePaid >= 0) || !double.IsFinite(t.LifeDue) || !double.IsFinite(t.LifePaid) || t.CallsAnswered < 0 || t.CallsRefused < 0 || !(t.MenSent >= 0))
+                bad($"ties: tie {t.Id} record: since {t.GradeSince}, days {t.Days}/{t.StartDays}, strength {t.StartStrength}, due {t.LifeDue}, paid {t.LifePaid}, calls {t.CallsAnswered}/{t.CallsRefused}, men {t.MenSent}");
+            if (t.Grade != TieGrade.Service && (t.CallsAnswered > 0 || t.CallsRefused > 0)) bad($"ties: tie {t.Id} of {GradeName(t.Grade)} answered calls");
             if (t.Grade == TieGrade.Service)
             {
                 if (t.Subject < 0) bad($"ties: tie {t.Id}: a people owes no service");
@@ -386,6 +391,19 @@ public sealed partial class Simulation
         foreach (var h in Dip.Homages)
             if (!ts.List.Exists(t => t.Grade == TieGrade.Service && !t.Open && t.Overlord == h.Overlord && t.Subject == h.Subject))
                 bad($"ties: homage of {CountryName(h.Subject)} to {CountryName(h.Overlord)} without its service tie");
+        // The log: in the order ended, each entry within its life, finite, its reason one the code gives.
+        int prev = int.MinValue, lowered = 0;
+        foreach (var e in ts.Ended)
+        {
+            if (e.Ended < prev || e.Ended > State.Day || e.Made > e.Ended || e.TieId <= 0 || e.TieId >= ts.NextId) bad($"ties: log entry of tie {e.TieId} made {e.Made}, ended {e.Ended} (after {prev})");
+            prev = e.Ended;
+            if (!double.IsFinite(e.Days) || !double.IsFinite(e.Strength) || !double.IsFinite(e.Share) || !(e.Paid >= 0) || !(e.Due >= 0) || !double.IsFinite(e.Paid) || !double.IsFinite(e.Due) || !(e.MenSent >= 0))
+                bad($"ties: log entry of tie {e.TieId}: days {e.Days}, strength {e.Strength}, paid {e.Paid} of {e.Due}, men {e.MenSent}");
+            if (!Enum.IsDefined(e.Why)) bad($"ties: log entry of tie {e.TieId} ended for no known reason ({(int)e.Why})");
+            if (e.Why == TieEndReason.RenewedLower) lowered++;
+        }
+        if (ts.LogFromStart && ts.Ended.Count - lowered != ts.Counts.Ended) bad($"ties: {ts.Ended.Count - lowered} ended ties in the log, {ts.Counts.Ended} counted");
+        if (ts.LogFromStart && lowered != ts.Counts.RenewedLower) bad($"ties: {lowered} grades renewed lower in the log, {ts.Counts.RenewedLower} counted");
         var c = ts.Counts;
         for (int g = 0; g < c.GoodsSent.Length; g++)
             if (Math.Abs(c.GoodsSent[g] - c.GoodsArrived[g]) > 1e-6 * Math.Max(1, c.GoodsSent[g])) bad($"ties: good {g} sent {c.GoodsSent[g]}, arrived {c.GoodsArrived[g]}");

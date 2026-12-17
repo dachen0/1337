@@ -86,7 +86,7 @@ int Help()
                    --play TAG makes that realm the player's, whose business lapses unanswered (or, with
                    --delegate, is left to the fitting officer); both print what the business did.
                    --sea prints ports' shipping, fleets, crossings, naval battles, storms and raids each decade.
-                   --ties prints ties between rulers (with ties_enabled): made, renewed, lapsed, paid in coin and goods.
+                   --ties prints ties between rulers (with realm_ties_enabled): made, renewed, lapsed, paid in coin and goods.
                    --technique prints know-how statistics: practices' frontier and spread, advances'
                    first year and place against history, independent crossings, years to 10/50/90%.
 

@@ -20,6 +20,11 @@ public sealed class TieSum
     /// <summary>The third power whose threat the overlord shelters the subject from (-1: none).</summary>
     public int ShelterFrom = -1;
     public double ShelterFear;
+    /// <summary>A third power's cover against the overlord (TiesRefusal.cs): the share taken from the fear, and who.</summary>
+    public double Cover;
+    public int CoverFrom = -1;
+    /// <summary>The fear before the cover.</summary>
+    public double FearUncovered;
     public string NameWhy = "";
     public double Cost => Due + ServiceCost;
     public double Sum => Fear + Shelter + Name + Return;
@@ -50,13 +55,13 @@ public sealed class TieSide
 /// would punish; none, and the tie lapses (UnpaidTribute grievance: a just cause for ten years).</para>
 /// <para><b>Records.</b> Homage (Diplomacy.Homages) stays as the view of the service ties that are not open, so every
 /// reader of homage (calls to arms, absorption, alliances, counsel) is unchanged; a peace's tribute (TributeDue) becomes
-/// a tribute tie with an end date and Diplomacy.Tributes stays empty. Off (ties_enabled false): nothing here runs and
+/// a tribute tie with an end date and Diplomacy.Tributes stays empty. Off (realm_ties_enabled false): nothing here runs and
 /// Diplomacy.Ties is null.</para>
 /// </summary>
 public sealed partial class Simulation
 {
-    /// <summary>Ties between rulers are on (ties_enabled).</summary>
-    public bool RealmTiesOn => D.TiesEnabled;
+    /// <summary>Ties between rulers are on (realm_ties_enabled).</summary>
+    public bool RealmTiesOn => D.RealmTiesEnabled;
 
     TiesState? TieS => Dip.Ties;
 
@@ -185,7 +190,13 @@ public sealed partial class Simulation
     }
 
     /// <summary>Reach of a tie over <paramref name="days"/> courier days: 1 / (1 + (d / tie_half_days)²); 0 beyond the search.</summary>
-    public double TieReach(double days) => !(days >= 0) || double.IsPositiveInfinity(days) ? 0 : 1 / (1 + Math.Pow(days / Math.Max(1e-9, D.TieHalfDays), 2));
+    public double TieReach(double days) => !(days >= 0) || days > D.TieMaxDays ? 0 : 1 / (1 + Math.Pow(days / Math.Max(1e-9, D.TieHalfDays), 2));
+
+    /// <summary>Courier days as a tie stores them: a save refuses infinity, so beyond the courier search is this.</summary>
+    public const double TieBeyondDays = 1e6;
+    static double TieDaysStored(double d) => double.IsFinite(d) ? d : TieBeyondDays;
+    /// <summary>Within the courier search (tie_max_days)?</summary>
+    public bool TieInReach(double days) => days >= 0 && days <= D.TieMaxDays;
 
     /// <summary>Courier days from the overlord's court to the subject (its capital, or the people's province).</summary>
     public double TieDaysFrom(int overlord, int subject, int people) =>
@@ -194,7 +205,7 @@ public sealed partial class Simulation
     // ------------------------------------------------------------------ pull
 
     /// <summary>The overlord's strength free for a punitive campaign: all at peace, tie_war_free of it while at war.</summary>
-    double TieFreeStrength(int c) => Strength(c) * (AtWarAny(c) ? D.TieWarFree : 1);
+    double TieFreeStrength(int c) => TieOpeningsOn ? Strength(c) * (1 - TieCommitted(c)) : Strength(c) * (AtWarAny(c) ? D.TieWarFree : 1);
 
     /// <summary>Men a people without a state could put up: tie_people_men_share of its people.</summary>
     double TiePeopleMen(int p) => TotalPop(p) * 1000 * D.TiePeopleMenShare;
@@ -268,9 +279,12 @@ public sealed partial class Simulation
         s.Due = share * s.Income;
         if (grade == TieGrade.Service) s.ServiceCost = D.TieServiceCost * s.Income;
         if (grade == TieGrade.Gifts) s.Return = D.TieReturnShare * s.Due;
-        s.Fear = D.TiePunishRate * s.Pull * s.Income;
+        s.Fear = s.FearUncovered = D.TiePunishRate * s.Pull * s.Income;
         if (subject >= 0)
         {
+            // Cover (TiesRefusal.cs): a third power that would stand by the subject against its overlord.
+            s.Cover = TieCover(overlord, subject, out s.CoverFrom);
+            s.Fear *= 1 - s.Cover;
             // Shelter: the worst third power with a cause against the subject, times how far the overlord could stand
             // against it, times the overlord's reach.
             var them = new SortedSet<int>(Neighbours(subject));
@@ -305,13 +319,14 @@ public sealed partial class Simulation
     {
         var b = new Breakdown();
         string who = s.Subject >= 0 ? CountryName(s.Subject) : $"the people of {ProvinceName(s.People)}";
-        b.Base($"Refuse: fear of punishment, {Breakdown.Num(D.TiePunishRate, 2)} × pull {Breakdown.Num(s.Pull, 2)} × income {Breakdown.Num(s.Income, 1)} a year", s.Fear);
+        b.Base($"Refuse: fear of punishment, {Breakdown.Num(D.TiePunishRate, 2)} × pull {Breakdown.Num(s.Pull, 2)} × income {Breakdown.Num(s.Income, 1)} a year" +
+               (s.Cover > 0 ? $" × (1 − cover {Breakdown.Num(s.Cover, 2)} from {CountryName(s.CoverFrom)})" : ""), s.Fear);
         if (s.Shelter > 0) b.Add($"Refuse: lose the shelter from {CountryName(s.ShelterFrom)} (its fear {Breakdown.Num(s.ShelterFear, 1)} × our overlord's strength against it × reach)", s.Shelter);
         if (s.Name > 0) b.Add($"Refuse: lose the name {CountryName(s.Overlord)} gives a ruler who is {s.NameWhy}", s.Name);
         if (s.Return > 0) b.Add($"Refuse: lose the counter-gift ({Breakdown.Num(D.TieReturnShare * 100, 0)}% of the gift)", s.Return);
         b.Add($"Pay: the due, {Breakdown.Num(s.Share * 100, 1)}% of {who}'s income", -s.Due);
         if (s.ServiceCost > 0) b.Add("Pay: our men follow the overlord's wars", -s.ServiceCost);
-        b.Note($"Pull {Breakdown.Num(s.Pull, 2)} = reach {Breakdown.Num(s.Reach, 2)} ({(double.IsFinite(s.Days) ? Breakdown.Num(s.Days, 0) + " courier days" : "beyond reach")}) × strength {Breakdown.Num(s.StrengthTerm, 2)} " +
+        b.Note($"Pull {Breakdown.Num(s.Pull, 2)} = reach {Breakdown.Num(s.Reach, 2)} ({(TieInReach(s.Days) ? Breakdown.Num(s.Days, 0) + " courier days" : "beyond reach")}) × strength {Breakdown.Num(s.StrengthTerm, 2)} " +
                $"(free strength {Breakdown.Num(s.Ratio, 1)}× ours) × ruler {Breakdown.Num(s.RulerFactor, 2)}{(s.RulerWhy.Length > 0 ? $" ({s.RulerWhy})" : "")} × standing {Breakdown.Num(s.StandingFactor, 2)}");
         b.Note(s.Keeps ? "The tie holds: refusing would cost more than paying" : "Refusing costs less than paying: a ruler free to choose refuses");
         return b;
@@ -339,7 +354,7 @@ public sealed partial class Simulation
                (x.Worth ? "worth it" : "not worth it"));
         b.Note(x.CanReach ? $"Our pull {Breakdown.Num(s.Pull, 2)} and {Breakdown.Num(s.Days, 0)} courier days allow a punitive campaign"
             : s.Subject < 0 ? "A people without a state: there is no realm to make war on"
-            : $"Pull {Breakdown.Num(s.Pull, 2)} (needs {Breakdown.Num(D.TiePunishPull, 2)}) at {(double.IsFinite(s.Days) ? Breakdown.Num(s.Days, 0) : "∞")} courier days (at most {D.TiePunishDays:0}): too weak or too far to punish; a lower grade is accepted");
+            : $"Pull {Breakdown.Num(s.Pull, 2)} (needs {Breakdown.Num(D.TiePunishPull, 2)}) at {(TieInReach(s.Days) ? Breakdown.Num(s.Days, 0) : "∞")} courier days (at most {D.TiePunishDays:0}): too weak or too far to punish; a lower grade is accepted");
         return b;
     }
 
@@ -356,11 +371,11 @@ public sealed partial class Simulation
         if (grade == TieGrade.Service)
         {
             if (subject < 0) grade = TieGrade.Tribute; // a people has no men to send: tribute
-            else foreach (var old in TiesOwedBy(subject)) if (old.Grade == TieGrade.Service) EndTie(old, TieEnd.Replaced);
+            else foreach (var old in TiesOwedBy(subject)) if (old.Grade == TieGrade.Service) EndTie(old, TieEndReason.Replaced);
         }
         // One tie between the same two ends: a new one replaces the old.
         foreach (var old in RealmTies.ToList())
-            if (old.Overlord == overlord && old.Subject == subject && (subject >= 0 || old.People == people)) EndTie(old, TieEnd.Replaced);
+            if (old.Overlord == overlord && old.Subject == subject && (subject >= 0 || old.People == people)) EndTie(old, TieEndReason.Replaced);
         var t = new Tie
         {
             Id = ts.NextId++, Overlord = overlord, Subject = subject, People = subject >= 0 ? -1 : people, Grade = grade,
@@ -369,8 +384,9 @@ public sealed partial class Simulation
             OverlordRuler = State.Countries[overlord].Ruler, SubjectRuler = subject >= 0 ? State.Countries[subject].Ruler : -1,
         };
         t.Payment = payment ?? TieDefaultPayment(subject, people);
-        t.Days = TieDaysFrom(overlord, subject, people);
+        t.Days = TieDaysStored(TieDaysFrom(overlord, subject, people));
         ts.List.Add(t);
+        BeginTieRecord(t); // the log's record of this grade (TiesLog.cs)
         ts.Counts.Made++;
         if (origin == TieOrigin.Peace) ts.Counts.MadeByPeace++;
         if (origin == TieOrigin.Rebel) ts.Counts.MadeByRebels++;
@@ -388,25 +404,24 @@ public sealed partial class Simulation
         return t;
     }
 
-    /// <summary>Why a tie ended (never renumber).</summary>
-    internal enum TieEnd : byte { Replaced, Expired, Gone, Lapsed, Renounced, Absorbed, War }
-
-    /// <summary>Ends a tie. A lapse (refused, unpaid, not renewed) costs the overlord standing and, against a country, gives
-    /// it the UnpaidTribute grievance; a renounced service tie's grievance was given by the renunciation.</summary>
-    internal void EndTie(Tie t, TieEnd why)
+    /// <summary>Ends a tie and closes its record into the log (TiesLog.cs). A break by the subject (refused, unpaid, not
+    /// renewed, renounced) costs the overlord standing and, against a country, gives it the UnpaidTribute grievance, unless
+    /// <paramref name="grievance"/> is false (a renunciation of homage gave its own).</summary>
+    internal void EndTie(Tie t, TieEndReason why, bool? grievance = null)
     {
         var ts = TieS;
         if (ts == null || !ts.List.Remove(t)) return;
         CloseTieYear(t);
+        CloseTieRecord(t, why);
         TieHomageView(t, false);
         ts.Counts.Ended++;
-        if (why == TieEnd.Absorbed) ts.Counts.Absorbed++;
-        if (why == TieEnd.War) ts.Counts.BrokenByWar++;
-        if (why is TieEnd.Lapsed or TieEnd.Renounced)
+        if (why == TieEndReason.Absorbed) ts.Counts.Absorbed++;
+        if (why == TieEndReason.War) ts.Counts.BrokenByWar++;
+        if (TieBroken(why))
         {
             ts.Counts.Lapsed++;
             AddStanding(t.Overlord, -D.TieStanding * TieGradeWeight(t.Grade) * Math.Log(1 + TiePeople(t.Subject, t.People) / 100));
-            if (why == TieEnd.Lapsed && t.Subject >= 0 && State.Countries[t.Subject].Alive && State.Countries[t.Overlord].Alive)
+            if ((grievance ?? why != TieEndReason.Renounced) && t.Subject >= 0 && State.Countries[t.Subject].Alive && State.Countries[t.Overlord].Alive)
                 AddGrievance(t.Overlord, t.Subject, GrievanceKind.UnpaidTribute, D.TieLapseGrievance, D.TieLapseYears);
             Ledger.Track("ties_lapsed", 1, t.Overlord);
         }
@@ -463,11 +478,11 @@ public sealed partial class Simulation
     /// by its overlord: absorbed). Asked monthly and at each due, so a people whose land was taken between two months does
     /// not pay once more after it.
     /// </summary>
-    TieEnd? TieEndsGone(Tie t)
+    TieEndReason? TieEndsGone(Tie t)
     {
-        if (!State.Countries[t.Overlord].Alive || (t.Subject >= 0 && !State.Countries[t.Subject].Alive)) return TieEnd.Gone;
+        if (!State.Countries[t.Overlord].Alive || (t.Subject >= 0 && !State.Countries[t.Subject].Alive)) return TieEndReason.Gone;
         if (t.Subject < 0 && State.Provinces[t.People].Owner >= 0)
-            return State.Provinces[t.People].Owner == t.Overlord ? TieEnd.Absorbed : TieEnd.Gone;
+            return State.Provinces[t.People].Owner == t.Overlord ? TieEndReason.Absorbed : TieEndReason.Gone;
         return null;
     }
 
@@ -482,22 +497,27 @@ public sealed partial class Simulation
         double yearly = TieDueNow(t);
         double due = yearly * t.EveryMonths / 12.0;
         PayTie(t, due);
-        // An AI subject weighs its sum once a year.
-        if (t.Subject >= 0 && !IsPlayer(t.Subject) && State.Day - t.Weighed >= 365)
+        // An AI subject weighs its sum once a year, and (openings on, TiesRefusal.cs) at the first due after an opening
+        // against its overlord begins.
+        int opening = t.Subject >= 0 && !IsPlayer(t.Subject) ? TieOpeningSince(t) : -1;
+        if (t.Subject >= 0 && !IsPlayer(t.Subject) && (State.Day - t.Weighed >= 365 || opening > t.Weighed))
         {
+            bool byOpening = State.Day - t.Weighed < 365;
+            if (byOpening) TieS!.Counts.OpeningWeighs++;
             t.Weighed = State.Day;
-            t.Days = TieDaysFrom(t.Overlord, t.Subject, t.People);
+            t.Days = TieDaysStored(TieDaysFrom(t.Overlord, t.Subject, t.People));
             var s = TieSubjectSum(t);
-            if (!s.Keeps) { RefuseTie(t, s); return; }
+            if (!s.Keeps) { if (byOpening) TieS!.Counts.OpeningRefusals++; RefuseTie(t, s); return; }
         }
         else if (t.Subject < 0 && State.Day - t.Weighed >= 365)
         {
             // A people pays while the court's pull holds.
             t.Weighed = State.Day;
-            t.Days = TieDaysFrom(t.Overlord, t.Subject, t.People);
+            t.Days = TieDaysStored(TieDaysFrom(t.Overlord, t.Subject, t.People));
             var s = TieSubjectSum(t);
             if (!s.Keeps) { RefuseTie(t, s); return; }
         }
+        TieNoteStrength(t); // the log (TiesLog.cs): the weighing has reckoned the day's strengths
         // Service keeps homage's rule (Relations.PayTributes before ties): a subject too poor to pay owes what it cannot pay
         // and the tie stands (the shortfall is a broken promise in the year's reckoning); arrears beyond a year's due are
         // not carried. Tribute and gifts keep tribute's rule: a year in arrears and the tie lapses as unpaid.
@@ -506,7 +526,7 @@ public sealed partial class Simulation
         {
             Post(MessageKind.Bad, $"{CountryName(t.Subject)} could not pay its {GradeName(t.Grade)} to {CountryName(t.Overlord)}: {Breakdown.Num(t.Arrears, 0)} gold in arrears. The tie has lapsed.", t.Subject, t.Overlord);
             ChronicleTag("tie_lapsed", Importance.Minor);
-            EndTie(t, TieEnd.Lapsed);
+            EndTie(t, TieEndReason.Lapsed);
         }
     }
 
@@ -514,7 +534,7 @@ public sealed partial class Simulation
     {
         if (t.Subject >= 0)
             Post(MessageKind.Info, $"{CountryName(t.Subject)} has paid the last of its {GradeName(t.Grade)} to {CountryName(t.Overlord)}.", t.Subject, t.Overlord);
-        EndTie(t, TieEnd.Expired);
+        EndTie(t, TieEndReason.TermRanOut);
     }
 
     /// <summary>Pays one period's due and the arrears; returns the gold paid (goods at the payer's prices, and coin).</summary>
@@ -544,6 +564,8 @@ public sealed partial class Simulation
         if (t.Arrears < 1e-9) t.Arrears = 0;
         t.YearDue += due;
         t.YearPaid += paid;
+        t.LifeDue += due;
+        t.LifePaid += paid;
         ts.Counts.PaidCoin += coin;
         ts.Counts.PaidGoods += goods;
         if (paid > 0)
@@ -607,37 +629,52 @@ public sealed partial class Simulation
         if (sub < 0)
         {
             Post(MessageKind.Info, $"The people of {ProvinceName(t.People)} no longer pay {CountryName(o)}: its pull has weakened ({Breakdown.Num(s.Pull, 2)}).", o);
-            EndTie(t, TieEnd.Lapsed);
+            EndTie(t, TieEndReason.Refused);
             return;
         }
-        if (s.Pull > 0.5) ts.Refusals.Add(new TieRefusal { Day = State.Day, Overlord = o, Subject = sub, Pull = s.Pull });
+        TieNoteRefusal(o, sub, t.Grade, t.Share, s);
         if (t.Grade == TieGrade.Service && OverlordOf(sub) == o)
         {
-            Execute(new RenounceHomageCmd(sub)); // ends the tie through EndHomage (TieHomageEnded)
-            if (TieById(t.Id) != null) EndTie(t, TieEnd.Renounced);
+            tieEndPending = (o, sub, TieEndReason.Refused);
+            Execute(new RenounceHomageCmd(sub)); // ends the tie through EndHomage (TieHomageEnded), as refused
+            tieEndPending = null;
+            if (TieById(t.Id) != null) EndTie(t, TieEndReason.Refused, grievance: false);
         }
         else
         {
             Post(MessageKind.Bad, $"{CountryName(sub)} has stopped paying its {GradeName(t.Grade)} to {CountryName(o)}: refusing costs it less ({Breakdown.Num(s.Sum, 1)} a year) than paying ({Breakdown.Num(s.Cost, 1)}).", sub, o);
             ChronicleTag("tie_refused", Importance.Notable);
-            EndTie(t, TieEnd.Lapsed);
+            EndTie(t, TieEndReason.Refused);
         }
         TiePunish(o, sub, t.Grade, s, side);
+        if (s.Cover > 0) TieSeekProtector(sub, s.CoverFrom, o); // TiesRefusal.cs: the rival whose cover it refused under
     }
 
     /// <summary>The overlord's answer to a refusal: a war to restore the tie when its side says it punishes, it is at peace
     /// and may declare it (an AI court; the player decides for himself).</summary>
-    void TiePunish(int o, int sub, TieGrade grade, TieSum s, TieSide side)
+    bool TiePunish(int o, int sub, TieGrade grade, TieSum s, TieSide side)
     {
-        if (IsPlayer(o) || !side.Punishes || AtWarAny(o) || !State.Countries[o].Alive || !State.Countries[sub].Alive) return;
+        if (IsPlayer(o) || !side.Punishes || AtWarAny(o) || !State.Countries[o].Alive || !State.Countries[sub].Alive) return false;
         var aim = grade == TieGrade.Service ? WarAimKind.Subjugation : WarAimKind.Tribute;
-        if (CannotDeclareWar(o, sub, aim, Array.Empty<int>()) != null) return;
-        if (ArmiesOn && D.AiLordsGate && !AiLordsWillFollow(o, sub, aim, Array.Empty<int>())) return;
+        if (CannotDeclareWar(o, sub, aim, Array.Empty<int>()) != null) return false;
+        if (ArmiesOn && D.AiLordsGate && !AiLordsWillFollow(o, sub, aim, Array.Empty<int>())) return false;
         if (Execute(new DeclareWarCmd(o, sub, aim)).Ok)
         {
             TieS!.Counts.Punished++;
             ChronicleTag("tie_punished", Importance.Notable);
+            return true;
         }
+        return false;
+    }
+
+    /// <summary>A refusal by a country, followed three years for the punished row and (openings on) for a punishment
+    /// when the overlord is free. Openings off: only under a pull above 0.5, as v1 item 1 did.</summary>
+    void TieNoteRefusal(int o, int sub, TieGrade grade, double share, TieSum s)
+    {
+        if (sub < 0) return;
+        double atPeace = TieOpeningsOn ? TiePullAtPeace(o, sub, -1, s.Days) : s.Pull;
+        if (TieOpeningsOn || s.Pull > 0.5)
+            TieS!.Refusals.Add(new TieRefusal { Day = State.Day, Overlord = o, Subject = sub, Pull = s.Pull, PullAtPeace = atPeace, Grade = grade, Share = share });
     }
 
     // ------------------------------------------------------------------ deaths and renewal
@@ -661,9 +698,10 @@ public sealed partial class Simulation
                 // drawn in as another's ally): whatever the peace says is the new bond.
                 Post(MessageKind.Bad, $"{CountryName(t.Subject)} and {CountryName(t.Overlord)} are at war: the {GradeName(t.Grade)} it owed is at an end.", t.Subject, t.Overlord);
                 ChronicleTag("tie_war", Importance.Minor);
-                EndTie(t, TieEnd.War);
+                EndTie(t, TieEndReason.War);
                 continue;
             }
+            TieNoteStrength(t); // the log (TiesLog.cs), when the day's strengths are reckoned
             if (t.Open) continue;
             int or = State.Countries[t.Overlord].Ruler, sr = t.Subject >= 0 ? State.Countries[t.Subject].Ruler : -1;
             if (or != t.OverlordRuler || sr != t.SubjectRuler)
@@ -672,6 +710,7 @@ public sealed partial class Simulation
                 OpenTie(t);
             }
         }
+        TiePunishLater(); // TiesRefusal.cs: an overlord busy at a refusal punishes when free
         TieFollowRefusals();
     }
 
@@ -699,7 +738,7 @@ public sealed partial class Simulation
         if (t == null || t.Token != token || !t.Open) return;
         var ts = TieS!;
         if (TieEndsGone(t) is { } gone) { EndTie(t, gone); return; }
-        t.Days = TieDaysFrom(t.Overlord, t.Subject, t.People);
+        t.Days = TieDaysStored(TieDaysFrom(t.Overlord, t.Subject, t.People));
         TieGrade? chosen = null;
         TieSum? s = null;
         double share = t.Share;
@@ -712,6 +751,7 @@ public sealed partial class Simulation
             s ??= sum;
             if (player || sum.Keeps) { chosen = grade; share = sh; s = sum; break; }
         }
+        TieNoteStrength(t); // the log (TiesLog.cs): the sums have reckoned the day's strengths
         string who = TieSubjectName(t), lord = CountryName(t.Overlord);
         int[] both = t.Subject >= 0 ? new[] { t.Subject, t.Overlord } : new[] { t.Overlord };
         if (chosen is TieGrade g2 && g2 == t.Grade)
@@ -727,8 +767,10 @@ public sealed partial class Simulation
         if (chosen is TieGrade lower && !insists)
         {
             var old = t.Grade;
+            CloseTieRecord(t, TieEndReason.RenewedLower); // the log: the higher grade's record ends here
             t.Grade = lower;
             t.Share = share;
+            BeginTieRecord(t);
             RenewTie(t);
             ts.Counts.RenewedLower++;
             Post(MessageKind.Info, $"{who} renewed {(t.Subject >= 0 ? "its" : "their")} tie to {lord} only as {GradeName(lower)}, not {GradeName(old)}.", both);
@@ -737,15 +779,16 @@ public sealed partial class Simulation
         }
         // Lapse: no grade the subject would pay, or a lower one the overlord will not accept.
         ts.Counts.Refused++;
-        if (t.Subject >= 0 && s!.Pull > 0.5) ts.Refusals.Add(new TieRefusal { Day = State.Day, Overlord = t.Overlord, Subject = t.Subject, Pull = s.Pull });
+        TieNoteRefusal(t.Overlord, t.Subject, t.Grade, t.Share, s!);
         Post(MessageKind.Bad, chosen == null
             ? $"{who} did not renew {(t.Subject >= 0 ? "its" : "their")} tie to {lord}: refusing costs less ({Breakdown.Num(s!.Sum, 1)} a year) than paying ({Breakdown.Num(s.Cost, 1)})."
             : $"{who} would renew {(t.Subject >= 0 ? "its" : "their")} tie to {lord} only as {GradeName(chosen.Value)}; {lord} would not accept it, and the tie has lapsed.", both);
         ChronicleTag("tie_lapsed", t.Subject >= 0 ? Importance.Notable : Importance.Minor);
         int o = t.Overlord, sub = t.Subject;
         var grade0 = t.Grade;
-        EndTie(t, TieEnd.Lapsed);
+        EndTie(t, TieEndReason.NotRenewed);
         if (sub >= 0) TiePunish(o, sub, grade0, s!, side);
+        if (sub >= 0 && s!.Cover > 0) TieSeekProtector(sub, s.CoverFrom, o); // TiesRefusal.cs
     }
 
     void RenewTie(Tie t)
@@ -768,7 +811,9 @@ public sealed partial class Simulation
     {
         if (TieS == null) return;
         foreach (var t in TiesOwedBy(subject)) if (t.Overlord == overlord && t.Grade == TieGrade.Service && !t.Open) return;
-        MakeTie(overlord, subject, -1, TieGrade.Service, D.HomageShare, 1, TieOrigin.Homage, announce: false);
+        if (tieSwornAs is { } peace) // a peace's tie term (TiesPeace.cs): its share and term
+            MakeTie(overlord, subject, -1, TieGrade.Service, peace.Share, 1, TieOrigin.Peace, until: peace.Until, announce: false);
+        else MakeTie(overlord, subject, -1, TieGrade.Service, D.HomageShare, 1, TieOrigin.Homage, announce: false);
     }
 
     /// <summary>Homage ended by any path (EndHomage: renounced, a call refused, protection refused): its service tie ends;
@@ -776,8 +821,10 @@ public sealed partial class Simulation
     internal void TieHomageEnded(int overlord, int subject)
     {
         if (TieS == null) return;
+        var why = tieEndPending is { } p && p.Overlord == overlord && p.Subject == subject ? p.Why : TieEndReason.Renounced;
+        tieEndPending = null;
         foreach (var t in TiesOwedBy(subject))
-            if (t.Overlord == overlord && t.Grade == TieGrade.Service) { EndTie(t, TieEnd.Renounced); return; }
+            if (t.Overlord == overlord && t.Grade == TieGrade.Service) { EndTie(t, why, grievance: false); return; }
     }
 
     /// <summary>A peace's years of tribute (Diplomacy.Tributes) become tribute ties with an end date, paid monthly as agreed.</summary>
@@ -799,7 +846,7 @@ public sealed partial class Simulation
         if (TieS == null) return;
         foreach (var t in RealmTies.ToList())
             if (t.Overlord == c || t.Subject == c)
-                EndTie(t, t.Subject == c && State.Countries[c].AnnexedBy == t.Overlord ? TieEnd.Absorbed : TieEnd.Gone);
+                EndTie(t, t.Subject == c && State.Countries[c].AnnexedBy == t.Overlord ? TieEndReason.Absorbed : TieEndReason.Gone);
     }
 
     /// <summary>
@@ -843,8 +890,12 @@ public sealed partial class Simulation
             bool war = State.Wars.Any(w => w.StartDay >= r.Day && w.Attacker == r.Overlord && SideOf(w, r.Subject) < 0);
             if (war || State.Day - r.Day >= 3 * 365)
             {
-                ts.RefusalsCounted++;
-                if (war) ts.RefusalsPunished++;
+                // The row: refusals of a strong overlord, its pull at peace above 0.5 (TiesRefusal.cs).
+                if ((r.PullAtPeace >= 0 ? r.PullAtPeace : r.Pull) > 0.5)
+                {
+                    ts.RefusalsCounted++;
+                    if (war) ts.RefusalsPunished++;
+                }
                 ts.Refusals.RemoveAt(i);
             }
         }

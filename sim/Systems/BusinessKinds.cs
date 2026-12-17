@@ -44,7 +44,7 @@ public sealed class PeaceOfferKind : BusinessKind
         return null;
     }
 
-    public static PeaceTerms Terms(PeaceOffer o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble);
+    public static PeaceTerms Terms(PeaceOffer o) => new(o.Beneficiary, o.Provinces, o.Gold, o.TributeYears, o.Homage, o.Humble, Tie: o.Tie);
 
     public override int AnswerDays(Simulation s, BusinessItem it) => s.D.OfferExpiryDays;
     public override Severity Severity(Simulation s, BusinessItem it) => Sim.State.Severity.Important;

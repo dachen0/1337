@@ -4,10 +4,10 @@ namespace Sim;
 
 /// <summary>Terms of a peace between two parties of a war. The beneficiary receives; the other party gives.</summary>
 public sealed record PeaceTerms(int Beneficiary, IReadOnlyList<int> Provinces, double Gold = 0, int TributeYears = 0, bool Homage = false, bool Humble = false,
-    double Promised = 0)
+    double Promised = 0, TieTerm? Tie = null)
 {
     public static PeaceTerms White(int beneficiary) => new(beneficiary, Array.Empty<int>());
-    public bool IsWhite => Provinces.Count == 0 && Gold <= 0 && Promised <= 0 && TributeYears <= 0 && !Homage && !Humble;
+    public bool IsWhite => Provinces.Count == 0 && Gold <= 0 && Promised <= 0 && TributeYears <= 0 && !Homage && !Humble && Tie == null;
 }
 
 /// <summary>
@@ -391,6 +391,7 @@ public sealed partial class Simulation
             JoinWar(w, x, call.Attackers);
             Dip.Stats.CallsHonoured++;
             PersonsCallAnswered(caller, x, true); // persons (PersonsTies.cs): a promise kept
+            if (RealmTiesOn) TieCallAnswered(caller, x, call.Kind, true); // ties (TiesLog.cs): a call answered on the tie's record
             AddTrust(x, D.AnswerCallTrust);
             AddGrievance(caller, x, GrievanceKind.AnsweredCall, 25, 20);
             Post(MessageKind.War, $"{CountryName(x)} joins the {w.Name} on the side of {CountryName(caller)} against {CountryName(enemy)}.", x, caller, enemy);
@@ -415,6 +416,7 @@ public sealed partial class Simulation
         double cost = call.Kind == CallKind.Offensive ? D.RefuseOffensiveCallTrust : D.RefuseDefensiveCallTrust;
         AddTrust(x, -cost);
         PersonsCallAnswered(caller, x, false); // persons (PersonsTies.cs): a promise broken to the caller's loss
+        if (RealmTiesOn) TieCallAnswered(caller, x, call.Kind, false); // ties (TiesLog.cs): the service tie ends as refused
         AddGrievance(caller, x, GrievanceKind.RefusedCall, call.Kind == CallKind.Offensive ? -15 : -30, 20);
         string ended = "";
         switch (call.Kind)
@@ -538,6 +540,12 @@ public sealed partial class Simulation
             cost += D.HumbleCost;
             b?.Add("Admit defeat", D.HumbleCost);
         }
+        if (t.Tie is { } tie)
+        {
+            double v = TieTermCost(giver, ben, tie); // ties (TiesPeace.cs): as homage or years of tribute at the term's share
+            cost += v;
+            b?.Add(TieTermName(tie, giver), v);
+        }
         return cost;
     }
 
@@ -630,6 +638,7 @@ public sealed partial class Simulation
         if (t.TributeYears < 0 || t.TributeYears > D.MaxTributeYears) return $"Tribute runs for at most {D.MaxTributeYears} years";
         if (t.Homage && (OverlordOf(t.Beneficiary) == giver || SubjectsOf(giver).Count > 0)) return "Homage is not possible between these two";
         if (t.Homage && t.Provinces.Count == ProvincesOf(giver).Count) return "Cannot take homage and every province";
+        if (t.Tie is { } tie && CannotTieTerm(giver, t, tie) is { } bad) return bad; // ties (TiesPeace.cs)
         return null;
     }
 
@@ -658,6 +667,7 @@ public sealed partial class Simulation
             });
         if (RealmTiesOn) TiesFromTributes(); // ties (Ties.cs): the years of tribute are a tribute tie
         if (t.Homage) SwearHomage(ben, giver);
+        if (t.Tie is { } tie) ApplyTieTerm(giver, ben, tie); // ties (TiesPeace.cs): a graded tie; off, homage or years of tribute
         if (t.Humble)
         {
             AddStanding(giver, -D.HumbleStanding);
@@ -737,6 +747,7 @@ public sealed partial class Simulation
         if (t.TributeYears > 0) parts.Add($"tribute for {t.TributeYears} years");
         if (t.Homage) parts.Add($"homage from {CountryName(giver)}");
         if (t.Humble) parts.Add($"{CountryName(giver)} admits defeat");
+        if (t.Tie is { } tie) parts.Add(TieTermName(tie, giver));
         return string.Join(", ", parts);
     }
 
